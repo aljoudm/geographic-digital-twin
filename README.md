@@ -79,6 +79,17 @@ Ways whose ends are within 3 m are joined. A place where the data has no way is 
 second track of a double line is listed as unlinked, not joined. The route then carries the distance along the line
 (`s_m`) and a column `on_gap`. `examples/ex_railway.m` runs it on the Haramain high-speed railway in Saudi Arabia.
 
+## Sea floor (optional)
+
+```matlab
+site = sitetwin.addBathymetry(site, File="gebco_subset.nc", Attribution="<credit text of your file>");
+```
+
+Bathymetry is not shipped or downloaded: you give a GEBCO or ETOPO file (NetCDF or GeoTIFF) and its credit text. The layers
+`seabed_depth_m`, `elevation_with_sea_m` and `coast_join_approx` are added; the join at the coast is approximate (30 m
+terrain against a coarser file, and possibly different vertical datums), the resolution and datum are stored in
+`site.bathymetry`.
+
 ## Limits
 
 - **The terrain grid is 30 m** (Copernicus DEM GLO-30, a surface model). Zooming in shows the same data larger:
