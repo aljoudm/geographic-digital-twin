@@ -45,9 +45,24 @@ seg = 2 * 6371008.8 * asin(sqrt(sind(diff(ring(:,1))/2).^2 + cosd(ring(1:end-1,1
 rows(end+1) = mkrow('route: last s_m = haversine length', '< 1e-6 m', sprintf('%.2e m', abs(T.s_m(end) - sum(seg))), abs(T.s_m(end) - sum(seg)) < 1e-6);
 rows(end+1) = mkrow('route: s_m increasing, step <= 20 m', 'all diff > 0, max <= 20', sprintf('max %.3f m', max(diff(T.s_m))), all(diff(T.s_m) > 0) && max(diff(T.s_m)) <= 20 + 1e-9);
 rows(end+1) = mkrow('route: closed', 'first = last point', sprintf('%g %g', T.lat(end) - T.lat(1), T.lon(end) - T.lon(1)), T.lat(end) == T.lat(1) && T.lon(end) == T.lon(1));
-rows(end+1) = mkrow('route: columns', 's_m,lat,lon,elev_m,slope_deg,road_dist_m', strjoin(T.Properties.VariableNames, ','), ...
-    isequal(T.Properties.VariableNames, {'s_m','lat','lon','elev_m','slope_deg','road_dist_m'}));
-rows(end+1) = mkrow('route: units stored', 'm,deg,deg,m,deg,m', strjoin(T.Properties.VariableUnits, ','), isequal(T.Properties.VariableUnits, {'m','deg','deg','m','deg','m'}));
+rows(end+1) = mkrow('route: columns', 's_m,lat,lon,elev_m,slope_deg,road_dist_m,road_dist_upper_bound', strjoin(T.Properties.VariableNames, ','), ...
+    isequal(T.Properties.VariableNames, {'s_m','lat','lon','elev_m','slope_deg','road_dist_m','road_dist_upper_bound'}));
+rows(end+1) = mkrow('route: units stored', 'm,deg,deg,m,deg,m,1', strjoin(T.Properties.VariableUnits, ','), isequal(T.Properties.VariableUnits, {'m','deg','deg','m','deg','m','1'}));
+% upper bound: the searched road area is [29.99 49.98 30.03 50.04]; the road is at 29.995 (inside it)
+ubm = L.road_dist_m.upper_bound;
+ky0 = 111195;  kx0 = ky0 * cosd(mean(lat([1 end])));
+[~, iN] = min(abs(lat - 30.02));  [~, iM] = min(abs(lat - 30.01));  [~, jM] = min(abs(lon - 50.01));  [~, jW] = min(abs(lon - 50.00));
+dN = D(iN, jM);  eN = (30.03 - lat(iN)) * ky0;             % north row: 2780 m to the road, only 1112 m to the edge
+dM = D(iM, jW);  eM = min([(lat(iM) - 29.99) * ky0, (30.03 - lat(iM)) * ky0, (lon(jW) - 49.98) * kx0, (50.04 - lon(jW)) * kx0]);
+rows(end+1) = mkrow('upper bound: cell farther than the edge is flagged', sprintf('D=%.0f > edge=%.0f -> true', dN, eN), sprintf('flag=%d', ubm(iN, jM)), dN > eN && ubm(iN, jM));
+rows(end+1) = mkrow('upper bound: cell nearer than the edge is not flagged', sprintf('D=%.0f < edge=%.0f -> false', dM, eM), sprintf('flag=%d', ubm(iM, jW)), dM < eM && ~ubm(iM, jW));
+rows(end+1) = mkrow('upper bound: count in the description', 'description states the number of flagged cells', sprintf('%d flagged', nnz(ubm)), contains(L.road_dist_m.description, sprintf('%d of %d cells', nnz(ubm), numel(ubm))) && nnz(ubm) > 0);
+mid = T.lat > 30.0 & T.road_dist_m < 556;
+exR = T.road_dist_m > sitetwin.internal.edgeDist(T.lat, T.lon, [29.99 49.98 30.03 50.04], mean(lat([1 end])));
+rows(end+1) = mkrow('upper bound: route flag follows the same rule', 'flag = (value > edge distance)', sprintf('%d flagged of %d', nnz(T.road_dist_upper_bound), height(T)), isequal(T.road_dist_upper_bound, exR));
+Lc = sitetwin.layers(t, rd, MaxDist=300);
+rows(end+1) = mkrow('upper bound: a capped cell is not an upper bound', 'no flag where value = cap', sprintf('%d flagged at cap', nnz(Lc.road_dist_m.upper_bound & Lc.road_dist_m.values == 300)), ~any(Lc.road_dist_m.upper_bound(Lc.road_dist_m.values == 300)));
+clear mid
 e = 100 + tand(20) * (T.lon - lon(1)) * kx;
 rows(end+1) = mkrow('route: elevation equals the plane at the points', 'max error < 0.05 m', sprintf('%.4f m', max(abs(T.elev_m - e))), max(abs(T.elev_m - e)) < 0.05);
 rows(end+1) = mkrow('route: road distance at the points', 'max error < 0.5 m', sprintf('%.3f m', max(abs(T.road_dist_m - (T.lat - 29.995) * ky))), max(abs(T.road_dist_m - (T.lat - 29.995) * ky)) < 0.5);

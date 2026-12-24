@@ -9,8 +9,10 @@ function T = route(boundary, terrain, layers, opts)
 %   haversine formula (sphere of radius 6371008.8 m); there is no slack factor, so the last s_m is the
 %   boundary length. Layer values are bilinear samples of the layer grids.
 %
-%   Columns: s_m [m], lat [deg], lon [deg], elev_m [m], slope_deg [deg], road_dist_m [m] (only if the
-%   layer exists). Units are in T.Properties.VariableUnits.
+%   Columns: s_m [m], lat [deg], lon [deg], elev_m [m], slope_deg [deg], road_dist_m [m] and
+%   road_dist_upper_bound (logical; true where road_dist_m is only an upper bound because a closer road may lie
+%   outside the searched road area). The last two exist only if the road layer exists.
+%   Units are in T.Properties.VariableUnits.
 arguments
     boundary (1,1) struct
     terrain (1,1) struct
@@ -40,6 +42,11 @@ for k = 1:size(map, 1)
         names(end+1) = map{k, 2}; %#ok<AGROW>
         units(end+1) = layers.(map{k, 1}).unit; %#ok<AGROW>
         cols{end+1} = v; %#ok<AGROW>
+        if map{k, 1} == "road_dist_m" && isfield(layers.road_dist_m, 'upper_bound')
+            lat0 = mean(terrain.lat([1 end]));
+            ub = v > sitetwin.internal.edgeDist(lat, lon, layers.road_dist_m.search_bbox, lat0) & v < layers.road_dist_m.max_dist;
+            names(end+1) = "road_dist_upper_bound"; units(end+1) = "1"; cols{end+1} = ub; %#ok<AGROW>
+        end
     end
 end
 T = table(cols{:}, 'VariableNames', cellstr(names));

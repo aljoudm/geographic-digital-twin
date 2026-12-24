@@ -16,7 +16,9 @@ function L = layers(terrain, roads, opts)
 %                Roads outside the grid are used as they are (a road just outside the grid is the nearest
 %                road for the cells next to it); nothing is clamped to the grid edge. The distance is only as
 %                complete as the road list: a cell whose nearest road lies outside the downloaded area gets
-%                a distance that is too large. MaxDist (default Inf = no cap) limits the value.
+%                a distance that is too large. Such cells are flagged: L.road_dist_m.upper_bound is a logical grid,
+%                true where the value is larger than the distance to the edge of the searched road area (a closer
+%                road may exist outside, the value is an upper bound). MaxDist (default Inf = no cap) limits the value.
 %                If roads is empty or missing, the layer is not made (a warning is given if roads was passed).
 arguments
     terrain (1,1) struct
@@ -54,6 +56,15 @@ if hasRoadsArg && isstruct(roads) && isfield(roads, 'ways') && ~isempty(roads.wa
                  '(exact to within %g m). Cells whose nearest road is outside that area get too large a value.'], ...
                  capTxt, string(roads.classes), present, roads.bbox(1), roads.bbox(3), roads.bbox(2), roads.bbox(4), ...
                  numel(roads.ways), opts.Step, opts.Step / 2));
+    % A road outside the searched area may be closer: where the value is larger than the distance to the edge of
+    % that area it is only an UPPER BOUND of the true distance. Those cells are flagged.
+    [LOg, LAg] = meshgrid(lon, lat);
+    ub = D > sitetwin.internal.edgeDist(LAg, LOg, roads.bbox, lat0) & D < opts.MaxDist;
+    L.road_dist_m.upper_bound = ub;
+    L.road_dist_m.search_bbox = roads.bbox;
+    L.road_dist_m.max_dist = opts.MaxDist;
+    L.road_dist_m.description = L.road_dist_m.description + sprintf([' Cells where the value exceeds the distance to the edge of ' ...
+        'that area (%d of %d cells) are flagged in upper_bound: a closer road may lie outside, so the value is an upper bound there.'], nnz(ub), numel(ub));
 elseif hasRoadsArg
     if isstruct(roads) && isfield(roads, 'available') && ~roads.available
         why = 'the road download failed';

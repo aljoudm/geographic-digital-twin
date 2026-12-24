@@ -20,4 +20,24 @@ rows(end+1) = mkrow('build: Overpass answered', 'roads available', sprintf('avai
 if site.roads.available && ~isempty(site.roads.ways)
     rows(end+1) = mkrow('build: road_dist_m layer', 'present', 'present', isfield(L, 'road_dist_m'));
 end
+
+% ---- a circle across four DEM tiles: no step at the joins (downloads about 155 MB)
+rmdir(cache, 's');  mkdir(cache);
+s4 = sitetwin.build(Center=[24.95 45.99], Radius=3000, CacheDir=cache, Verbose=false, RoadsFile=writeNoRoads(cache));
+t = s4.terrain;  Z = double(t.Z);  lat = t.lat(:);  lon = t.lon(:)';
+rows(end+1) = mkrow('four tiles: count', '4 tiles, grid crosses 25 N and 46 E', sprintf('%d tiles', numel(t.tiles)), ...
+    numel(t.tiles) == 4 && lat(end) < 25 && lat(1) > 25 && lon(1) < 46 && lon(end) > 46);
+jS = find(lon >= 46, 1);  iS = find(lat <= 25, 1);
+dx = abs(diff(Z, 1, 2));  dy = abs(diff(Z, 1, 1));
+rx = mean(dx(:, jS-1)) / mean(mean(dx(:, [jS-16:jS-3 jS+2:jS+15])));
+ry = mean(dy(iS-1, :)) / mean(mean(dy([iS-16:iS-3 iS+2:iS+15], :)));
+rows(end+1) = mkrow('four tiles: no step at the 46 E join', 'mean |dZ| ratio 0.7..1.3', sprintf('%.3f', rx), rx > 0.7 && rx < 1.3);
+rows(end+1) = mkrow('four tiles: no step at the 25 N join', 'mean |dZ| ratio 0.7..1.3', sprintf('%.3f', ry), ry > 0.7 && ry < 1.3);
+rows(end+1) = mkrow('four tiles: no NaN, realistic heights', '0 NaN, 0..1500 m', sprintf('%d NaN, %.0f..%.0f m', nnz(isnan(Z)), min(Z(:)), max(Z(:))), ~any(isnan(Z(:))) && min(Z(:)) > 0 && max(Z(:)) < 1500);
+end
+
+function f = writeNoRoads(dirName)
+% an empty Overpass answer: this part of the test is about terrain, not about the server
+f = fullfile(dirName, 'no_roads.json');
+sitetwin.internal.writeText(f, '{"elements":[]}');
 end

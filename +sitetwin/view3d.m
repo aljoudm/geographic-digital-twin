@@ -7,7 +7,9 @@ function f = view3d(site, opts)
 %
 %   Options: ColorBy, BoundaryColorBy ("" = plain black line), VerticalExaggeration (default 1),
 %   ShowRoads (true), Colormap ("parula"), CLim ([] = automatic), Title, View ([azimuth elevation]),
-%   Visible (true).
+%   Window (half-width in metres of a zoom square around the middle of the boundary, default Inf = whole grid),
+%   Visible (true). The vertical exaggeration is written on the figure.
+%   View: the camera is on the side given by azimuth: 0 = south, 90 = east, 180 = north, -90 = west.
 %   Axes are metres east and north of the middle of the grid. The attribution of the data sources
 %   is printed on the figure.
 arguments
@@ -20,6 +22,7 @@ arguments
     opts.CLim (1,:) double = []
     opts.Title (1,1) string = ""
     opts.View (1,2) double = [-30 40]
+    opts.Window (1,1) double {mustBePositive} = Inf       % half-width [m] of a zoom window around the boundary middle
     opts.Visible (1,1) logical = true
 end
 t = site.terrain;  L = site.layers;
@@ -84,6 +87,12 @@ else
 end
 
 axis(ax, 'tight');
+if isfinite(opts.Window)             % zoom: a square of side 2*Window metres around the middle of the boundary
+    cx = (mean(site.boundary.ring(:,2)) - lon0) * kx;  cy = (mean(site.boundary.ring(:,1)) - lat0) * ky;
+    xlim(ax, cx + opts.Window * [-1 1]);  ylim(ax, cy + opts.Window * [-1 1]);
+    inWin = abs(X - cx) <= opts.Window & abs(Y - cy) <= opts.Window;
+    zs = Zs(inWin);  zlim(ax, [min(zs) max(zs)] + 0.02 * (max(zs) - min(zs)) * [-1 1]);
+end
 daspect(ax, [1 1 1 / opts.VerticalExaggeration]);
 view(ax, opts.View);
 light(ax, 'Position', [-1 -1 1], 'Style', 'infinite');
@@ -100,10 +109,19 @@ x1 = xl(1) + 0.05 * diff(xl);  y1 = yl(1) + 0.03 * diff(yl);
 plot3(ax, [x1 x1 + len], [y1 y1], [zb zb] + lift, 'k-', 'LineWidth', 4);
 if len >= 1000, lab = sprintf('%g km', len / 1000); else, lab = sprintf('%g m', len); end
 text(ax, x1, y1, zb + 3 * lift, lab, 'FontWeight', 'bold', 'BackgroundColor', 'w', 'Margin', 1);
-xa = xl(2) - 0.06 * diff(xl);  ya = yl(1) + 0.05 * diff(yl);  la = 0.12 * diff(yl);
+% north arrow: it and its "N" must stay inside the free strip south of the terrain (the strip is 12 % of the
+% terrain depth, about 10.7 % of the axis), otherwise the label ends up under the terrain surface
+xa = xl(2) - 0.06 * diff(xl);  ya = yl(1) + 0.012 * diff(yl);  la = 0.04 * diff(yl);
 plot3(ax, [xa xa], [ya ya + la], [zb zb] + lift, 'k-', 'LineWidth', 3);
-plot3(ax, xa + [-0.15 0 0.15] * la, ya + la + [-0.2 0 -0.2] * la, repmat(zb + lift, 1, 3), 'k-', 'LineWidth', 3);
-text(ax, xa, ya + 1.3 * la, zb + lift, 'N', 'HorizontalAlignment', 'center', 'FontWeight', 'bold', 'BackgroundColor', 'w', 'Margin', 1);
+plot3(ax, xa + [-0.35 0 0.35] * la, ya + la + [-0.4 0 -0.4] * la, repmat(zb + lift, 1, 3), 'k-', 'LineWidth', 3);
+text(ax, xa, ya + 1.15 * la, zb + lift, 'N', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+    'FontWeight', 'bold', 'FontSize', 14, 'BackgroundColor', 'w', 'Margin', 1, 'Clipping', 'off');
+if opts.VerticalExaggeration == 1
+    exTxt = 'vertical exaggeration: none (x1)';
+else
+    exTxt = sprintf('vertical exaggeration: x%g', opts.VerticalExaggeration);
+end
+annotation(f, 'textbox', [0.01 0.935 0.4 0.05], 'String', exTxt, 'EdgeColor', 'none', 'FontSize', 10, 'FontWeight', 'bold', 'Interpreter', 'none', 'VerticalAlignment', 'top');
 
 if opts.Title ~= "", title(ax, opts.Title, 'Interpreter', 'none'); end
 annotation(f, 'textbox', [0.01 0.005 0.98 0.07], 'String', cellstr(site.attribution), 'EdgeColor', 'none', 'FontSize', 8, 'Interpreter', 'none', 'VerticalAlignment', 'bottom');
