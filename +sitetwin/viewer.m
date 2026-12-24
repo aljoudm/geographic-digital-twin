@@ -13,6 +13,13 @@ function out = viewer(site, opts)
 %   More detail near the site (30 m grid) and less far away (every CoarseStride-th grid point).
 %   Real limit: the terrain is the 30 m Copernicus DEM; cliffs steeper than the grid are smoothed.
 %
+%   Online=true (PROTOTYPE): the page also streams image tiles from a tile server by level of detail, sharper
+%   near the camera; the terrain stays ours. It needs the internet and is NOT an offline page. TileProvider:
+%   "eox" (Sentinel-2 cloudless 2016, CC BY 4.0, no key, about 10 m per pixel so no sharper than the offline image),
+%   "esri" (Esri World Imagery through the ArcGIS basemap tile service: needs your own free ArcGIS API key, asked
+%   for in the page and kept only in that browser, never written in the page or the repository; read the Esri
+%   terms), "custom" (TileUrl with {z}/{x}/{y}, and TileAttribution). Use Mode="browser" for online pages.
+%
 %   Options: Mode ("window" | "browser" | "none"), File (default: sitetwin_viewer.html in the temporary folder),
 %   Title, Theme ("light"|"dark"), VerticalExaggeration (start value), Imagery ("auto"|"none"), CoarseStride (4),
 %   DetailRadius (metres around the boundary middle in full detail; default 1.35 x boundary half-size + 500),
@@ -30,6 +37,11 @@ arguments
     opts.DetailRadius (1,1) double = NaN
     opts.MaxLayerCells (1,1) double = 700e3
     opts.Benchmark (1,1) logical = false
+    opts.Online (1,1) logical = false
+    opts.TileProvider (1,1) string {mustBeMember(opts.TileProvider, ["eox" "esri" "custom"])} = "eox"
+    opts.TileUrl (1,1) string = ""
+    opts.TileAttribution (1,1) string = ""
+    opts.MaxTileZoom (1,1) double = NaN
 end
 res = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'viewer');
 need = ["three.min.js" "OrbitControls.js" "viewer_template.html" "LICENSE_three.txt"];
@@ -42,6 +54,10 @@ ring = site.boundary.ring;
 lat0 = mean(ring(:,1));  lon0 = mean(ring(:,2));  ky = 111195;  kx = ky * cosd(lat0);
 half = max(max(abs((ring(:,2) - lon0) * kx)), max(abs((ring(:,1) - lat0) * ky)));
 
+if nx * ny > 6e6
+    warning('sitetwin:viewer:bigGrid', ['The terrain has %.1f million cells; the page will be very large and slow. ' ...
+        'Crop the site (smaller Radius) or thin the terrain before calling viewer.'], nx * ny / 1e6);
+end
 % ---- terrain heights, 16 bit
 Z = double(t.Z);  Z(~isfinite(Z)) = min(Z(isfinite(Z)));
 zmin = min(Z(:));  zr = max(max(Z(:)) - zmin, 1);
@@ -124,6 +140,9 @@ S.boundary = round(ring * 1e5) / 1e5;
 S.roads = roads;  if isempty(roads), S.roads = {}; end
 S.attribution = att;
 S.resolution_m = 5 * round(0.5 * (dxm + dym) / 5);
+if opts.Online
+    S.online = onlineSettings(opts, lon(end) - lon(1));
+end
 
 % ---- assemble the page
 html = fileread(fullfile(res, 'viewer_template.html'), 'Encoding', 'UTF-8');
@@ -153,6 +172,30 @@ switch opts.Mode
         out.figure = fig;
         out.html = h;
 end
+end
+
+function on = onlineSettings(opts, dLon)
+% Settings of the online mode: where the image tiles come from. A key is never written into the page.
+switch opts.TileProvider
+    case "eox"
+        url = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg";
+        mz = 14;  needsKey = false;
+        att = "Imagery: Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016, CC BY 4.0.";
+    case "esri"
+        url = "https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token={key}";
+        mz = 19;  needsKey = true;
+        att = "Imagery: Esri, Vantor, Earthstar Geographics, and the GIS User Community. Powered by Esri.";
+    case "custom"
+        if opts.TileUrl == "" || ~contains(opts.TileUrl, ["{z}" "{x}" "{y}"]) || opts.TileAttribution == ""
+            error('sitetwin:viewer:tileUrl', 'TileProvider="custom" needs TileUrl with {z}, {x} and {y} (and {key} if a key is used) and TileAttribution.');
+        end
+        url = opts.TileUrl;  mz = 18;  needsKey = contains(url, "{key}");  att = opts.TileAttribution;
+end
+if opts.TileUrl ~= "" && opts.TileProvider ~= "custom", url = opts.TileUrl; end
+if opts.TileAttribution ~= "", att = opts.TileAttribution; end
+if ~isnan(opts.MaxTileZoom), mz = opts.MaxTileZoom; end
+on = struct('url', char(url), 'maxZoom', mz, 'rootZoom', max(3, floor(log2(360 / dLon))), 'needsKey', needsKey, ...
+    'attribution', char(att), 'provider', char(opts.TileProvider));
 end
 
 function s = b64(bytes)

@@ -184,6 +184,7 @@ function layerAt(L,x,z){                   // value of a layer at a scene point 
   return L.min+v/65535*(L.max-L.min);
 }
 sel.addEventListener('change', function(){
+  if (ON) onlineVisible(!sel.value && document.getElementById('cImg').checked);
   var L=layers[sel.value], leg=document.getElementById('legend');
   if (!L){ oFine.visible=oCoarse.visible=false; leg.innerHTML=''; dirty=true; return; }
   var cv=document.createElement('canvas'); cv.width=LG.nx; cv.height=LG.ny; var cx=cv.getContext('2d'), im=cx.createImageData(LG.nx,LG.ny);
@@ -265,6 +266,7 @@ var rVE=document.getElementById('rVE');
 function setVE(v){
   var tg=controls.target, g=hAt(tg.x,tg.z); var rel=camera.position.y-tg.y;
   VE=v; meshes.forEach(function(m){ m.update(); }); placeLines();
+  if (ON) Object.keys(onl.nodes).forEach(function(k){ var n=onl.nodes[k]; if (n){ n.bs.center.y=(hAt(Math.min(xMax,Math.max(x0,n.bs.center.x)),Math.min(zMax,Math.max(z0,n.bs.center.z)))||D.zmin)*VE; if (n.mesh) heightsOf(n); } });
   if (isFinite(g)) { var ny_=g*VE; camera.position.y+=ny_-tg.y; tg.y=ny_; }
   document.getElementById('veV').textContent='x'+VE.toFixed(1);
   if (marker.visible) placeMarker(markerXZ.x,markerXZ.z);
@@ -299,6 +301,101 @@ canvas.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY
 canvas.addEventListener('pointerup',function(e){ if (down && Math.hypot(e.clientX-down.x,e.clientY-down.y)<6 && performance.now()-down.t<600 && e.button===0) pick(e.clientX,e.clientY); down=null; });
 canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 
+// ---------- online mode: image tiles streamed by level of detail (only when the page was written with Online=true)
+var ON=D.online||null, onl={nodes:{}, roots:[], queue:[], active:0, lastSel:0, group:new THREE.Group(), frustum:new THREE.Frustum(), pv:new THREE.Matrix4(), shown:[], count:0, failed:0, tileLoads:0, sel:null};
+function mercY(lat){ var s=Math.sin(lat*Math.PI/180); return 0.5-Math.log((1+s)/(1-s))/(4*Math.PI); }
+function mercInv(m){ return Math.atan(Math.sinh(Math.PI*(1-2*m)))*180/Math.PI; }
+function tileKey(z,x,y){ return z+'/'+x+'/'+y; }
+function tileGeo(z,x,y){ var n=Math.pow(2,z); return {lonW:x/n*360-180, lonE:(x+1)/n*360-180, latN:mercInv(y/n), latS:mercInv((y+1)/n)}; }
+function getNode(z,x,y){
+  var k=tileKey(z,x,y), nd=onl.nodes[k]; if (nd!==undefined) return nd;
+  var g=tileGeo(z,x,y), lw=Math.max(g.lonW,D.lon_w), le=Math.min(g.lonE,D.lon_e), ln=Math.min(g.latN,D.lat_n), ls=Math.max(g.latS,D.lat_s);
+  if (!(le>lw && ln>ls)) { onl.nodes[k]=null; return null; }                 // the tile does not touch the terrain grid
+  var cx=((lw+le)/2-D.lon0)*kx, cz=-(((ln+ls)/2)-D.lat0)*ky, w=(le-lw)*kx, hh=(ln-ls)*ky;
+  var hc=hAt(Math.min(xMax,Math.max(x0,cx)),Math.min(zMax,Math.max(z0,cz)))||D.zmin;
+  nd={z:z,x:x,y:y,key:k,g:g,lw:lw,le:le,ln:ln,ls:ls,bs:new THREE.Sphere(new THREE.Vector3(cx,hc*VE,cz),0.5*Math.hypot(w,hh)+D.zrange*VE*0.5),
+      size:(g.lonE-g.lonW)*kx, state:0, mesh:null, tex:null, last:0, pri:1e9};
+  onl.nodes[k]=nd; return nd;
+}
+function buildPatch(nd){
+  var nc=Math.min(49,Math.max(5,Math.ceil((nd.le-nd.lw)*kx/30)+1)), nr=Math.min(49,Math.max(5,Math.ceil((nd.ln-nd.ls)*ky/30)+1));
+  var u0=(nd.g.lonW+180)/360, u1=(nd.g.lonE+180)/360, m0=mercY(nd.g.latN), m1=mercY(nd.g.latS);
+  var pos=[],uv=[],hb=[],off=[],idx=[];
+  for (var j=0;j<nr;j++) for (var i=0;i<nc;i++){
+    var lon=nd.lw+(nd.le-nd.lw)*i/(nc-1), lat=nd.ln-(nd.ln-nd.ls)*j/(nr-1), x=(lon-D.lon0)*kx, z=-(lat-D.lat0)*ky;
+    pos.push(x,0,z); hb.push(hAt(Math.min(xMax,Math.max(x0,x)),Math.min(zMax,Math.max(z0,z)))); off.push(0);
+    uv.push(((lon+180)/360-u0)/(u1-u0), 1-(mercY(lat)-m0)/(m1-m0));
+  }
+  for (j=0;j<nr-1;j++) for (i=0;i<nc-1;i++){ var a=j*nc+i, b=a+1, c=a+nc, d=c+1; idx.push(a,c,b, b,c,d); }
+  function skirt(path){ var base=pos.length/3; for (var p=0;p<path.length;p++){ var v=path[p]; pos.push(pos[3*v],0,pos[3*v+2]); hb.push(hb[v]); off.push(-Math.max(15,nd.size*0.02)); uv.push(uv[2*v],uv[2*v+1]); }
+    for (p=0;p<path.length-1;p++){ idx.push(path[p],base+p,path[p+1], path[p+1],base+p,base+p+1); } }
+  var t=[],bt=[],l=[],r=[]; for (i=0;i<nc;i++){ t.push(i); bt.push((nr-1)*nc+i); } for (j=0;j<nr;j++){ l.push(j*nc); r.push(j*nc+nc-1); }
+  skirt(t); skirt(bt); skirt(l); skirt(r);
+  var g=new THREE.BufferGeometry(); nd.pos=new THREE.BufferAttribute(new Float32Array(pos),3); g.setAttribute('position',nd.pos);
+  g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(uv),2)); g.setIndex(idx); nd.hb=new Float32Array(hb); nd.off=new Float32Array(off);
+  nd.mat=new THREE.MeshLambertMaterial({map:nd.tex,side:THREE.DoubleSide}); nd.mesh=new THREE.Mesh(g,nd.mat); nd.mesh.frustumCulled=false; nd.mesh.visible=false;
+  heightsOf(nd); onl.group.add(nd.mesh);
+}
+function heightsOf(nd){ var p=nd.pos.array; for (var v=0;v<nd.hb.length;v++) p[3*v+1]=nd.hb[v]*VE+nd.off[v]; nd.pos.needsUpdate=true; nd.mesh.geometry.computeVertexNormals(); }
+function tileUrl(nd){ return ON.url.replace('{z}',nd.z).replace('{x}',nd.x).replace('{y}',nd.y).replace('{key}',encodeURIComponent(ON.key||'')); }
+function pump(){
+  while (onl.active<8 && onl.queue.length){
+    onl.queue.sort(function(a,b){ return a.pri-b.pri; });
+    var nd=onl.queue.shift(); if (nd.state!==1) continue; onl.active++;
+    (function(nd){
+      var loader=new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
+      loader.load(tileUrl(nd), function(tex){
+        tex.encoding=THREE.sRGBEncoding; tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;
+        nd.tex=tex; nd.state=2; onl.active--; onl.tileLoads++; buildPatch(nd); onl.lastSel=0; dirty=true; pump();
+      }, undefined, function(){ nd.state=3; onl.active--; onl.failed++; onl.lastSel=0; pump(); });
+    })(nd);
+  }
+}
+function request(nd,pri){ nd.pri=Math.min(nd.pri,pri); if (nd.state===0){ nd.state=1; onl.queue.push(nd); } }
+function distTo(nd){ return Math.max(1, camera.position.distanceTo(nd.bs.center)-nd.bs.radius); }
+function selectTiles(nd,out){
+  if (!onl.frustum.intersectsSphere(nd.bs)) return;
+  nd.last=onl.count;
+  var d=distTo(nd), px=nd.size/(2*d*Math.tan(camera.fov*Math.PI/360))*window.innerHeight;
+  if (px>ON.targetPx && nd.z<ON.maxZoom){
+    var need=[], kids=[]; for (var cy=0;cy<2;cy++) for (var cx=0;cx<2;cx++){ var c=getNode(nd.z+1,nd.x*2+cx,nd.y*2+cy); if (c) kids.push(c); }
+    var ready=true; kids.forEach(function(c){ if (onl.frustum.intersectsSphere(c.bs)){ c.last=onl.count; if (c.state===0||c.state===1) { request(c,d); ready=false; } else if (c.state===3) ready=ready; need.push(c); } });
+    var okKids=need.filter(function(c){ return c.state===2; }).length, failed=need.some(function(c){ return c.state===3; });
+    if (ready && !failed && okKids===need.length){ kids.forEach(function(c){ selectTiles(c,out); }); return; }
+  }
+  if (nd.state===2) out.push(nd); else if (nd.state===0) request(nd,d);
+}
+function updateTiles(now){
+  if (!ON||!onl.roots.length) return;
+  if (now-onl.lastSel<120) return; onl.lastSel=now; onl.count++;
+  camera.updateMatrixWorld(); onl.pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); onl.frustum.setFromProjectionMatrix(onl.pv);
+  var out=[]; onl.roots.forEach(function(r){ selectTiles(r,out); });
+  var allRoots=onl.roots.every(function(r){ return r.state===2||r.state===3; });
+  var changed=out.length!==onl.shown.length||out.some(function(n,i){ return n!==onl.shown[i]; });
+  onl.shown.forEach(function(n){ n.mesh.visible=false; });  out.forEach(function(n){ n.mesh.visible=onl.on; });
+  onl.shown=out; pump();
+  if (allRoots && out.length && onl.on){ tFine.visible=tCoarse.visible=false; onl.baseHidden=true; }
+  var loaded=Object.keys(onl.nodes).map(function(k){ return onl.nodes[k]; }).filter(function(n){ return n&&n.mesh; });
+  if (loaded.length>260){ loaded.filter(function(n){ return !n.mesh.visible; }).sort(function(a,b){ return a.last-b.last; }).slice(0,loaded.length-220).forEach(function(n){
+      onl.group.remove(n.mesh); n.mesh.geometry.dispose(); n.mat.dispose(); n.tex.dispose(); n.mesh=null; n.tex=null; n.state=0; n.pri=1e9; }); }
+  document.getElementById('tileInfo').textContent='tiles: '+out.length+' shown, '+onl.tileLoads+' loaded, zoom '+(out.length?Math.max.apply(null,out.map(function(n){return n.z;})):'-')+(onl.failed?(', '+onl.failed+' failed'):'');
+  if (changed) dirty=true;
+}
+function onlineVisible(v){ onl.on=v; onl.shown.forEach(function(n){ n.mesh.visible=v; }); var base=!(v&&onl.baseHidden); tFine.visible=tCoarse.visible=base; if (v) onl.lastSel=0; dirty=true; }
+if (ON){
+  ON.targetPx=ON.targetPx||560;
+  if (ON.needsKey){ ON.key=window.localStorage&&localStorage.getItem('sitetwin_tile_key')||''; if (!ON.key){ ON.key=window.prompt('This tile provider needs your own free API key. Paste it here (kept only in this browser, never saved in the page):')||''; if (ON.key&&window.localStorage) localStorage.setItem('sitetwin_tile_key',ON.key); } }
+  onl.on=true; scene.add(onl.group);
+  var zr=ON.rootZoom, n0=Math.pow(2,zr);
+  var xa=Math.floor((D.lon_w+180)/360*n0), xb=Math.floor((D.lon_e+180)/360*n0), ya=Math.floor(mercY(D.lat_n)*n0), yb=Math.floor(mercY(D.lat_s)*n0);
+  for (var ty=ya;ty<=yb;ty++) for (var tx=xa;tx<=xb;tx++){ var rn=getNode(zr,tx,ty); if (rn){ onl.roots.push(rn); request(rn,0); } }
+  pump();
+  var ti=document.createElement('div'); ti.id='tileInfo'; ti.className='lg'; ti.style.marginTop='6px'; document.getElementById('ui').appendChild(ti);
+  document.getElementById('cImg').addEventListener('change',function(e){ onlineVisible(e.target.checked); });
+  if (D.attribution.indexOf(ON.attribution)<0){ D.attribution.push(ON.attribution); document.getElementById('foot').innerHTML+='<br>'+ON.attribution.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  document.getElementById('foot').innerHTML+='<br>Image tiles are streamed live while you look (internet needed).';
+}
+
 // ---------- loop
 var needle=document.getElementById('needle'), sTxt=document.getElementById('sTxt'), bar=document.getElementById('bar');
 function ease(t){ return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
@@ -319,6 +416,7 @@ function frame(now){
   if (D.bench){ if (!benchT0){ benchT0=now; controls.autoRotate=true; controls.autoRotateSpeed=30; } dirty=true; frames++;
     if (!benchDone && now-benchT0>4000){ benchDone=true; controls.autoRotate=false; var fps=frames/((now-benchT0)/1000); document.title='FPS='+fps.toFixed(1);
       window.__bench={fps:fps}; try{ if(window.__hc) window.__hc.sendEventToMATLAB('bench',{fps:fps}); }catch(e){} } }
+  if (ON && (dirty||ch||onl.lastSel===0)) updateTiles(now);
   if (dirty||ch){
     if (Math.abs(camDist()-lastLiftDist)>0.08*lastLiftDist) placeLines();
     if (marker.visible) marker.scale.setScalar(Math.max(4,camDist()*0.006));
