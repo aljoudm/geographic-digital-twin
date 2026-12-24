@@ -1,0 +1,86 @@
+# geographic-digital-twin
+
+An open-source MATLAB library that turns a location into a simulation-ready geographic digital twin.
+
+Give it a centre and a radius (or a boundary file). It downloads the terrain and the roads, makes layers
+(elevation, slope, distance to the nearest road), samples them along the boundary as a route table, and shows
+the result as a realistic 3D view or as an interactive web page that works offline.
+
+Pure MATLAB, namespace `+sitetwin`. Only the interactive viewer is a web page, and MATLAB writes it.
+
+## Install (from a ZIP)
+
+1. On GitHub press **Code, Download ZIP**, and unzip it anywhere (the path may contain spaces).
+2. In MATLAB: `addpath("C:\path\to\geographic-digital-twin-main")`  (the folder that contains `+sitetwin`).
+3. Check: `run_tests` after `addpath(fullfile(pwd,"tests"))` runs the offline tests (no internet needed).
+
+Needs MATLAB R2022a or newer (tested on R2026a) with these toolboxes:
+
+| Toolbox | Used for |
+|---|---|
+| Mapping Toolbox | reading the GeoTIFF terrain tiles |
+| Image Processing Toolbox | image resizing, hillshade helpers |
+| Statistics and Machine Learning Toolbox | exact nearest-road distance |
+
+Internet is needed only to download data the first time (terrain tiles, roads, imagery). Downloads are cached in
+`fullfile(tempdir,"sitetwin_cache")` (change it with the `CacheDir` option). After `sitetwin.save` a site opens
+with no internet.
+
+## A 5-line example
+
+```matlab
+site = sitetwin.build(Center=[24.94 45.99], Radius=3000);   % terrain + roads + layers + route
+site = sitetwin.addImagery(site);                           % optional, open satellite image
+sitetwin.view3d(site);                                      % realistic 3D figure (Style="data" for layer colours)
+sitetwin.viewer(site);                                      % interactive page (Mode="browser" for the browser)
+sitetwin.save(site, "mysite.mat");                          % later: site = sitetwin.load("mysite.mat")
+```
+
+`examples/ex_tuwaiq.m` does this for a cliff and writes figures, a page and `route.csv` into `figures/`.
+
+## What you get
+
+`site` is a struct: `boundary`, `terrain`, `roads`, `layers` (each with a name, a unit and values), `route`
+(a table along the boundary: `s_m, lat, lon, elev_m, slope_deg, road_dist_m, road_dist_upper_bound`),
+`attribution`, and `imagery` if added.
+
+| Function | Purpose |
+|---|---|
+| `sitetwin.build` | everything in one call |
+| `boundary`, `terrain`, `roads`, `layers`, `route` | the single steps |
+| `imagery`, `addImagery` | satellite image of the area (cached, never stored in the repository) |
+| `view3d` | realistic or data-style 3D figure, light or dark, vertical exaggeration written on the figure |
+| `viewer` | one HTML page: rotate, zoom, click for lat, lon, height and slope, layer overlay, vertical scale |
+| `save`, `load` | keep a finished site in one file |
+
+## The viewer
+
+`sitetwin.viewer(site)` writes an HTML page and opens it in a MATLAB window (`uifigure` + `uihtml`) or, with
+`Mode="browser"`, in your browser. The page contains the data and a local copy of Three.js, so it works by double
+click with no internet. Left drag rotates, wheel or pinch zooms, right drag or two fingers move. Near the site the
+full 30 m grid is used, further away a coarser grid. The camera cannot go under the ground.
+
+## Limits
+
+- **The terrain grid is 30 m** (Copernicus DEM GLO-30, a surface model). Zooming in shows the same data larger:
+  no new detail appears. A vertical cliff becomes a steep slope over one or two cells, so its height and
+  steepness are smoothed. Buildings and trees are part of the surface.
+- Imagery is a picture draped on that terrain. The open imagery (Sentinel-2 cloudless 2016) has about 10 m per pixel.
+- Road distance is exact for the roads that were downloaded. A road beyond the searched area is not seen, so
+  such cells are flagged as upper bounds (`upper_bound`).
+- DEM tiles are only supported between 50 degrees south and north, and not across the antimeridian.
+- OpenStreetMap servers (Overpass) are sometimes busy; the library retries, then builds the site without roads and
+  warns. `RoadsFile` loads a saved Overpass answer for offline use.
+
+## Data sources and licences
+
+| Data | Source | Licence / condition |
+|---|---|---|
+| Terrain | Copernicus DEM GLO-30, AWS Open Data | free, keep the Copernicus attribution (printed on every figure) |
+| Roads | OpenStreetMap contributors | ODbL, keep the attribution |
+| Imagery (default) | Sentinel-2 cloudless 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 | CC BY 4.0 |
+| Imagery (optional) | Esri World Imagery (`Provider="esri"`) | Esri terms apply, attribution required; read them first |
+| Viewer | Three.js r147 | MIT (`resources/viewer/LICENSE_three.txt`) |
+
+Satellite imagery and terrain tiles are never committed to this repository. The library itself is MIT licensed
+(see `LICENSE`).
