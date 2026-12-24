@@ -22,7 +22,7 @@ nccreate(nc, 'lon', 'Dimensions', {'lon', numel(fl)}, 'Datatype', 'double');  nc
 nccreate(nc, 'lat', 'Dimensions', {'lat', numel(fa)}, 'Datatype', 'double');  ncwrite(nc, 'lat', fa);
 nccreate(nc, 'elevation', 'Dimensions', {'lon', numel(fl), 'lat', numel(fa)}, 'Datatype', 'int16');  ncwrite(nc, 'elevation', int16(E'));
 att = "Test credit text";
-s1 = sitetwin.addBathymetry(site, File=nc, Attribution=att, Datum="mean sea level");
+s1 = sitetwin.addBathymetry(site, File=nc, Attribution=att, Datum="mean sea level", CoastBand=500);
 D = s1.layers.seabed_depth_m.values;  W = s1.layers.elevation_with_sea_m.values;  A = s1.layers.coast_join_approx.values;
 seaIn = LO < 50.045;
 exD = slope * (50.052 - LO) * kx;
@@ -40,6 +40,8 @@ rows(end+1) = mkrow('bathymetry: resolution from the file', '463 m x 401 m (15 a
 rows(end+1) = mkrow('bathymetry: datum and attribution stated', 'datum text from Datum=, attribution in site.attribution', char(s1.bathymetry.datum) + " | " + char(s1.attribution(end)), ...
     s1.bathymetry.datum == "mean sea level" && s1.attribution(end) == "Bathymetry: " + att && contains(s1.layers.seabed_depth_m.description, "mean sea level"));
 s2 = sitetwin.addBathymetry(site, File=nc, Attribution=att);
+sdef = sitetwin.addBathymetry(site, File=nc, Attribution=att);
+rows(end+1) = mkrow('bathymetry: default coast band = 3 cells of the file', '3 x 463 m = 1390 m', sprintf('%.0f m', sdef.bathymetry.coastBand_m), abs(sdef.bathymetry.coastBand_m - 3 * 463.3) < 3);
 rows(end+1) = mkrow('bathymetry: no datum anywhere is said plainly', 'text says "not stated in the file"', extractBefore(s2.bathymetry.datum, 32), contains(s2.bathymetry.datum, "not stated in the file"));
 nc2 = fullfile(tmp, 'gebco_att.nc');  copyfile(nc, nc2);  ncwriteatt(nc2, '/', 'vertical_datum', 'test datum from the file');
 s3 = sitetwin.addBathymetry(site, File=nc2, Attribution=att, Datum="ignored");

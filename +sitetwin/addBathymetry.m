@@ -13,14 +13,16 @@ function site = addBathymetry(site, opts)
 %     seabed_depth_m        [m]  depth of the sea floor below the datum, on cells that the Copernicus terrain shows as sea
 %                                (height <= 0); NaN on land.
 %     elevation_with_sea_m  [m]  Copernicus height on land, the file's height on sea cells (negative below the datum).
-%     coast_join_approx     [1]  1 where the join of the two sources is APPROXIMATE: within CoastBand metres (default 500)
+%     bathymetry_file_m     [m]  the file's own heights resampled to the grid (land and sea).
+%     coast_join_approx     [1]  1 where the join of the two sources is APPROXIMATE: within CoastBand metres (default: 3 cells of the file, the size of the file's coastline error measured on a real coast, see examples/ex_coast.m)
 %                                of the coastline of the terrain (measured from the coastline cells: uncertain by about
 %                                one terrain cell), and wherever the two sources disagree about land and sea;
 %                                0 elsewhere.
 %   site.bathymetry: file, source resolution in metres (cell size of the file, from its own grid), vertical datum text,
 %   CoastBand, attribution, fractions. The terrain itself (site.terrain.Z) is not changed.
 %
-%   Vertical datum: taken from the file's own attributes when it has a vertical-datum or title attribute; otherwise
+%   Vertical datum: taken from the file itself (NetCDF attribute vertical_datum; GeoTIFF description such as
+%   "Topography-Bathymetry; EGM2008 height") when it states one; otherwise
 %   from Datum=. If neither exists the text says "not stated in the file". Copernicus GLO-30 heights are above the
 %   EGM2008 geoid; the sea-floor heights are relative to the datum of your file (normally mean sea level), so the two
 %   differ slightly and the join is approximate by that amount as well as by the different resolutions
@@ -31,7 +33,7 @@ arguments
     opts.Attribution (1,1) string = ""
     opts.Datum (1,1) string = ""
     opts.Variable (1,1) string = ""
-    opts.CoastBand (1,1) double {mustBeNonnegative} = 500
+    opts.CoastBand (1,1) double = NaN
 end
 if ~isfield(opts, 'File') || ~isfile(opts.File)
     error('sitetwin:bathymetry:file', 'File not found: %s. Give a GEBCO or ETOPO NetCDF/GeoTIFF file that you have downloaded.', string(opts.File));
@@ -41,6 +43,7 @@ if strlength(strtrim(opts.Attribution)) == 0
 end
 t = site.terrain;
 [S, meta] = readFile(opts.File, opts.Variable, t.bbox);
+band = opts.CoastBand;  if isnan(band), band = 3 * max(meta.cell_m); end
 % resample onto the terrain grid with addLayer (bilinear, NaN outside the file), then take the layer out again
 tmp = sitetwin.addLayer(struct('layers', struct(), 'terrain', t), "seafile_", Source=S, Unit="m", Description="Bathymetry file.");
 B = tmp.layers.seafile_.values;
@@ -58,7 +61,7 @@ land = ~seaCop;
 edge = (seaCop & imdilate(land, ones(3))) | (land & imdilate(seaCop, ones(3)));
 dCoast = bwdist(edge) * mean([dx dy]);
 disagree = (seaCop & B >= 0) | (land & B < 0);
-approx = double((dCoast <= opts.CoastBand) | disagree);
+approx = double((dCoast <= band) | disagree);
 approx(~isfinite(B)) = 1;
 depth = NaN(size(Z));
 sea = seaCop & isfinite(B);
@@ -73,8 +76,9 @@ src = sprintf('File %s; cell size %.0f m x %.0f m (%s); vertical datum: %s.', fi
 mk = @(nm, un, v, d) struct('name', nm, 'unit', un, 'values', v, 'origin', "user", 'description', d);
 site.layers.seabed_depth_m = mk('seabed_depth_m', 'm', depth, "Depth of the sea floor below the datum, on cells that the terrain shows as sea (height <= 0). " + src);
 site.layers.elevation_with_sea_m = mk('elevation_with_sea_m', 'm', withSea, "Terrain height on land (Copernicus GLO-30), sea-floor height on sea cells (negative below the datum). " + src);
-site.layers.coast_join_approx = mk('coast_join_approx', '1', approx, sprintf('1 where the join of terrain and bathymetry is approximate: within %g m of the coastline, or where the two sources disagree on land/sea. %s', opts.CoastBand, src));
-site.bathymetry = struct('file', fileNameOnly(opts.File), 'cell_m', res, 'grid', meta.grid, 'datum', dtxt, 'coastBand_m', opts.CoastBand, ...
+site.layers.bathymetry_file_m = mk('bathymetry_file_m', 'm', B, "The heights of the bathymetry file resampled bilinearly to the terrain grid (land and sea, as in the file). " + src);
+site.layers.coast_join_approx = mk('coast_join_approx', '1', approx, sprintf('1 where the join of terrain and bathymetry is approximate: within %g m of the coastline, or where the two sources disagree on land/sea. %s', band, src));
+site.bathymetry = struct('file', fileNameOnly(opts.File), 'cell_m', res, 'grid', meta.grid, 'datum', dtxt, 'coastBand_m', band, ...
     'attribution', opts.Attribution, 'seaFraction', mean(seaCop(:)), 'approxFraction', mean(approx(:)), 'coverage', cover);
 site.attribution = [site.attribution(:); "Bathymetry: " + opts.Attribution];
 end
@@ -128,6 +132,11 @@ switch lower(ext)
         if R.ColumnsStartFrom == "north", la = flipud(la); end
         if R.RowsStartFrom == "east", lo = flipud(lo); end
         A(abs(A) > 1e5) = NaN;
+        try                                              % a datum statement in the file's own description, if there is one
+            tf = Tiff(f, 'r');  d = string(tf.getTag('ImageDescription'));  close(tf);
+            if contains(d, ["datum" "EGM" "geoid" "mean sea level" "MSL"], 'IgnoreCase', true), meta.datum = "as written in the file: " + d; end
+        catch
+        end
         S = struct('Z', A, 'lat', la, 'lon', lo);
         ny = nr;  nx = nc;
     otherwise

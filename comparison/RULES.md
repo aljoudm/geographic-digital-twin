@@ -1,0 +1,54 @@
+# Measuring rules: Sudair with the original code and with sitetwin
+
+Written BEFORE any measurement (25 Dec 2026). The numbers go to `RESULTS.md`; nothing is described with adjectives.
+
+## What is compared
+
+One site, Sudair, and the same outputs from both:
+
+1. boundary length [km] and area [km2];
+2. terrain: the height grid over the site;
+3. zones: 3 zones per 250 m cell of the boundary, score = 0.4 slope + 0.25 road distance (normalised), scale 0..40 deg and 0..3000 m,
+   smoothing 6 cells, 90th percentile, k-means K = 3, seed 20261123, 50 replicates, main road classes.
+
+"Original" = the repository `sasg26` (and its copy of the DAS-map code in `third_party/dasmap`), run unchanged from a COPY of the
+folders `config`, `src` and `third_party/dasmap` in a working folder. The local clones of the two repositories are never written to.
+The original as shipped makes Sudair zones with K = 2 and a forced class near a substation, so it does not give output 3 by itself.
+Output 3 is made by calling its own functions `intrinsic_risk_grid` and `zone_classify` from a driver. Output 2 is made by the DEM
+part of `prepare_terrain_sudair.m`, copied into the driver (the Esri imagery of that function is not needed for these outputs and is
+not run). The original boundary comes from the live OpenStreetMap way in its config; the sitetwin boundary from `examples/sites/sudair.csv`
+(a polygon derived from the same OpenStreetMap data).
+
+## Measures
+
+**M1. Lines of code the user must write or edit** to get outputs 1 to 3 from an empty working folder.
+A counted line is a line that is not empty and does not start with `%` (after blanks). Lines are counted by `comparison/count_lines.m`,
+not by hand. Counted files: the driver of each side, and every helper file that the user must also copy (original: none beyond the
+driver; sitetwin: `examples/sudair_road_dist_grid.m`, needed for the same score). Only code needed for the SAME outputs is counted.
+The code of the libraries is NOT counted as zero: it is reported in a separate row (M1b): the code lines of every file the driver
+runs, found with `matlab.codetools.requiredFilesAndProducts`, for each side.
+
+**M2. Files touched**: files the user creates or edits (a driver counts as one).
+
+**M3. Manual steps** (things the user does besides starting the driver) and **hard-coded site values** in the code that runs:
+M3a. manual steps for Sudair itself; M3b. for a NEW site: the number of site-specific values that must be changed, counted by listing
+file and line in `RESULTS.md`. A value is site-specific if it is a number, id or name that belongs to Sudair (for example an OpenStreetMap way id,
+a bounding box, a published area, a file name of Sudair).
+
+**M4. Run time**: wall-clock time of the whole driver in a fresh MATLAB process (`matlab -batch`), measured inside the driver with
+`tic`/`toc` (MATLAB start-up not included), same computer, same network.
+- Cold: the working folder and the download cache are empty before the run (the internet is used). 5 runs each.
+- Cached: the cache from a cold run is kept. 5 runs each.
+All 5 values, the median and the range are reported. A run that fails (for example a server error) is reported as a failure
+with its message and is repeated; failures are counted. Times depend on the network and on the OpenStreetMap server, and this is stated.
+
+**M5. Difference in results** (sitetwin minus original):
+length and area; terrain: extent and size of each grid, and on the cells both grids share (matched by latitude and longitude to
+1e-9 deg) the largest absolute height difference; zones: number of cells, number of cells whose zone differs, cells per zone, largest
+difference of cell scores. The road lists are downloaded at the time of each run, so a difference in the number of ways is also reported.
+
+## Reporting
+
+- Every measure in which the original is better or equal is listed with its number, in the same table, with no hiding.
+- No word such as "easier" or "better" is used; only numbers and what was measured.
+- What was not measured is listed (for example plotting, the DAS parts of the original, a second site).

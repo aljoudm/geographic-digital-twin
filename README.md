@@ -88,7 +88,7 @@ site = sitetwin.addBathymetry(site, File="gebco_subset.nc", Attribution="<credit
 Bathymetry is not shipped or downloaded: you give a GEBCO or ETOPO file (NetCDF or GeoTIFF) and its credit text. The layers
 `seabed_depth_m`, `elevation_with_sea_m` and `coast_join_approx` are added; the join at the coast is approximate (30 m
 terrain against a coarser file, and possibly different vertical datums), the resolution and datum are stored in
-`site.bathymetry`.
+`site.bathymetry`. Tried on an open part of the Saudi Red Sea coast with ETOPO 2022 (`examples/ex_coast.m`): 463 m x 428 m cells, heights relative to EGM2008 (as written in the file), the file's 0 m line is a median 320 m (90%: 1.5 km, maximum 2.1 km) from the OpenStreetMap shoreline, the 30 m terrain coast a median 20 m.
 
 ## Limits
 
