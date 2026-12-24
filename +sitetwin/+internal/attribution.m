@@ -1,0 +1,18 @@
+function s = attribution(which)
+%ATTRIBUTION  Attribution lines required for the data sources used by sitetwin.
+%   s = sitetwin.internal.attribution()            all lines
+%   s = sitetwin.internal.attribution("dem")       terrain only
+%   s = sitetwin.internal.attribution("osm")       OpenStreetMap only
+arguments
+    which (1,:) string = ["dem" "osm"]
+end
+c = char(169);   % copyright sign
+lines = struct( ...
+    'dem', "Terrain: Copernicus DEM GLO-30, " + c + " DLR e.V. 2010-2014 and " + c + ...
+           " Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.", ...
+    'osm', "Roads: " + c + " OpenStreetMap contributors, ODbL (openstreetmap.org/copyright).");
+s = strings(0, 1);
+for k = 1:numel(which)
+    s(end+1, 1) = lines.(which(k)); %#ok<AGROW>
+end
+end
