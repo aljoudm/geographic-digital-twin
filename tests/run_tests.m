@@ -10,7 +10,7 @@ arguments
 end
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root);  addpath(fullfile(root, 'tests'));
-names = ["test_boundary" "test_terrain_offline" "test_roads_offline" "test_layers_offline" "test_view_offline" "test_terrainfile_offline" "test_userlayers_offline" "test_sudair_sources"];
+names = ["test_boundary" "test_terrain_offline" "test_roads_offline" "test_layers_offline" "test_view_offline" "test_terrainfile_offline" "test_userlayers_offline" "test_sudair_sources" "test_lines_offline"];
 if opts.Network
     names = [names "net_terrain" "net_roads" "net_build"];
 end

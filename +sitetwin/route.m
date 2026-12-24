@@ -7,7 +7,7 @@ function T = route(boundary, terrain, layers, opts)
 %   The closed boundary ring is cut into points a fixed distance apart (default 20 m, linear in lat/lon),
 %   the first and last point are the same place. s_m is the distance along the line [m], measured with the
 %   haversine formula (sphere of radius 6371008.8 m); there is no slack factor, so the last s_m is the
-%   boundary length. Layer values are bilinear samples of the layer grids.
+%   boundary length. Closed=false treats the line as open (used for lines such as a railway). Layer values are bilinear samples of the layer grids.
 %
 %   Columns: s_m [m], lat [deg], lon [deg], elev_m [m], slope_deg [deg], road_dist_m [m] and
 %   road_dist_upper_bound (logical; true where road_dist_m is only an upper bound because a closer road may lie
@@ -18,9 +18,10 @@ arguments
     terrain (1,1) struct
     layers (1,1) struct
     opts.Step (1,1) double {mustBePositive} = 20
+    opts.Closed (1,1) logical = true      % false: the ring is an open line (not closed back to its first point)
 end
 ring = boundary.ring;
-if norm(ring(1,:) - ring(end,:)) > 1e-9, ring(end+1, :) = ring(1, :); end
+if opts.Closed && norm(ring(1,:) - ring(end,:)) > 1e-9, ring(end+1, :) = ring(1, :); end
 R = 6371008.8;
 seg = hav(ring(1:end-1, :), ring(2:end, :), R);
 s0 = [0; cumsum(seg)];

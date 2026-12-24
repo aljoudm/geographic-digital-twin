@@ -69,6 +69,16 @@ site = sitetwin.zones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K
 
 `examples/ex_sudair_zones.m` reproduces the original Sudair score (boundary 32.3044 km, 29.0824 km2).
 
+## Lines from OpenStreetMap (railway, road, power line)
+
+```matlab
+site = sitetwin.lines(site, Type="railway", AsRoute=true);   % joins the ways, reports gaps, uses the line as the route
+```
+
+Ways whose ends are within 3 m are joined. A place where the data has no way is reported as a gap (never hidden); the
+second track of a double line is listed as unlinked, not joined. The route then carries the distance along the line
+(`s_m`) and a column `on_gap`. `examples/ex_railway.m` runs it on the Haramain high-speed railway in Saudi Arabia.
+
 ## Limits
 
 - **The terrain grid is 30 m** (Copernicus DEM GLO-30, a surface model). Zooming in shows the same data larger:
