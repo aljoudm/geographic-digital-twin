@@ -18,7 +18,7 @@ rows(end+1) = mkrow('roads: server unreachable -> no crash', 'no error thrown', 
 rows(end+1) = mkrow('roads: server unreachable -> warning', 'sitetwin:roads:unavailable', string(wid), strcmp(wid, 'sitetwin:roads:unavailable'));
 rows(end+1) = mkrow('roads: server unreachable -> empty list', '0 ways, available = false', sprintf('%d ways, available=%d (%.1f s)', numel(r.ways), r.available, toc(t0)), isempty(r.ways) && ~r.available);
 rows(end+1) = mkrow('roads: failed query leaves nothing in the cache', 'no roads_*.json', sprintf('%d files', numel(dir(fullfile(cache, 'roads_*')))), isempty(dir(fullfile(cache, 'roads_*'))));
-rows(end+1) = mkrow('roads: empty result still has the right fields', 'id, class, lat, lon', strjoin(string(fieldnames(r.ways))', ','), isequal(fieldnames(r.ways)', {'id', 'class', 'lat', 'lon'}));
+rows(end+1) = mkrow('roads: empty result still has the right fields', 'id, class, name, lat, lon', strjoin(string(fieldnames(r.ways))', ','), isequal(fieldnames(r.ways)', {'id', 'class', 'name', 'lat', 'lon'}));
 
 % a cached answer is used without any internet and without warning
 fake = '{"elements":[{"type":"way","id":42,"tags":{"highway":"primary"},"geometry":[{"lat":47.29,"lon":11.39},{"lat":47.30,"lon":11.40}]},{"type":"way","id":43,"tags":{"highway":"tertiary_link"},"geometry":[{"lat":47.31,"lon":11.41},{"lat":47.315,"lon":11.415},{"lat":47.31,"lon":11.419}]}]}';

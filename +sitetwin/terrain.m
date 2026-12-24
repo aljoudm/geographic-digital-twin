@@ -7,7 +7,8 @@ function t = terrain(region, opts)
 %   N/S and E/W tile names are handled. Between 50 N and 50 S only, because beyond that the
 %   tiles have fewer columns; the function stops with a message there.
 %
-%   Margin [deg] is the context kept around the box; it is never smaller than RoadFullM metres.
+%   Margin [deg] is the context kept around the box. It is never smaller than RoadMaxDistM metres
+%   (default 3000), so that a distance-to-road layer has terrain cells up to that distance from the box.
 %
 %   Output: Z (single, rows north to south), lat (column, descending), lon (row, ascending),
 %   bbox of the grid [S W N E], aoi (requested area), margin [dLat dLon], tiles (names),
@@ -15,7 +16,7 @@ function t = terrain(region, opts)
 arguments
     region
     opts.Margin (1,1) double {mustBeNonnegative} = 0.05
-    opts.RoadFullM (1,1) double {mustBePositive} = 3000
+    opts.RoadMaxDistM (1,1) double {mustBePositive} = 3000
     opts.CacheDir (1,1) string = sitetwin.internal.defaultCache()
     opts.BaseUrl (1,1) string = "https://copernicus-dem-30m.s3.amazonaws.com"
     opts.Timeout (1,1) double = 300
@@ -25,7 +26,7 @@ arguments
 end
 d = 1/3600;
 bb = sitetwin.internal.toBBox(region);
-[aoi, mLat, mLon] = sitetwin.internal.aoiFor(bb, opts.Margin, opts.RoadFullM);
+[aoi, mLat, mLon] = sitetwin.internal.aoiFor(bb, opts.Margin, opts.RoadMaxDistM);
 if aoi(1) < -50 || aoi(3) > 50
     error('sitetwin:terrain:highLatitude', ...
         ['The area (lat %.3f..%.3f including margin) goes beyond 50 degrees latitude. Copernicus GLO-30 tiles have fewer columns there ' ...

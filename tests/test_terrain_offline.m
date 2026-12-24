@@ -1,4 +1,4 @@
-function rows = test_terrain_offline()
+﻿function rows = test_terrain_offline()
 %TEST_TERRAIN_OFFLINE  Tests of sitetwin.terrain that need no internet.
 rows = struct('name', {}, 'required', {}, 'actual', {}, 'pass', {}, 'skipped', {});
 ti = @sitetwin.internal.tileName;
@@ -22,15 +22,15 @@ rows(end+1) = mkrow('terrain: southern/eastern box', 'lat {-37}, lon {148}', spr
 [la, lo] = sitetwin.internal.tilesFor([36.52 -118.35 36.63 -118.24]);
 rows(end+1) = mkrow('terrain: northern/western box', 'lat {36}, lon {-119}', sprintf('lat %s, lon %s', mat2str(la), mat2str(lo)), isequal(la, 36) && isequal(lo, -119));
 
-% margin rule: default 0.05 deg, never less than RoadFullM
+% margin rule: default 0.05 deg, never less than RoadMaxDistM
 bb = [25.73 45.54 25.80 45.63];
 [~, mLat, mLon] = sitetwin.internal.aoiFor(bb, 0.05, 3000);
 rows(end+1) = mkrow('terrain: default margin', '0.05 deg both ways', sprintf('%.5f, %.5f', mLat, mLon), abs(mLat - 0.05) < 1e-12 && abs(mLon - 0.05) < 1e-12);
 [~, mLat, mLon] = sitetwin.internal.aoiFor(bb, 0.001, 3000);
-rows(end+1) = mkrow('terrain: margin 0.001 is raised to RoadFullM (3 km)', 'lat 3000/111195, lon 3000/(111195 cos lat)', sprintf('%.5f, %.5f deg', mLat, mLon), ...
+rows(end+1) = mkrow('terrain: margin 0.001 is raised to RoadMaxDistM (3 km)', 'lat 3000/111195, lon 3000/(111195 cos lat)', sprintf('%.5f, %.5f deg', mLat, mLon), ...
     abs(mLat - 3000/111195) < 1e-12 && mLon >= 3000/111195 && abs(mLon - 3000/(111195*cosd(25.9))) < 1e-4);
 [~, mLat, ~] = sitetwin.internal.aoiFor(bb, 0.05, 10000);
-rows(end+1) = mkrow('terrain: RoadFullM = 10 km widens the margin', '10000/111195 = 0.08993 deg', sprintf('%.5f', mLat), abs(mLat - 10000/111195) < 1e-12);
+rows(end+1) = mkrow('terrain: RoadMaxDistM = 10 km widens the margin', '10000/111195 = 0.08993 deg', sprintf('%.5f', mLat), abs(mLat - 10000/111195) < 1e-12);
 
 % beyond 50 degrees: clear message, no download attempted (bad URL proves it)
 rows(end+1) = expectError('terrain: area beyond 50 N', @() sitetwin.terrain([51 10 51.1 10.1], BaseUrl="https://invalid.invalid", Verbose=false), 'sitetwin:terrain:highLatitude');

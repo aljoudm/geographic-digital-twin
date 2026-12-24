@@ -10,9 +10,9 @@ arguments
 end
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root);  addpath(fullfile(root, 'tests'));
-names = ["test_boundary" "test_terrain_offline" "test_roads_offline"];
+names = ["test_boundary" "test_terrain_offline" "test_roads_offline" "test_layers_offline"];
 if opts.Network
-    names = [names "net_terrain" "net_roads"];
+    names = [names "net_terrain" "net_roads" "net_build"];
 end
 rows = struct('name', {}, 'required', {}, 'actual', {}, 'pass', {}, 'skipped', {});
 for k = 1:numel(names)

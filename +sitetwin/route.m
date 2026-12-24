@@ -1,0 +1,54 @@
+function T = route(boundary, terrain, layers, opts)
+%ROUTE  A line along the boundary, with distance along it and the layer values at every point.
+%   T = sitetwin.route(b, terrain, layers)              step 20 m
+%   T = sitetwin.route(b, terrain, layers, Step=10)
+%   writetable(T, "route.csv")
+%
+%   The closed boundary ring is cut into points a fixed distance apart (default 20 m, linear in lat/lon),
+%   the first and last point are the same place. s_m is the distance along the line [m], measured with the
+%   haversine formula (sphere of radius 6371008.8 m); there is no slack factor, so the last s_m is the
+%   boundary length. Layer values are bilinear samples of the layer grids.
+%
+%   Columns: s_m [m], lat [deg], lon [deg], elev_m [m], slope_deg [deg], road_dist_m [m] (only if the
+%   layer exists). Units are in T.Properties.VariableUnits.
+arguments
+    boundary (1,1) struct
+    terrain (1,1) struct
+    layers (1,1) struct
+    opts.Step (1,1) double {mustBePositive} = 20
+end
+ring = boundary.ring;
+if norm(ring(1,:) - ring(end,:)) > 1e-9, ring(end+1, :) = ring(1, :); end
+R = 6371008.8;
+seg = hav(ring(1:end-1, :), ring(2:end, :), R);
+s0 = [0; cumsum(seg)];
+Lgeo = s0(end);
+n = max(ceil(Lgeo / opts.Step), 2);
+s = linspace(0, Lgeo, n + 1)';
+[s0u, iu] = unique(s0);
+lat = interp1(s0u, ring(iu, 1), s);
+lon = interp1(s0u, ring(iu, 2), s);
+
+names = ["s_m" "lat" "lon"];  units = ["m" "deg" "deg"];  cols = {s, lat, lon};
+map = {'elevation_m', 'elev_m'; 'slope_deg', 'slope_deg'; 'road_dist_m', 'road_dist_m'};
+for k = 1:size(map, 1)
+    if isfield(layers, map{k, 1})
+        v = sitetwin.internal.sampleGrid(terrain, layers.(map{k, 1}).values, lat, lon);
+        if any(isnan(v))
+            warning('sitetwin:route:outside', '%d of %d route points are outside the terrain grid; their %s is NaN.', nnz(isnan(v)), numel(v), map{k, 2});
+        end
+        names(end+1) = map{k, 2}; %#ok<AGROW>
+        units(end+1) = layers.(map{k, 1}).unit; %#ok<AGROW>
+        cols{end+1} = v; %#ok<AGROW>
+    end
+end
+T = table(cols{:}, 'VariableNames', cellstr(names));
+T.Properties.VariableUnits = cellstr(units);
+T.Properties.Description = sprintf('Route along the boundary, step %g m, length %.3f km.', opts.Step, Lgeo / 1e3);
+end
+
+function d = hav(a, b, R)
+dlat = deg2rad(b(:,1) - a(:,1));  dlon = deg2rad(b(:,2) - a(:,2));
+h = sin(dlat/2).^2 + cosd(a(:,1)) .* cosd(b(:,1)) .* sin(dlon/2).^2;
+d = 2 * R * asin(min(1, sqrt(h)));
+end

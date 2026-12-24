@@ -44,9 +44,15 @@ else
     ring = readmatrix(fullfile(root, 'examples', 'sites', 'sudair.csv'));
     rb = round([min(ring(:,1))-0.08, min(ring(:,2))-0.08, max(ring(:,1))+0.08, max(ring(:,2))+0.08], 4);   % the box the original used
     rs = sitetwin.roads(rb, CacheDir=cache);
-    rows(end+1) = mkrow('roads: Sudair available', 'download worked', sprintf('available=%d, %d ways', rs.available, numel(rs.ways)), rs.available);
-    if ~rs.available || isempty(rs.ways)
-        rows(end+1) = mkrow('roads: Sudair comparison with stored data', 'needs the download above', 'not compared: no data', false);
+    if ~rs.available
+        % the large query got no answer from any server: reported as NOT RUN (neither passed nor failed)
+        rows(end+1) = mkrow('roads: Sudair available', 'download worked', 'not run: server did not answer', false, true);
+        rows(end+1) = mkrow('roads: Sudair comparison with stored data', 'needs the download above', 'not run: server did not answer', false, true);
+        return
+    end
+    rows(end+1) = mkrow('roads: Sudair available', 'download worked', sprintf('available=%d, %d ways', rs.available, numel(rs.ways)), ~isempty(rs.ways));
+    if isempty(rs.ways)
+        rows(end+1) = mkrow('roads: Sudair comparison with stored data', 'needs the download above', 'answer had no ways', false);
         return
     end
     % The original download asked for these 8 main classes only (no secondary_link / tertiary_link), so the stored
