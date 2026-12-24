@@ -46,6 +46,8 @@ M3b, a NEW site, site-specific values that must be changed in code that runs:
 
 ## M4 Run time (seconds, whole driver, MATLAB start-up not included)
 
+**Possibly affected by another MATLAB session** that was running on the same computer at least part of the time (found later, 25 Dec 2026). Treat these times as provisional; they will be repeated with nothing else running.
+
 | | runs (s) | median | range | failed attempts |
 |---|---|---|---|---|
 | original, cold | 274.8, 302.9, 297.7, 235.6, 276.2 | 276.2 | 235.6 to 302.9 | 3 (runs 2, 3, 5 failed once; repeated; the error text was not kept) |
@@ -96,3 +98,66 @@ latitude for the metres per degree of longitude; with the same latitude the scor
 
 Plotting and figures; the DAS parts of the original; imagery (the original also downloads Esri imagery in `prepare_terrain_sudair`, not run
 here); a second site; memory use; the zones of the original as shipped (K = 2 with a forced class near the substation).
+
+---
+
+# Second site: "Notional Site C" (fictional facility on real terrain)
+
+Rules: addendum of `RULES.md` (written before the measurements). **Run times were not measured** (another MATLAB session was running).
+Outline: `examples/site_c/outline_1.csv` (hand-drawn polygon, not an OpenStreetMap object). Original = `sasg26` at `0ea9dc0`, a copy edited
+(pristine copy kept; the edits are in `newsite/original_edits.diff`). Drivers: `newsite/driver_original_siteC.m`, `newsite/driver_sitetwin_siteC.m`;
+full output of every run: `newsite/attempts/`; numbers: `newsite/analyse_siteC.m`.
+
+## Lines, files, values, failures
+
+| | original (edited copy) | sitetwin |
+|---|---|---|
+| driver, code lines | 32 (30 without the 2 lines that only collect results for this comparison) | 6 (3 without the 3 collecting lines) |
+| code lines changed in the original's own files | 27 (2 added, 25 removed) in 2 files | 0 |
+| **lines written or changed, without the collecting lines** | **57** | **3** |
+| files touched or created | 3 (2 edited, 1 new driver) | 1 (new driver) |
+| library code that runs (files, code lines) | 4 files, 122 lines (the 2 edited files: 97) | 22 files, 742 lines |
+| site-specific values written | 1 (path of the outline file) | 1 (path of the outline file) |
+| Sudair values still in the code that runs | 4 left in `config/sasg_config.m` (OSM way id, substation way id, search box, published area), unused; function names end in `_sudair`; the substation query still runs for no use and answers "No substation found" | 0 |
+| attempts to the first complete run | 1 | 1 |
+| failed runs | 0 | 0 |
+
+Notes. (1) The original's edits were decided by reading its code, not by failures: the plant lookup and the published-area check (19 lines) were removed
+and replaced by reading the outline file, one condition of the DEM function was shortened and its Esri imagery download (5 lines, which this comparison does not need and
+the project rules do not allow outside paper figures) was removed. Without these edits the unchanged code does not stop: it returns the Sudair outline for any site in its search box.
+(2) The original has no function for slope, road distance or a route file as results: those parts (about 20 of the 30 driver lines) are new code written here and
+are counted like any other line; sitetwin gives them from `sitetwin.build` and `writetable(site.route, ...)`. (3) One run of the first harness script
+stopped on a wrong file path in the script that starts MATLAB (my script, not either library); it is not counted.
+(4) The original driver assumes the site lies in one 1-degree latitude row of DEM tiles (the original's own `assert`).
+
+## Differences in the outputs (sitetwin minus original)
+
+| output | result |
+|---|---|
+| boundary length | 11.590977 km both, difference 0 |
+| area | 8.005225 km2 both, difference 0 |
+| terrain | 457 x 477 cells both, same extent, all cells shared, largest height difference 0 m |
+| slope grid | largest difference 0 deg (same formula: central differences on the 30 m grid) |
+| road-distance grid | differs: median difference 15 m, 95th percentile 5.6 km, 65 794 of 217 989 cells differ by more than 100 m; the largest values are 6.8 km (original) and 10.2 km (sitetwin) |
+| roads read | 2 ways both (both servers answered the same way in this run) |
+| route | 580 rows (original) and 581 (sitetwin): the original's new code steps 20 m in a flat frame (last distance 11 580.0 m) and sitetwin along the haversine length (11 590.98 m); at the same positions elevation and slope differ by 0 and road distance by at most 108 m (median 44 m); start point the same (row 1, the gate) |
+
+The road-distance difference has a measured cause in the original's grid method (the code copied into the driver from `intrinsic_risk_grid`): road points outside the DEM grid are
+moved onto its border, so 440 of the border cells have distance 0 although no road is there; the distance of the cells inside then depends on them. sitetwin measures the distance to the road lines themselves
+(border cells with distance below one cell: 8). This is a behaviour of the original's method, which its zone score also uses; it is not something sitetwin was asked to copy.
+At the route points the two methods differ by at most 108 m.
+
+## Where the original is better or equal
+
+- Library size: 122 code lines in 4 files against 742 in 22 files.
+- Failures and attempts: equal (0 and 1).
+- Site-specific values written: equal (1).
+- Slope and terrain: identical results.
+
+## Where sitetwin is smaller
+
+- Lines written or changed: 3 against 57; files touched: 1 against 3; Sudair values left in the code that runs: 0 against 4.
+
+## Not measured
+
+Run times (repeat later, nothing else running); plotting; more than one outline; a site spanning two latitude tile rows; the original's zone score (not used here).

@@ -52,3 +52,51 @@ difference of cell scores. The road lists are downloaded at the time of each run
 - Every measure in which the original is better or equal is listed with its number, in the same table, with no hiding.
 - No word such as "easier" or "better" is used; only numbers and what was measured.
 - What was not measured is listed (for example plotting, the DAS parts of the original, a second site).
+
+---
+
+# Addendum: a NEW site ("Notional Site C", a fictional facility on real terrain)
+
+Written BEFORE the new-site measurements (25 Dec 2026). Run times are NOT measured for this part (another MATLAB session was running on the computer);
+see the note on the Sudair times in `RESULTS.md`.
+
+## What is compared
+
+The site is the hand-drawn outline `examples/site_c/outline_1.csv` (a polygon, not an OpenStreetMap object). The outputs are the same for both sides:
+
+1. boundary length [km] and area [km2];
+2. terrain: the height grid over the site (Copernicus DEM GLO-30, same margin);
+3. slope grid [deg], from the terrain grid;
+4. road-distance grid [m], from the OpenStreetMap roads of all classes in the search area;
+5. a route file: one row every 20 m along the boundary with distance, lat, lon, elevation, slope and road distance.
+
+No zones, so the old Sudair zone score and its helper file are not used. The original code has no function for outputs 3 to 5 as separate
+results (it computes slope and road distance only inside `intrinsic_risk_grid`, as parts of a zone score, and has no route file).
+So the original side must write those parts as new code; the lines are counted like any other line.
+
+## How the original is changed
+
+A COPY of `config`, `src` and `third_party/dasmap` of `sasg26` is made in a working folder (never the clone itself); a pristine second copy is kept.
+The copy is edited until it gives outputs 1 to 5 for the new site, using the original's own functions wherever they can be used.
+Counting is done from `git diff --no-index` between the pristine copy and the edited copy plus the new files:
+
+- **lines changed**: every added or removed line that is not empty and not a comment (a changed line counts as 1 removed + 1 added);
+- **files touched**: files edited, plus new files created;
+- **site values**: every number, id or name of the old site that had to be replaced, and every new site-specific value written, listed with file and line;
+- **failures**: every run that stops with an error, with the FULL error text, the edit that followed, and the number of attempts to the first complete run;
+- the work is stopped after 30 attempts, or when an output cannot be made; this is reported as it is.
+
+## How sitetwin is used
+
+One driver, written from the public help text of the functions only (no reading of their code). Same counting: lines written (no comments, no blank lines),
+files created, site values, failures with the full text.
+
+## Checks of the outputs
+
+Length, area: difference. Terrain, slope, road distance: shape, extent, and on the cells both grids share the largest absolute difference.
+Route: number of rows, largest difference of each column on rows that match (same distance along the boundary). The number of OpenStreetMap
+ways read is reported because the two sides ask the server separately.
+
+## Reporting
+
+As above: numbers only; every measure in which the original is better or equal is listed; what was not measured is listed.

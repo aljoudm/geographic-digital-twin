@@ -90,6 +90,10 @@ Bathymetry is not shipped or downloaded: you give a GEBCO or ETOPO file (NetCDF 
 terrain against a coarser file, and possibly different vertical datums), the resolution and datum are stored in
 `site.bathymetry`. Tried on an open part of the Saudi Red Sea coast with ETOPO 2022 (`examples/ex_coast.m`): 463 m x 428 m cells, heights relative to EGM2008 (as written in the file), the file's 0 m line is a median 320 m (90%: 1.5 km, maximum 2.1 km) from the OpenStreetMap shoreline, the 30 m terrain coast a median 20 m.
 
+## Example: Notional Site C (fictional facility on real terrain)
+
+`examples/site_c/` holds a made-up fenced facility on real terrain (fictional facility on real terrain; nothing is built): three hand-drawn fence outlines, the pictures, `ex_site_c.m` for the outputs (length, area, terrain, slope, road distance, route file, elevation profile, 300 dpi figure, offline viewer) and `ROUTE_CSV.md`, which says what a reader of the route file needs. Comparison with the original code: `comparison/`.
+
 ## Limits
 
 - **The terrain grid is 30 m** (Copernicus DEM GLO-30, a surface model). Zooming in shows the same data larger:
