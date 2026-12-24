@@ -1,0 +1,168 @@
+function out = viewer(site, opts)
+%VIEWER  Interactive 3D viewer of a site: one HTML page that works offline (double click it).
+%   out = sitetwin.viewer(site)                         opens it in a MATLAB window (uifigure + uihtml)
+%   out = sitetwin.viewer(site, Mode="browser")         opens it in the default web browser
+%   out = sitetwin.viewer(site, Mode="none", File="site.html")   only writes the page
+%
+%   The page contains the terrain, the boundary, the roads, the layers and the image (satellite image if it was added
+%   with sitetwin.addImagery, else natural colours), plus a local copy of Three.js (MIT licence, see
+%   resources/viewer/LICENSE_three.txt). No internet is needed to view it.
+%   Mouse: left drag rotates, wheel zooms, right drag moves. Touch: one finger rotates, two fingers zoom and move.
+%   Click or tap a point to read latitude, longitude, height and slope. Buttons: reset view, top view, image,
+%   boundary and roads on/off, a layer overlay, and the vertical scale (shown as xN). The camera cannot go under the ground.
+%   More detail near the site (30 m grid) and less far away (every CoarseStride-th grid point).
+%   Real limit: the terrain is the 30 m Copernicus DEM; cliffs steeper than the grid are smoothed.
+%
+%   Options: Mode ("window" | "browser" | "none"), File (default: sitetwin_viewer.html in the temporary folder),
+%   Title, Theme ("light"|"dark"), VerticalExaggeration (start value), Imagery ("auto"|"none"), CoarseStride (4),
+%   DetailRadius (metres around the boundary middle in full detail; default 1.35 x boundary half-size + 500),
+%   MaxLayerCells (700000), Benchmark (the page orbits for 4 s and reports its frame rate).
+%   Output: struct with file, bytes, mode, figure (the uifigure or []), grid and mesh sizes.
+arguments
+    site (1,1) struct
+    opts.Mode (1,1) string {mustBeMember(opts.Mode, ["window" "browser" "none"])} = "window"
+    opts.File (1,1) string = fullfile(tempdir, 'sitetwin_viewer.html')
+    opts.Title (1,1) string = "Site"
+    opts.Theme (1,1) string {mustBeMember(opts.Theme, ["light" "dark"])} = "light"
+    opts.VerticalExaggeration (1,1) double {mustBePositive} = 1
+    opts.Imagery = "auto"
+    opts.CoarseStride (1,1) double {mustBeInteger, mustBePositive} = 4
+    opts.DetailRadius (1,1) double = NaN
+    opts.MaxLayerCells (1,1) double = 700e3
+    opts.Benchmark (1,1) logical = false
+end
+res = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'viewer');
+need = ["three.min.js" "OrbitControls.js" "viewer_template.html" "LICENSE_three.txt"];
+for k = need
+    if ~isfile(fullfile(res, k)), error('sitetwin:viewer:resource', 'Missing file %s (expected in %s).', k, res); end
+end
+t = site.terrain;  L = site.layers;
+lat = double(t.lat(:));  lon = double(t.lon(:)');  ny = numel(lat);  nx = numel(lon);
+ring = site.boundary.ring;
+lat0 = mean(ring(:,1));  lon0 = mean(ring(:,2));  ky = 111195;  kx = ky * cosd(lat0);
+half = max(max(abs((ring(:,2) - lon0) * kx)), max(abs((ring(:,1) - lat0) * ky)));
+
+% ---- terrain heights, 16 bit
+Z = double(t.Z);  Z(~isfinite(Z)) = min(Z(isfinite(Z)));
+zmin = min(Z(:));  zr = max(max(Z(:)) - zmin, 1);
+dem = b64(typecast(reshape(uint16(round((Z - zmin) / zr * 65535)).', [], 1), 'uint8'));
+
+% ---- level of detail: full resolution near the site, coarse elsewhere (edges on coarse nodes)
+cs = opts.CoarseStride;
+dxm = abs(lon(2) - lon(1)) * kx;  dym = abs(lat(2) - lat(1)) * ky;
+R = opts.DetailRadius;  if isnan(R), R = 1.35 * half + 500; end
+xs = (lon - lon0) * kx;  ys = (lat - lat0) * ky;
+ci = find(abs(xs) <= R);  cj = find(abs(ys) <= R);
+if isempty(ci) || isempty(cj), ci = round(nx/2); cj = round(ny/2); end
+i0 = max(0, floor((ci(1) - 1) / cs) * cs);   i1 = min(nx - 1, ceil((ci(end) - 1) / cs) * cs);
+j0 = max(0, floor((cj(1) - 1) / cs) * cs);   j1 = min(ny - 1, ceil((cj(end) - 1) / cs) * cs);
+if i1 - i0 < cs || j1 - j0 < cs, i0 = 0; i1 = nx - 1; j0 = 0; j1 = ny - 1; end
+
+% ---- layers (16 bit, on a grid thinned if there are many cells)
+stride = max(1, ceil(sqrt(nx * ny / opts.MaxLayerCells)));
+ri = 1:stride:ny;  cj2 = 1:stride:nx;
+names = string(fieldnames(L))';
+lay = struct('key', {}, 'name', {}, 'unit', {}, 'min', {}, 'max', {}, 'data', {}, 'upper', {});
+for nm = names
+    v = double(L.(nm).values);  v = v(ri, cj2);  fin = isfinite(v);
+    if ~any(fin(:)), continue, end
+    lo = min(v(fin));  hi = max(v(fin));  if hi == lo, hi = lo + 1; end
+    v(~fin) = lo;
+    e = struct('key', char(nm), 'name', char(L.(nm).name), 'unit', char(L.(nm).unit), 'min', lo, 'max', hi, ...
+        'data', b64(typecast(reshape(uint16(round((v - lo) / (hi - lo) * 65535)).', [], 1), 'uint8')), 'upper', '');
+    if isfield(L.(nm), 'upper_bound') && any(L.(nm).upper_bound(:))
+        e.upper = sprintf('%.1f %% of the cells are upper bounds (roads beyond the searched area).', 100 * mean(L.(nm).upper_bound(:)));
+    end
+    lay(end+1) = e; %#ok<AGROW>
+end
+
+% ---- texture: satellite image, else natural colours
+im = [];
+if isstruct(opts.Imagery), im = opts.Imagery;
+elseif string(opts.Imagery) == "auto" && isfield(site, 'imagery') && ~isempty(site.imagery), im = site.imagery;
+end
+if ~isempty(im) && ~isempty(im.rgb)
+    rgb = im.rgb;  ib = im.bbox;  kind = "imagery";
+    if max(size(rgb, 1), size(rgb, 2)) > 4096, rgb = imresize(rgb, 4096 / max(size(rgb, 1), size(rgb, 2))); end
+    rgb = uint8(255 * sitetwin.internal.enhanceImagery(double(rgb) / 255));
+else
+    kind = "natural";
+    [gx, gy] = gradient(double(t.Z), dxm, dym);
+    rgb = sitetwin.internal.naturalColor(t.Z, atand(hypot(gx, gy)));
+    dl = abs(lat(2) - lat(1));  dn = abs(lon(2) - lon(1));
+    ib = [min(lat) - dl/2, min(lon) - dn/2, max(lat) + dl/2, max(lon) + dn/2];
+end
+tmp = [tempname '.jpg'];  imwrite(rgb, tmp, 'Quality', 88);
+fid = fopen(tmp, 'r');  jb = fread(fid, Inf, '*uint8');  fclose(fid);  delete(tmp);
+
+% ---- lines (only the parts inside the grid)
+inside = @(la, lo_) la >= min(lat) & la <= max(lat) & lo_ >= min(lon) & lo_ <= max(lon);
+roads = {};
+if isfield(site, 'roads') && ~isempty(site.roads.ways)
+    for q = 1:numel(site.roads.ways)
+        w = site.roads.ways(q);  m = inside(w.lat(:), w.lon(:));
+        edges = diff([0; m; 0]);  st = find(edges == 1);  en = find(edges == -1) - 1;
+        for s = 1:numel(st)
+            if en(s) > st(s), roads{end+1} = round([w.lat(st(s):en(s)) w.lon(st(s):en(s))] * 1e5) / 1e5; end %#ok<AGROW>
+        end
+    end
+end
+att = cellstr(string(site.attribution(:)));
+if kind == "imagery" && isfield(im, 'attribution'), att = unique([att; cellstr(string(im.attribution))], 'stable'); end
+
+S = struct();
+S.title = char(opts.Title);  S.theme = char(opts.Theme);  S.bench = opts.Benchmark;
+S.nx = nx;  S.ny = ny;  S.kx = kx;  S.ky = ky;  S.lat0 = lat0;  S.lon0 = lon0;
+S.lat_n = lat(1);  S.lat_s = lat(end);  S.lon_w = lon(1);  S.lon_e = lon(end);
+S.zmin = zmin;  S.zrange = zr;  S.dem = dem;  S.half = half;
+S.fine = struct('i0', i0, 'i1', i1, 'j0', j0, 'j1', j1);  S.coarseStride = cs;
+S.layerGrid = struct('nx', numel(cj2), 'ny', numel(ri), 'stride', stride);
+S.layers = num2cell(lay);  if isempty(lay), S.layers = {}; end
+S.texture = b64(jb);  S.textureKind = char(kind);
+S.img = struct('w', ib(2), 'e', ib(4), 's', ib(1), 'n', ib(3));
+S.boundary = round(ring * 1e5) / 1e5;
+S.roads = roads;  if isempty(roads), S.roads = {}; end
+S.attribution = att;
+S.resolution_m = 5 * round(0.5 * (dxm + dym) / 5);
+
+% ---- assemble the page
+html = fileread(fullfile(res, 'viewer_template.html'), 'Encoding', 'UTF-8');
+three = fileread(fullfile(res, 'three.min.js'), 'Encoding', 'UTF-8');
+orbit = fileread(fullfile(res, 'OrbitControls.js'), 'Encoding', 'UTF-8');
+json = jsonencode(S, 'ConvertInfAndNaN', false);
+json = strrep(json, '</', '<\/');
+html = strrep(html, '@@TITLE@@', char(regexprep(opts.Title, '[<>&]', '')));
+html = strrep(html, '@@THREE@@', three);
+html = strrep(html, '@@ORBIT@@', orbit);
+html = strrep(html, '@@DATA@@', json);
+[folder, ~, ~] = fileparts(opts.File);
+if folder ~= "" && ~isfolder(folder), mkdir(folder); end
+writeUtf8(opts.File, html);
+% the licence of Three.js goes next to the page
+try, copyfile(fullfile(res, 'LICENSE_three.txt'), fullfile(folder, 'LICENSE_three.txt')); catch, end
+
+out = struct('file', char(opts.File), 'bytes', dir(opts.File).bytes, 'mode', char(opts.Mode), 'figure', [], ...
+    'grid', [ny nx], 'fine_window', [i0 i1 j0 j1], 'coarse_stride', cs, 'texture', char(kind), 'layers', {cellstr(names)});
+switch opts.Mode
+    case "browser"
+        web(['file:///' strrep(char(opts.File), '\', '/')], '-browser');
+    case "window"
+        fig = uifigure('Name', char("sitetwin viewer - " + opts.Title), 'Position', [100 100 1200 800]);
+        h = uihtml(fig, 'HTMLSource', char(opts.File), 'Position', [0 0 fig.Position(3:4)]);
+        fig.SizeChangedFcn = @(~, ~) set(h, 'Position', [0 0 fig.Position(3:4)]);
+        out.figure = fig;
+        out.html = h;
+end
+end
+
+function s = b64(bytes)
+s = char(matlab.net.base64encode(uint8(bytes(:))));
+s = s(:)';
+end
+
+function writeUtf8(file, txt)
+fid = fopen(file, 'w', 'n', 'UTF-8');
+if fid < 0, error('sitetwin:viewer:write', 'Cannot write %s', file); end
+c = onCleanup(@() fclose(fid));
+fwrite(fid, txt, 'char');
+end

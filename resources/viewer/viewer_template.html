@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>@@TITLE@@</title>
+<style>
+:root{--bg:#ffffff;--fg:#14181f;--panel:rgba(255,255,255,.88);--line:rgba(20,24,31,.25);--acc:#b8860b}
+body.dark{--bg:#090b10;--fg:#e8ecf1;--panel:rgba(14,18,26,.86);--line:rgba(232,236,241,.28);--acc:#ffc83d}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(4px)}
+#ui{top:10px;left:10px;max-width:230px}
+#ui h1{font-size:14px;margin:0 0 6px;font-weight:650}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#000;border-color:var(--acc)}
+label{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer}
+select,input[type=range]{font:inherit;width:100%;color:var(--fg);background:transparent}
+#info{right:10px;top:10px;min-width:190px;display:none}
+#info b{display:inline-block;min-width:96px}
+#foot{left:10px;bottom:8px;right:150px;font-size:10px;line-height:1.3;padding:4px 8px;pointer-events:none;border-radius:6px}
+#compass{right:12px;bottom:46px;width:52px;height:52px;border-radius:50%;padding:0;pointer-events:none}
+#needle{position:absolute;inset:0;transition:none}
+#scale{right:14px;bottom:14px;padding:3px 6px;font-size:11px;pointer-events:none;text-align:center}
+#bar{height:4px;background:var(--fg);margin-top:2px}
+#msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
+.lg{font-size:11px;opacity:.8}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="ui" class="panel">
+  <h1 id="ttl"></h1>
+  <div class="row"><button id="bReset">Reset view</button><button id="bTop">Top view</button></div>
+  <label><input type="checkbox" id="cImg" checked> <span id="lImg">Satellite image</span></label>
+  <label><input type="checkbox" id="cBnd" checked> Boundary</label>
+  <label><input type="checkbox" id="cRoad" checked> Roads</label>
+  <div style="margin-top:4px">Layer overlay</div>
+  <select id="sLay"><option value="">none</option></select>
+  <div id="legend" class="lg"></div>
+  <div style="margin-top:6px">Vertical scale: <b id="veV">x1.0</b></div>
+  <input type="range" id="rVE" min="1" max="5" step="0.5" value="1">
+</div>
+<div id="info" class="panel"></div>
+<div id="compass" class="panel"><svg id="needle" viewBox="-26 -26 52 52"><polygon points="0,-20 6,6 0,2 -6,6" fill="var(--fg)" stroke="var(--fg)"/><text x="0" y="-9" text-anchor="middle" font-size="9" font-weight="700" fill="var(--bg)">N</text></svg></div>
+<div id="scale" class="panel"><span id="sTxt"></span><div id="bar"></div></div>
+<div id="foot" class="panel"></div>
+<div id="msg"></div>
+<script>@@THREE@@</script>
+<script>@@ORBIT@@</script>
+<script id="sitedata" type="application/json">@@DATA@@</script>
+<script>
+function setup(htmlComponent){ window.__hc = htmlComponent; if (window.__ready) { try { htmlComponent.sendEventToMATLAB('ready', window.__ready); } catch(e){} } }
+(function(){
+"use strict";
+var D = JSON.parse(document.getElementById('sitedata').textContent);
+if (D.theme === 'dark') document.body.classList.add('dark');
+document.getElementById('ttl').textContent = D.title;
+document.getElementById('foot').innerHTML = D.attribution.map(function(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}).join('<br>') +
+  '<br>Terrain resolution: ' + D.resolution_m + ' m (Copernicus GLO-30): steep cliffs are smoothed.';
+function fail(t){ var m=document.getElementById('msg'); m.style.display='flex'; m.textContent=t; }
+var canvas = document.getElementById('c'), renderer;
+try { renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, logarithmicDepthBuffer:true, powerPreference:'high-performance'}); }
+catch(e){ fail('WebGL is not available in this window. Open the page in a normal browser.'); window.__ready={webgl:false}; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.setClearColor(D.theme==='dark'?0x090b10:0xffffff, 1);
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(30, 1, 5, 400000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xa09a8e, 1.0));
+var sun = new THREE.DirectionalLight(0xffffff, 0.6);
+(function(){ var az=300*Math.PI/180, el=38*Math.PI/180; sun.position.set(Math.sin(az)*Math.cos(el), Math.sin(el), -Math.cos(az)*Math.cos(el)).multiplyScalar(1e5); })();
+scene.add(sun);
+
+// ---------- data
+function b64(s){ var b=atob(s), u=new Uint8Array(b.length); for (var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+var nx=D.nx, ny=D.ny, kx=D.kx, ky=D.ky;
+var q = new Uint16Array(b64(D.dem).buffer);
+var Zm = new Float32Array(nx*ny);
+for (var i=0;i<Zm.length;i++) Zm[i] = D.zmin + q[i]/65535*D.zrange;
+var dlon=(D.lon_e-D.lon_w)/(nx-1), dlat=(D.lat_n-D.lat_s)/(ny-1);
+var dx=dlon*kx, dz=dlat*ky;
+var x0=(D.lon_w-D.lon0)*kx, z0=-((D.lat_n-D.lat0)*ky);
+var xMax=x0+(nx-1)*dx, zMax=z0+(ny-1)*dz;
+function hAt(x,z){                       // ground height [m], NaN outside the grid (no exaggeration)
+  var fi=(x-x0)/dx, fj=(z-z0)/dz;
+  if (!(fi>=0 && fj>=0 && fi<=nx-1 && fj<=ny-1)) return NaN;
+  var i=Math.min(Math.floor(fi),nx-2), j=Math.min(Math.floor(fj),ny-2), a=fi-i, b=fj-j, k=j*nx+i;
+  return (Zm[k]*(1-a)+Zm[k+1]*a)*(1-b)+(Zm[k+nx]*(1-a)+Zm[k+nx+1]*a)*b;
+}
+var VE=1;
+var half = D.half;                       // half-size of the boundary [m]
+
+// ---------- meshes (a fine one near the site, a coarse one for the rest, skirts hide the seam)
+var SK = 60;
+function Mesh(iList,jList,skip,withSkirt){
+  var na=iList.length, nb=jList.length, nv=na*nb, pos=[], hb=[], off=[], uv=[], uvL=[], idx=[], self=this;
+  var ib=D.img, nxL=D.layerGrid.nx, nyL=D.layerGrid.ny, sL=D.layerGrid.stride;
+  function addV(i,j,o){
+    var x=x0+i*dx, z=z0+j*dz, h=Zm[j*nx+i];
+    pos.push(x,0,z); hb.push(h); off.push(o);
+    var lon=D.lon_w+i*dlon, lat=D.lat_n-j*dlat;
+    uv.push((lon-ib.w)/(ib.e-ib.w), (lat-ib.s)/(ib.n-ib.s));
+    uvL.push((i/sL+0.5)/nxL, 1-(j/sL+0.5)/nyL);
+  }
+  for (var b=0;b<nb;b++) for (var a=0;a<na;a++) addV(iList[a],jList[b],0);
+  for (b=0;b<nb-1;b++) for (a=0;a<na-1;a++){
+    if (skip && skip(iList[a],iList[a+1],jList[b],jList[b+1])) continue;
+    var v00=b*na+a, v10=v00+1, v01=v00+na, v11=v01+1;
+    idx.push(v00,v01,v10, v10,v01,v11);
+  }
+  function skirt(path){
+    var base=pos.length/3;
+    for (var p=0;p<path.length;p++){ var v=path[p]; pos.push(pos[3*v],0,pos[3*v+2]); hb.push(hb[v]); off.push(-SK); uv.push(uv[2*v],uv[2*v+1]); uvL.push(uvL[2*v],uvL[2*v+1]); }
+    for (p=0;p<path.length-1;p++){ var a0=path[p], a1=path[p+1], s0=base+p, s1=base+p+1; idx.push(a0,s0,a1, a1,s0,s1); }
+  }
+  if (withSkirt){
+    var top=[],bot=[],lef=[],rig=[];
+    for (a=0;a<na;a++){ top.push(a); bot.push((nb-1)*na+a); }
+    for (b=0;b<nb;b++){ lef.push(b*na); rig.push(b*na+na-1); }
+    skirt(top); skirt(bot); skirt(lef); skirt(rig);
+  }
+  if (withSkirt && skip){ // outline of the hole in the coarse mesh
+    var hi0=-1,hi1=-1,hj0=-1,hj1=-1;
+    for (a=0;a<na;a++){ if (iList[a]===D.fine.i0) hi0=a; if (iList[a]===D.fine.i1) hi1=a; }
+    for (b=0;b<nb;b++){ if (jList[b]===D.fine.j0) hj0=b; if (jList[b]===D.fine.j1) hj1=b; }
+    if (hi0>=0 && hi1>=0 && hj0>=0 && hj1>=0){
+      var p1=[],p2=[],p3=[],p4=[];
+      for (a=hi0;a<=hi1;a++){ p1.push(hj0*na+a); p2.push(hj1*na+a); }
+      for (b=hj0;b<=hj1;b++){ p3.push(b*na+hi0); p4.push(b*na+hi1); }
+      skirt(p1); skirt(p2); skirt(p3); skirt(p4);
+    }
+  }
+  this.hb=new Float32Array(hb); this.off=new Float32Array(off);
+  this.g=new THREE.BufferGeometry();
+  this.pos=new THREE.BufferAttribute(new Float32Array(pos),3);  this.pos.setUsage(THREE.DynamicDrawUsage);
+  this.g.setAttribute('position',this.pos);
+  this.g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(uv),2));
+  this.g.setIndex(idx);
+  this.gL=new THREE.BufferGeometry();                 // same vertices, uv of the layer grid (for the overlay)
+  this.gL.setAttribute('position',this.pos);
+  this.gL.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(uvL),2));
+  this.gL.setIndex(this.g.index);
+  this.update=function(){
+    var p=self.pos.array;
+    for (var v=0;v<self.hb.length;v++) p[3*v+1]=self.hb[v]*VE+self.off[v];
+    self.pos.needsUpdate=true; self.g.computeVertexNormals(); self.gL.setAttribute('normal',self.g.attributes.normal);
+    self.g.computeBoundingSphere(); self.gL.computeBoundingSphere();
+  };
+}
+function range(a,b,s){ var r=[]; for (var i=a;i<=b;i+=s) r.push(i); if (r[r.length-1]!==b) r.push(b); return r; }
+var F=D.fine, cs=D.coarseStride;
+var fine=new Mesh(range(F.i0,F.i1,1), range(F.j0,F.j1,1), null, true);
+var coarse=new Mesh(range(0,nx-1,cs), range(0,ny-1,cs), function(a,b,c,d){ return a>=F.i0 && b<=F.i1 && c>=F.j0 && d<=F.j1; }, true);
+var meshes=[fine,coarse];
+var matBase=new THREE.MeshLambertMaterial({color:0xffffff, side:THREE.DoubleSide});
+var groupT=new THREE.Group(); scene.add(groupT);
+var tFine=new THREE.Mesh(fine.g,matBase), tCoarse=new THREE.Mesh(coarse.g,matBase);
+groupT.add(tFine,tCoarse);
+var texImg=new THREE.TextureLoader().load('data:image/jpeg;base64,'+D.texture, function(){ matBase.needsUpdate=true; dirty=true; });
+texImg.encoding=THREE.sRGBEncoding; texImg.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); matBase.map=texImg;
+document.getElementById('lImg').textContent = D.textureKind==='imagery' ? 'Satellite image' : 'Natural colours (no image)';
+var matOv=new THREE.MeshLambertMaterial({color:0xffffff, side:THREE.DoubleSide, transparent:true, opacity:0.7, depthWrite:false});
+var oFine=new THREE.Mesh(fine.gL,matOv), oCoarse=new THREE.Mesh(coarse.gL,matOv);
+oFine.renderOrder=oCoarse.renderOrder=1; oFine.visible=oCoarse.visible=false; scene.add(oFine,oCoarse);
+
+// ---------- layers
+function turbo(x){ x=Math.min(1,Math.max(0,x)); var x2=x*x,x3=x2*x,x4=x2*x2,x5=x4*x;
+  function c(v){ return Math.round(255*Math.min(1,Math.max(0,v))); }
+  return [c(0.13572138+4.61539260*x-42.66032258*x2+132.13108234*x3-152.94239396*x4+59.28637943*x5),
+          c(0.09140261+2.19418839*x+4.84296658*x2-14.18503333*x3+4.27729857*x4+2.82956604*x5),
+          c(0.10667330+12.64194608*x-60.58204836*x2+110.36276771*x3-89.90310912*x4+27.34824973*x5)]; }
+var layers={}, sel=document.getElementById('sLay');
+D.layers.forEach(function(L){
+  L.q=new Uint16Array(b64(L.data).buffer); layers[L.key]=L;
+  var o=document.createElement('option'); o.value=L.key; o.textContent=L.name+' ['+L.unit+']'; sel.appendChild(o);
+});
+var LG=D.layerGrid;
+function layerAt(L,x,z){                   // value of a layer at a scene point (bilinear on the layer grid)
+  var fi=((x-x0)/dx)/LG.stride, fj=((z-z0)/dz)/LG.stride, nxL=LG.nx, nyL=LG.ny;
+  if (!(fi>=0&&fj>=0&&fi<=nxL-1&&fj<=nyL-1)) return NaN;
+  var i=Math.min(Math.floor(fi),nxL-2), j=Math.min(Math.floor(fj),nyL-2), a=fi-i, b=fj-j, k=j*nxL+i, q=L.q;
+  var v=(q[k]*(1-a)+q[k+1]*a)*(1-b)+(q[k+nxL]*(1-a)+q[k+nxL+1]*a)*b;
+  return L.min+v/65535*(L.max-L.min);
+}
+sel.addEventListener('change', function(){
+  var L=layers[sel.value], leg=document.getElementById('legend');
+  if (!L){ oFine.visible=oCoarse.visible=false; leg.innerHTML=''; dirty=true; return; }
+  var cv=document.createElement('canvas'); cv.width=LG.nx; cv.height=LG.ny; var cx=cv.getContext('2d'), im=cx.createImageData(LG.nx,LG.ny);
+  for (var k=0;k<LG.nx*LG.ny;k++){ var c=turbo(L.q[k]/65535); im.data[4*k]=c[0]; im.data[4*k+1]=c[1]; im.data[4*k+2]=c[2]; im.data[4*k+3]=255; }
+  cx.putImageData(im,0,0);
+  var t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding; t.minFilter=THREE.LinearFilter; if (matOv.map) matOv.map.dispose(); matOv.map=t; matOv.needsUpdate=true;
+  oFine.visible=oCoarse.visible=true;
+  leg.innerHTML='<div style="height:8px;border-radius:3px;background:linear-gradient(90deg,'+[0,.25,.5,.75,1].map(function(s){var c=turbo(s);return 'rgb('+c+')';}).join(',')+')"></div>'+
+    '<div style="display:flex;justify-content:space-between"><span>'+L.min.toPrecision(4)+'</span><span>'+L.max.toPrecision(4)+' '+L.unit+'</span></div>'+
+    (L.upper? '<div>'+L.upper+'</div>':'');
+  dirty=true;
+});
+
+// ---------- lines on the ground
+function dens(pts, step){                 // pts: [[lat,lon],...] -> [{x,z}] at most `step` metres apart
+  var out=[];
+  for (var i=0;i<pts.length;i++){
+    var x=(pts[i][1]-D.lon0)*kx, z=-((pts[i][0]-D.lat0)*ky);
+    if (i>0){ var px=out[out.length-1].x, pz=out[out.length-1].z, n=Math.max(1,Math.ceil(Math.hypot(x-px,z-pz)/step));
+      for (var s=1;s<n;s++) out.push({x:px+(x-px)*s/n, z:pz+(z-pz)*s/n}); }
+    out.push({x:x,z:z});
+  }
+  return out;
+}
+function makeLines(polys, step, closed){
+  var segs=[];
+  polys.forEach(function(p){ var d=dens(p,step), ok=d.map(function(q){ return hAt(q.x,q.z); });
+    for (var i=0;i<d.length-1;i++) if (isFinite(ok[i])&&isFinite(ok[i+1])) segs.push([d[i].x,d[i].z,ok[i],d[i+1].x,d[i+1].z,ok[i+1]]); });
+  // each segment becomes a flat ribbon lying on the ground; its width is a fixed number of screen pixels
+  var n=segs.length, idx=new Uint32Array(n*6);
+  for (var s=0;s<n;s++){ var v=4*s; idx.set([v,v+1,v+2, v+2,v+1,v+3],6*s); }
+  var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*12),3)); g.setIndex(new THREE.BufferAttribute(idx,1));
+  return {segs:segs, g:g};
+}
+var bnd=makeLines([D.boundary],25), rds=makeLines(D.roads,30);
+var dark=D.theme==='dark';
+function ribbon(L,color,order){ var m=new THREE.Mesh(L.g,new THREE.MeshBasicMaterial({color:color,side:THREE.DoubleSide})); m.frustumCulled=false; m.renderOrder=order; scene.add(m); return m; }
+var bndHalo=makeLines([D.boundary],25), rdsHalo=makeLines(D.roads,30);
+var mBH=ribbon(bndHalo,0x000000,2), mB=ribbon(bnd,0xffc83d,3), mRH=ribbon(rdsHalo,0x000000,2), mR=ribbon(rds,0xffffff,3);
+var lastLiftDist=0;
+function fillRibbon(L,wpx,lift,mpp){
+  var p=L.g.attributes.position.array, w=0.5*wpx*mpp;
+  for (var i=0;i<L.segs.length;i++){ var s=L.segs[i], ax=s[0], az=s[1], bx=s[3], bz=s[4], dxs=bx-ax, dzs=bz-az, len=Math.hypot(dxs,dzs)||1, nxs=-dzs/len*w, nzs=dxs/len*w;
+    var ya=s[2]*VE+lift, yb=s[5]*VE+lift, o=12*i;
+    p[o]=ax+nxs; p[o+1]=ya; p[o+2]=az+nzs;  p[o+3]=ax-nxs; p[o+4]=ya; p[o+5]=az-nzs;
+    p[o+6]=bx+nxs; p[o+7]=yb; p[o+8]=bz+nzs;  p[o+9]=bx-nxs; p[o+10]=yb; p[o+11]=bz-nzs; }
+  L.g.attributes.position.needsUpdate=true;
+}
+function placeLines(){
+  var d=camDist(), mpp=2*d*Math.tan(camera.fov*Math.PI/360)/window.innerHeight, lift=Math.max(1.5,0.0015*d)+VE;
+  fillRibbon(bndHalo,5,lift-0.25*lift,mpp); fillRibbon(bnd,2.4,lift,mpp);
+  fillRibbon(rdsHalo,3.2,0.6*lift-0.15*lift,mpp); fillRibbon(rds,1.4,0.6*lift,mpp);
+  lastLiftDist=d;
+}
+var lineB={set visible(v){ mB.visible=mBH.visible=v; }}, lineR={set visible(v){ mR.visible=mRH.visible=v; }};
+
+// ---------- controls and camera
+var controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=true; controls.dampingFactor=0.12; controls.screenSpacePanning=false;
+controls.maxPolarAngle=1.48; controls.minDistance=25; controls.maxDistance=Math.max(60000, 3*Math.max(xMax-x0,zMax-z0));
+controls.rotateSpeed=0.7; controls.zoomSpeed=1.0; controls.panSpeed=0.9;
+controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE, MIDDLE:THREE.MOUSE.DOLLY, RIGHT:THREE.MOUSE.PAN};
+controls.touches={ONE:THREE.TOUCH.ROTATE, TWO:THREE.TOUCH.DOLLY_PAN};
+function camDist(){ return camera.position.distanceTo(controls.target); }
+var dirty=true;
+controls.addEventListener('change',function(){ dirty=true; });
+function homePose(){ var d=Math.max(3.8*half, 2200), az=-20*Math.PI/180, el=32*Math.PI/180, t=new THREE.Vector3(0,(hAt(0,0)||D.zmin)*VE,0);
+  return {t:t, p:t.clone().add(new THREE.Vector3(Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el)).multiplyScalar(d))}; }
+function topPose(){ var d=Math.max(3.8*half,2200)*1.05, t=controls.target.clone(); d=Math.max(d,camDist()); return {t:t, p:t.clone().add(new THREE.Vector3(0.0001,d,0.001))}; }
+var tween=null;
+function flyTo(pose){ tween={t0:performance.now(), dur:700, p0:camera.position.clone(), t0v:controls.target.clone(), p1:pose.p, t1:pose.t}; }
+var h0=homePose(); camera.position.copy(h0.p); controls.target.copy(h0.t);
+document.getElementById('bReset').onclick=function(){ flyTo(homePose()); };
+document.getElementById('bTop').onclick=function(){ flyTo(topPose()); };
+document.getElementById('cImg').onchange=function(e){ matBase.map=e.target.checked?texImg:null; matBase.color.set(e.target.checked?0xffffff:0xb9b2a4); matBase.needsUpdate=true; dirty=true; };
+document.getElementById('cBnd').onchange=function(e){ lineB.visible=e.target.checked; dirty=true; };
+document.getElementById('cRoad').onchange=function(e){ lineR.visible=e.target.checked; dirty=true; };
+var rVE=document.getElementById('rVE');
+function setVE(v){
+  var tg=controls.target, g=hAt(tg.x,tg.z); var rel=camera.position.y-tg.y;
+  VE=v; meshes.forEach(function(m){ m.update(); }); placeLines();
+  if (isFinite(g)) { var ny_=g*VE; camera.position.y+=ny_-tg.y; tg.y=ny_; }
+  document.getElementById('veV').textContent='x'+VE.toFixed(1);
+  if (marker.visible) placeMarker(markerXZ.x,markerXZ.z);
+  dirty=true;
+}
+rVE.addEventListener('input',function(){ setVE(parseFloat(rVE.value)); });
+
+// ---------- picking
+var ray=new THREE.Raycaster(), mouse=new THREE.Vector2(), info=document.getElementById('info');
+var marker=new THREE.Mesh(new THREE.SphereGeometry(1,16,12), new THREE.MeshBasicMaterial({color:0xff2d55,depthTest:false})); marker.visible=false; marker.renderOrder=5; scene.add(marker);
+var markerXZ={x:0,z:0};
+function placeMarker(x,z){ var h=hAt(x,z); marker.position.set(x,h*VE+2,z); marker.scale.setScalar(Math.max(4,camDist()*0.006)); marker.visible=true; markerXZ={x:x,z:z}; }
+function slopeAt(x,z){
+  var L=layers['slope_deg']; if (L) return layerAt(L,x,z);
+  var e=Math.max(dx,dz), a=hAt(x+e,z), b=hAt(x-e,z), c=hAt(x,z+e), d=hAt(x,z-e);
+  if (![a,b,c,d].every(isFinite)) return NaN;
+  return Math.atan(Math.hypot((a-b)/(2*e),(c-d)/(2*e)))*180/Math.PI;
+}
+function pick(cx,cy){
+  var r=canvas.getBoundingClientRect(); mouse.set(((cx-r.left)/r.width)*2-1, -((cy-r.top)/r.height)*2+1);
+  ray.setFromCamera(mouse,camera);
+  var hit=ray.intersectObjects([tFine,tCoarse],false); if (!hit.length) return;
+  var p=hit[0].point, h=hAt(p.x,p.z); if (!isFinite(h)) return;
+  var lat=D.lat0-p.z/ky, lon=D.lon0+p.x/kx, s=slopeAt(p.x,p.z);
+  placeMarker(p.x,p.z);
+  var html='<b>Latitude</b>'+lat.toFixed(5)+'&deg;<br><b>Longitude</b>'+lon.toFixed(5)+'&deg;<br><b>Height</b>'+h.toFixed(1)+' m<br><b>Slope</b>'+(isFinite(s)?s.toFixed(1)+'&deg;':'n/a');
+  D.layers.forEach(function(L){ if (L.key==='slope_deg'||L.key==='elevation_m') return; var v=layerAt(L,p.x,p.z); if (isFinite(v)) html+='<br><b>'+L.name.replace(/_/g,' ')+'</b>'+(Math.abs(v)>=100?Math.round(v):v.toPrecision(3))+' '+L.unit; });
+  info.innerHTML=html; info.style.display='block'; dirty=true;
+}
+var down=null;
+canvas.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY,t:performance.now()}; });
+canvas.addEventListener('pointerup',function(e){ if (down && Math.hypot(e.clientX-down.x,e.clientY-down.y)<6 && performance.now()-down.t<600 && e.button===0) pick(e.clientX,e.clientY); down=null; });
+canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+
+// ---------- loop
+var needle=document.getElementById('needle'), sTxt=document.getElementById('sTxt'), bar=document.getElementById('bar');
+function ease(t){ return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
+function resize(){ var w=window.innerWidth,h=window.innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); dirty=true; }
+window.addEventListener('resize',resize); resize();
+function niceLen(m){ var e=Math.pow(10,Math.floor(Math.log10(m))), f=m/e; return (f>=5?5:f>=2?2:1)*e; }
+var frames=0, benchT0=0, benchDone=false;
+function frame(now){
+  requestAnimationFrame(frame);
+  if (tween){ var u=Math.min(1,(now-tween.t0)/tween.dur), k=ease(u);
+    camera.position.lerpVectors(tween.p0,tween.p1,k); controls.target.lerpVectors(tween.t0v,tween.t1,k); if (u>=1) tween=null; dirty=true; }
+  else { var tg=controls.target, g=hAt(tg.x,tg.z); if (isFinite(g)) tg.y=g*VE;                     // look at the ground
+         tg.x=Math.min(xMax,Math.max(x0,tg.x)); tg.z=Math.min(zMax,Math.max(z0,tg.z)); }
+  var ch=controls.update();
+  var gc=hAt(camera.position.x,camera.position.z);                                                // never under the ground
+  var floorY=(isFinite(gc)?gc*VE:controls.target.y)+12;
+  if (camera.position.y<floorY){ camera.position.y=floorY; dirty=true; }
+  if (D.bench){ if (!benchT0){ benchT0=now; controls.autoRotate=true; controls.autoRotateSpeed=30; } dirty=true; frames++;
+    if (!benchDone && now-benchT0>4000){ benchDone=true; controls.autoRotate=false; var fps=frames/((now-benchT0)/1000); document.title='FPS='+fps.toFixed(1);
+      window.__bench={fps:fps}; try{ if(window.__hc) window.__hc.sendEventToMATLAB('bench',{fps:fps}); }catch(e){} } }
+  if (dirty||ch){
+    if (Math.abs(camDist()-lastLiftDist)>0.08*lastLiftDist) placeLines();
+    if (marker.visible) marker.scale.setScalar(Math.max(4,camDist()*0.006));
+    renderer.render(scene,camera); dirty=false;
+    needle.style.transform='rotate('+controls.getAzimuthalAngle()+'rad)';
+    var mpp=2*camDist()*Math.tan(camera.fov*Math.PI/360)/window.innerHeight, L=niceLen(mpp*90);
+    sTxt.textContent=L>=1000?(L/1000)+' km':L+' m'; bar.style.width=(L/mpp)+'px';
+  }
+}
+meshes.forEach(function(m){ m.update(); }); placeLines();
+requestAnimationFrame(frame);
+window.__ready={webgl:true, vertices:fine.hb.length+coarse.hb.length, triangles:(fine.g.index.count+coarse.g.index.count)/3};
+if (window.__hc) { try{ window.__hc.sendEventToMATLAB('ready',window.__ready); }catch(e){} }
+window.__viewer={camera:camera,controls:controls,setVE:setVE,hAt:hAt,pick:pick,renderer:renderer,flyTo:flyTo,homePose:homePose};
+})();
+</script>
+</body>
+</html>

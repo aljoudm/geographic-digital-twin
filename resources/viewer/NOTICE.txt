@@ -1,0 +1,7 @@
+Third-party code shipped with the interactive viewer (sitetwin.viewer)
+
+three.min.js        Three.js r147, https://threejs.org, MIT licence (LICENSE_three.txt)
+OrbitControls.js    from the examples of Three.js r147, same MIT licence
+
+Both files are copied unchanged from the npm package "three@0.147.0" and are embedded in every page written by
+sitetwin.viewer, so the page works with no internet. viewer_template.html is the page of this library.
