@@ -1,0 +1,18 @@
+# Local planning file (rule 7: keep local)
+PLAN_site_twin_library.md
+
+# Downloaded data and caches (rule 4: no DEM tiles or imagery in the repo)
+sitetwin_cache/
+*.tif
+*.tiff
+
+# MATLAB
+*.asv
+*.autosave
+*.mex*
+slprj/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
