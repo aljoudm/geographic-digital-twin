@@ -60,6 +60,15 @@ sitetwin.save(site, "mysite.mat");                          % later: site = site
 click with no internet. Left drag rotates, wheel or pinch zooms, right drag or two fingers move. Near the site the
 full 30 m grid is used, further away a coarser grid. The camera cannot go under the ground.
 
+## Your own layers and optional zones
+
+```matlab
+site = sitetwin.addLayer(site, "soil_moisture", Source="moisture.tif", Unit="m3/m3");   % grid, GeoTIFF, points or polygons CSV, or @(lat,lon)
+site = sitetwin.zones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K=3);    % optional; numbers 1..K carry no meaning
+```
+
+`examples/ex_sudair_zones.m` reproduces the original Sudair score (boundary 32.3044 km, 29.0824 km2).
+
 ## Limits
 
 - **The terrain grid is 30 m** (Copernicus DEM GLO-30, a surface model). Zooming in shows the same data larger:

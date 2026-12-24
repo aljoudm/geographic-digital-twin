@@ -2,7 +2,11 @@
 %DATAVIEW  The "data" style of sitetwin.view3d: terrain coloured by a layer on a plain axes box (no imagery).
 t = site.terrain;  L = site.layers;
 checkLayer(L, opts.ColorBy);
-if opts.BoundaryColorBy ~= "", checkLayer(L, opts.BoundaryColorBy); end
+isZone = opts.BoundaryColorBy == "zone";
+if isZone && (~isfield(site, 'zones') || isempty(site.zones) || ~ismember('zone', site.route.Properties.VariableNames))
+    error('sitetwin:view3d:zones', 'BoundaryColorBy="zone" needs site.zones (run sitetwin.zones first).');
+end
+if opts.BoundaryColorBy ~= "" && ~isZone, checkLayer(L, opts.BoundaryColorBy); end
 
 ky = 111195;
 lat0 = mean(t.lat([1 end]));  lon0 = mean(t.lon([1 end]));  kx = ky * cosd(lat0);
@@ -45,9 +49,13 @@ else
     % coloured line: sample the route points (dense) so the colour changes smoothly
     rt = site.route;
     cz = sitetwin.internal.sampleGrid(t, L.elevation_m.values, rt.lat, rt.lon) + lift;
-    cv = sitetwin.internal.sampleGrid(t, L.(opts.BoundaryColorBy).values, rt.lat, rt.lon);
+    if isZone, cv = rt.zone; else, cv = sitetwin.internal.sampleGrid(t, L.(opts.BoundaryColorBy).values, rt.lat, rt.lon); end
     px = (rt.lon - lon0) * kx;  py = (rt.lat - lat0) * ky;
-    if opts.BoundaryColorBy == opts.ColorBy
+    if isZone
+        lo = 1;  hi = site.zones.k;  idx = 1 + floor(255 * (cv - lo) / max(hi - lo, eps));  cm = turbo(256);
+        cd = reshape([cm(idx, :); NaN NaN NaN], [], 1, 3);
+        text(ax, 0.02, 0.97, sprintf('boundary colour (turbo): zone number, blue = 1, red = %d (numbers carry no meaning)', hi), 'Units', 'normalized', 'Interpreter', 'none', 'FontSize', 8, 'BackgroundColor', 'w');
+    elseif opts.BoundaryColorBy == opts.ColorBy
         cd = [cv; NaN];                                   % same colours and colour bar as the terrain
     else                                                  % own colours (turbo) and own limits, stated on the figure
         lo = min(cv);  hi = max(cv);
