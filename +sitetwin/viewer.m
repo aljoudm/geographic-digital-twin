@@ -42,6 +42,10 @@ ring = site.boundary.ring;
 lat0 = mean(ring(:,1));  lon0 = mean(ring(:,2));  ky = 111195;  kx = ky * cosd(lat0);
 half = max(max(abs((ring(:,2) - lon0) * kx)), max(abs((ring(:,1) - lat0) * ky)));
 
+if nx * ny > 6e6
+    warning('sitetwin:viewer:bigGrid', ['The terrain has %.1f million cells; the page will be very large and slow. ' ...
+        'Crop the site (smaller Radius) or thin the terrain before calling viewer.'], nx * ny / 1e6);
+end
 % ---- terrain heights, 16 bit
 Z = double(t.Z);  Z(~isfinite(Z)) = min(Z(isfinite(Z)));
 zmin = min(Z(:));  zr = max(max(Z(:)) - zmin, 1);

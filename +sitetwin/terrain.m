@@ -7,6 +7,11 @@ function t = terrain(region, opts)
 %   N/S and E/W tile names are handled. Between 50 N and 50 S only, because beyond that the
 %   tiles have fewer columns; the function stops with a message there.
 %
+%   TerrainFile="finer.tif" uses your own finer height grid (GeoTIFF, geographic coordinates, north up, no
+%   no-data cells inside the area) instead of the download. 30 m is the limit of the free global data; a local
+%   survey or lidar grid can be much finer. Give its attribution with TerrainAttribution. Very fine grids are big:
+%   17 km x 17 km at 1 m is 290 million cells.
+%
 %   Margin [deg] is the context kept around the box. It is never smaller than RoadMaxDistM metres
 %   (default 3000), so that a distance-to-road layer has terrain cells up to that distance from the box.
 %
@@ -23,10 +28,16 @@ arguments
     opts.MaxAttempts (1,1) double = 3
     opts.RetryPause (1,1) double = 5
     opts.Verbose (1,1) logical = true
+    opts.TerrainFile (1,1) string = ""
+    opts.TerrainAttribution (1,1) string = "Terrain: local file supplied by the user (add its own attribution)"
 end
 d = 1/3600;
 bb = sitetwin.internal.toBBox(region);
 [aoi, mLat, mLon] = sitetwin.internal.aoiFor(bb, opts.Margin, opts.RoadMaxDistM);
+if opts.TerrainFile ~= ""
+    t = fromFile(opts.TerrainFile, aoi, mLat, mLon, opts.TerrainAttribution);
+    return
+end
 if aoi(1) < -50 || aoi(3) > 50
     error('sitetwin:terrain:highLatitude', ...
         ['The area (lat %.3f..%.3f including margin) goes beyond 50 degrees latitude. Copernicus GLO-30 tiles have fewer columns there ' ...
@@ -96,6 +107,46 @@ t.nDownloaded = nDown;
 t.spacing_deg = d;
 t.cacheDir = opts.CacheDir;
 t.attribution = sitetwin.internal.attribution("dem");
+end
+
+function t = fromFile(file, aoi, mLat, mLon, att)
+% A finer local terrain file (GeoTIFF in a geographic coordinate system, north up), cropped to the area.
+if ~isfile(file), error('sitetwin:terrain:fileMissing', 'Terrain file not found: %s', file); end
+[A, R] = readgeoraster(file, 'OutputType', 'single');
+if ~isa(R, 'map.rasterref.GeographicCellsReference') && ~isa(R, 'map.rasterref.GeographicPostingsReference')
+    error('sitetwin:terrain:fileCrs', 'The terrain file must be in a geographic coordinate system (latitude and longitude), for example EPSG:4326. Reproject it first.');
+end
+if R.ColumnsStartFrom ~= "north" || R.RowsStartFrom ~= "west"       % MATLAB's names: first row at the north, first column at the west
+    error('sitetwin:terrain:fileOrientation', 'The terrain file must start at the north-west corner (north-up image).');
+end
+A = A(:, :, 1);
+bad = ~isfinite(A) | A <= -1e4;                  % NaN and the usual no-data values (-32768, -9999)
+A(bad) = NaN;
+[nr, nc] = size(A);
+if R.RasterInterpretation == "cells"
+    dlat = diff(R.LatitudeLimits) / nr;  dlon = diff(R.LongitudeLimits) / nc;
+    lat = (R.LatitudeLimits(2) - ((1:nr)' - 0.5) * dlat);  lon = R.LongitudeLimits(1) + ((1:nc) - 0.5) * dlon;
+else
+    dlat = diff(R.LatitudeLimits) / (nr - 1);  dlon = diff(R.LongitudeLimits) / (nc - 1);
+    lat = linspace(R.LatitudeLimits(2), R.LatitudeLimits(1), nr)';  lon = linspace(R.LongitudeLimits(1), R.LongitudeLimits(2), nc);
+end
+ri = lat >= aoi(1) & lat <= aoi(3);  ci = lon >= aoi(2) & lon <= aoi(4);
+if nnz(ri) < 3 || nnz(ci) < 3 || lat(find(ri, 1)) < aoi(3) - 2 * dlat || lat(find(ri, 1, 'last')) > aoi(1) + 2 * dlat ...
+        || lon(find(ci, 1)) > aoi(2) + 2 * dlon || lon(find(ci, 1, 'last')) < aoi(4) - 2 * dlon
+    error('sitetwin:terrain:fileCoverage', 'The terrain file does not cover the requested area (lat %.5f..%.5f, lon %.5f..%.5f including margin).', aoi(1), aoi(3), aoi(2), aoi(4));
+end
+Z = A(ri, ci);  lat = lat(ri);  lon = lon(ci);
+if any(isnan(Z(:)))
+    error('sitetwin:terrain:fileNoData', 'The terrain file has %d no-data cells inside the area. Fill them first, because heights cannot be invented.', nnz(isnan(Z)));
+end
+[~, nm, ex] = fileparts(file);
+t.Z = single(Z);  t.lat = lat;  t.lon = lon;
+t.bbox = [lat(end) lon(1) lat(1) lon(end)];
+t.aoi = aoi;  t.margin = [mLat mLon];
+t.tiles = string(nm + ex);  t.nDownloaded = 0;
+t.spacing_deg = [dlat dlon];
+t.cacheDir = "";
+t.attribution = att;
 end
 
 function [Zc, latc, lonc] = readTile(f, name, latT, lonT, aoi)

@@ -35,7 +35,7 @@ if isstruct(o.Imagery)
 elseif o.Imagery == "auto" && isfield(site, 'imagery') && ~isempty(site.imagery)
     imagery = site.imagery;
 end
-[img, kind] = sitetwin.internal.baseTexture(t, imagery, ri, ci, 3000);
+[img, kind] = sitetwin.internal.baseTexture(t, imagery, ri, ci, 4096);
 base = double(img) / 255;
 if kind == "imagery"                         % pale scenes: one common contrast stretch (1 % to 99 % of brightness), colours keep their balance
     base = sitetwin.internal.enhanceImagery(base);

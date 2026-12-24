@@ -65,6 +65,8 @@ full 30 m grid is used, further away a coarser grid. The camera cannot go under 
 - **The terrain grid is 30 m** (Copernicus DEM GLO-30, a surface model). Zooming in shows the same data larger:
   no new detail appears. A vertical cliff becomes a steep slope over one or two cells, so its height and
   steepness are smoothed. Buildings and trees are part of the surface.
+  For finer terrain, pass your own GeoTIFF (geographic CRS, north-up, no gaps) with
+  `sitetwin.terrain(..., TerrainFile="file.tif", TerrainAttribution="...")`.
 - Imagery is a picture draped on that terrain. The open imagery (Sentinel-2 cloudless 2016) has about 10 m per pixel.
 - Road distance is exact for the roads that were downloaded. A road beyond the searched area is not seen, so
   such cells are flagged as upper bounds (`upper_bound`).
