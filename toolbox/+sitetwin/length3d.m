@@ -49,6 +49,9 @@ r.s_m = sH;  r.s3d_m = s3;  r.elev_m = z;
 r.step_m = opts.Step;
 r.pointsOutsideGrid = nBad;
 r.limit = "Length over the 30 m DEM surface: relief smaller than the grid is smoothed, so the real ground length is at least this large.";
+if nBad == numel(sH)
+    error('sitetwin:length3d:outside', 'The whole line is outside the terrain grid of the site, so no length over the ground can be made. Check that the points are [lat lon] and lie inside the site.');
+end
 if nBad > 0
     warning('sitetwin:length3d:outside', '%d points of the line are outside the terrain grid; those pieces count as flat.', nBad);
 end

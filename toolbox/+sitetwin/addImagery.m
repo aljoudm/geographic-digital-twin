@@ -42,4 +42,5 @@ if im.available
 else
     site.imagery = [];
 end
+site = sitetwin.internal.recordStep(site, "addImagery", opts);
 end

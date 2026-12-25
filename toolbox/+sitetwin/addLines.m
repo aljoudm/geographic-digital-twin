@@ -250,6 +250,7 @@ if opts.AsRoute
     site.route = T;
     site.zones = [];                                   % zones were made for the old route
 end
+site = sitetwin.internal.recordStep(site, "addLines", opts);
 end
 
 % =====================================================================================================

@@ -79,13 +79,13 @@ att = t.attribution;
 if rd.available && ~isempty(rd.ways), att = [att; rd.attribution]; end
 site.attribution = att;
 site.options = rmfield(opts, intersect(fieldnames(opts), {'Boundary'}));
-site.options.Boundary = describeBoundary(opts.Boundary);
+site.options.Boundary = opts.Boundary;      % the matrix or the file name, so that the build can be repeated from the options
+site.provenance = struct('toolboxVersion', string(sitetwin.about().version), 'matlabRelease', string(matlabRelease.Release), ...
+    'terrain', struct('source', t.attribution, 'tiles', string(t.tiles)), ...
+    'roads', struct('source', string(rd.endpoint), 'osmDataDate', string(rd.dataDate), 'fromCache', rd.fromCache), 'steps', {{}});
 end
 
 function say(v, t0, fmt, varargin)
 if v, fprintf('sitetwin.build [%5.1f s] %s\n', toc(t0), sprintf(fmt, varargin{:})); end
 end
 
-function s = describeBoundary(b)
-if isempty(b), s = ""; elseif isnumeric(b), s = sprintf('matrix %dx%d', size(b)); else, s = string(b); end
-end

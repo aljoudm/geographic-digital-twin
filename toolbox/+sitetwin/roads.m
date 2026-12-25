@@ -74,6 +74,7 @@ r.available = false;
 r.fromCache = false;
 r.endpoint = "";
 r.attribution = sitetwin.internal.attribution("osm");
+r.dataDate = "";
 
 if opts.RoadsFile ~= ""
     if ~isfile(opts.RoadsFile)
@@ -89,6 +90,7 @@ if opts.RoadsFile ~= ""
     if ~isempty(list) && ~isempty(r.ways)
         r.ways = r.ways(ismember([r.ways.class], list));
     end
+    r.dataDate = sitetwin.internal.osmTimestamp(txt);
     r.available = true;
     return
 end
@@ -110,5 +112,6 @@ else
     sitetwin.internal.writeText(cacheFile, txt);
 end
 r.ways = sitetwin.internal.parseWays(txt);
+r.dataDate = sitetwin.internal.osmTimestamp(txt);
 r.available = true;
 end

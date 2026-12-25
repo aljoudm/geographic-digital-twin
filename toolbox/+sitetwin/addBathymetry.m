@@ -86,6 +86,7 @@ site.layers.coast_join_approx = mk('coast_join_approx', '1', approx, sprintf('1 
 site.bathymetry = struct('file', fileNameOnly(opts.File), 'cell_m', res, 'grid', meta.grid, 'datum', dtxt, 'coastBand_m', band, ...
     'attribution', opts.Attribution, 'seaFraction', mean(seaCop(:)), 'approxFraction', mean(approx(:)), 'coverage', cover);
 site.attribution = [site.attribution(:); "Bathymetry: " + opts.Attribution];
+site = sitetwin.internal.recordStep(site, "addBathymetry", opts);
 end
 
 function [S, meta] = readFile(f, variable, bb)

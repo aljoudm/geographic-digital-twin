@@ -106,6 +106,7 @@ site.attribution = [a(a ~= S.attribution); S.attribution];
 if opts.Verbose
     fprintf('sitetwin.addLandcover: %dx%d pixels of 10 m, %d classes present, %d unknown codes\n', size(codes, 1), size(codes, 2), nnz(n > 0), unknown);
 end
+site = sitetwin.internal.recordStep(site, "addLandcover", opts);
 end
 
 function [A, la, lo] = readWindow(f, bb)

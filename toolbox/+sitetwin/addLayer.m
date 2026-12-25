@@ -80,6 +80,7 @@ d = opts.Description;
 if d == "", d = "User layer."; end
 d = d + sprintf(' Source: %s. Resampled to the %dx%d terrain grid; %.1f%% of cells have a value.', src, size(V, 1), size(V, 2), 100 * mean(isfinite(V(:))));
 site.layers.(name) = struct('name', char(name), 'unit', char(opts.Unit), 'values', V, 'origin', "user", 'description', char(d));
+site = sitetwin.internal.recordStep(site, "addLayer", opts);
 end
 
 function V = fromGrid(S, LA, LO)

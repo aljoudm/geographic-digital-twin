@@ -45,6 +45,7 @@ function testContrast(tc),            runCheck(tc, @check_contrast); end
 function testAudit(tc),               runCheck(tc, @check_audit); end
 function testHelp(tc),                runCheck(tc, @check_help); end
 function testNoStats(tc),             runCheck(tc, @check_nostats); end
+function testReliability(tc),         runCheck(tc, @check_reliability); end
 
 function runCheck(tc, fh)
 rows = fh();

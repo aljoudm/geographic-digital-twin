@@ -169,4 +169,5 @@ if isfield(site, 'route') && istable(site.route) && ~isempty(site.route)
     end
     site.route = T;
 end
+site = sitetwin.internal.recordStep(site, "addZones", opts);
 end

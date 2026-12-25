@@ -28,6 +28,27 @@ jobs:
         with:
           tasks: check test
 
+  systems:
+    # the newest release on Windows and on macOS (the other jobs run on Linux)
+    name: MATLAB latest on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          release: latest
+          products: >
+            Mapping_Toolbox
+            Image_Processing_Toolbox
+            Statistics_and_Machine_Learning_Toolbox
+      - uses: matlab-actions/run-build@v2
+        with:
+          tasks: check test
+
   oldest:
     # buildtool exists from R2022b; the oldest release runs the same test file directly.
     name: MATLAB R2022a (runtests)

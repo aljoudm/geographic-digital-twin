@@ -64,6 +64,7 @@ S.note = "Streams: COMPUTED from the 30 m DEM (not observed); unreliable on flat
 site.streams = S;
 site.layers.upstream_area_km2 = struct('name', "upstream_area_km2", 'unit', "km2", 'values', upKm2, 'origin', "computed", ...
     'description', "Upstream area of every cell from D8 flow directions on the DEM (computed, not observed). Catchments cut by the grid edge are too small near the edge.");
+site = sitetwin.internal.recordStep(site, "addStreams", opts);
 end
 
 function lines = traceLines(tgt, ch, upKm2, lat, lon, ny, nx)

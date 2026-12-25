@@ -95,6 +95,7 @@ if nLeft > 0, B.note = string(B.note) + string(sprintf(' %d footprint(s) larger 
 site.buildings = B;
 a = string(site.attribution(:));
 site.attribution = [a(a ~= B.attribution); B.attribution];
+site = sitetwin.internal.recordStep(site, "addBuildings", opts);
 end
 
 function fp = parseBuildings(txt, defH, lvlH)

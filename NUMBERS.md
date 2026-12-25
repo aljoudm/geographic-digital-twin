@@ -65,7 +65,7 @@ Boundary: `studies/sites/sudair.csv` (26 vertices, identical in both programs). 
 Why 145 and 142: the two programs lay the 250 m squares in a local frame with a different origin. The original driver uses the middle of the bounding box of the boundary,
 `sitetwin.addZones` the mean of the vertices. Run with the vertex-mean origin on the same data the original code also gives **142** cells (per zone [66 46 30], sitetwin [66 46 30]),
 0 cells with a different zone and a largest score difference of 2.5e-4. With its own default origin the original code gives 145 cells (per zone [66 47 32]). Neither count is a reference: they are two conventions.
-**Limits:** the original code is smaller than the library: 205 code lines in 7 files against 1123 lines in 28 files (the driver the user writes: 39 lines against 30, or 8 without the helper).
+**Limits:** the original code is smaller than the library: 205 code lines in 7 files against 1177 lines in 31 files (the driver the user writes: 39 lines against 30, or 8 without the helper).
 The zone numbers carry no meaning.
 
 ## 4. Viewshed against MATLAB's `viewshed`

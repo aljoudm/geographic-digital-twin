@@ -34,8 +34,14 @@ if hasC
     if numel(opts.Center) ~= 2 || any(~isfinite(opts.Center))
         error('sitetwin:boundary:input', 'Center must be [lat lon] in degrees.');
     end
+    if abs(opts.Center(1)) > 90 || abs(opts.Center(2)) > 180
+        error('sitetwin:boundary:badCoordinates', 'Center must be [lat lon] in degrees (lat within +-90, lon within +-180); got [%g %g]. Did you swap latitude and longitude?', opts.Center(1), opts.Center(2));
+    end
     if isempty(opts.Radius) || ~isscalar(opts.Radius) || ~(opts.Radius > 0) || ~isfinite(opts.Radius)
         error('sitetwin:boundary:input', 'Center needs Radius=<positive number of metres>.');
+    end
+    if opts.Radius > 200e3
+        error('sitetwin:boundary:tooLarge', 'Radius %g m is larger than 200 km. The toolbox is made for sites of a few km; use a smaller Radius.', opts.Radius);
     end
     ring = circleRing(opts.Center, opts.Radius, opts.NPoints);
     kind = "circle";
@@ -56,6 +62,11 @@ Lpl = sum(hypot(diff(x), diff(y))) / 1e3;
 A = abs(polyarea(x, y)) / 1e6;
 if A * 1e6 < 1
     error('sitetwin:boundary:degenerate', 'The boundary encloses almost no area (%.3g m^2): are the points on one line?', A * 1e6);
+end
+
+ps = simplify(polyshape(x(1:end-1), y(1:end-1), 'Simplify', false));      % a ring that crosses itself falls apart into several parts or changes its area
+if ps.NumRegions > 1 || ps.NumHoles > 0 || abs(area(ps) - polyarea(x, y)) > 1e-6 * polyarea(x, y)
+    error('sitetwin:boundary:selfIntersecting', 'The boundary crosses itself. Check the order of the corners: they must follow the edge of the site once, in one direction.');
 end
 
 b.ring = ring;
