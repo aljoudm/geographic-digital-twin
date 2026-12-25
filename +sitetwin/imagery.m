@@ -20,6 +20,9 @@ function img = imagery(region, opts)
 %             sharpening); img.processed is true and img.processing lists the numbers. If the scene cannot be read the function
 %             warns (sitetwin:imagery:sentinel2) and uses "eox" instead. Options: SceneDays (365), MaxWindowCloud (0.5 %).
 %
+%     "file" (or File="ortho.tif", Attribution="...", Licence="...")  your own georeferenced image, for example a drone orthophoto; see
+%             sitetwin.internal.fileImagery. Shown as it is (no stretch). Clear errors for a missing CRS, a wrong place or partial cover.
+%
 %   Pixels are square in DEGREES (the image is exactly the requested box). The image is cached in CacheDir as a
 %   JPEG file (a lossy copy of the provider's tiles, quality 90). If the download fails a warning is issued
 %   and img.available is false: the views then use natural terrain colours.
@@ -28,7 +31,10 @@ function img = imagery(region, opts)
 %   licence (string), mPerPixel (nominal), available, fromCache.
 arguments
     region
-    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "esri" "sentinel2"])} = "eox"
+    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "esri" "sentinel2" "file"])} = "eox"
+    opts.File (1,1) string = ""
+    opts.Attribution (1,1) string = ""
+    opts.Licence (1,1) string = "as given by the owner of the file"
     opts.MetresPerPixel (1,1) double = NaN       % default: eox 10 m, esri 2 m (never finer than MaxPixels allows)
     opts.MaxPixels (1,1) double {mustBeInteger, mustBePositive} = 4096   % per side
     opts.Margin (1,1) double {mustBeNonnegative} = 0                        % degrees
@@ -46,6 +52,11 @@ else
     bb = sitetwin.internal.toBBox(region);
 end
 bb = [bb(1) - opts.Margin, bb(2) - opts.Margin, bb(3) + opts.Margin, bb(4) + opts.Margin];
+if opts.File ~= "" || opts.Provider == "file"
+    rqd = nan(1, 4);  if isstruct(region) && isfield(region, 'aoi'), rqd = region.aoi; end
+    img = sitetwin.internal.fileImagery(opts.File, bb, Attribution=opts.Attribution, Licence=opts.Licence, Verbose=opts.Verbose, Required=rqd);
+    return
+end
 bb = round(bb * 1e5) / 1e5;
 if opts.Provider == "sentinel2"
     try
