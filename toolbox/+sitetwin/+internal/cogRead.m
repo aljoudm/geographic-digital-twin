@@ -93,6 +93,13 @@ end
 
 function b = rangeGet(url, a, z, opts)
 % curl is much faster than webread for many small ranges (it is part of Windows 10/11 and macOS/Linux); webread is the fallback
+if startsWith(url, "file:///")    % a local file: read the bytes directly (no curl needed)
+    path = char(extractAfter(url, "file:///"));
+    if isempty(regexp(path, '^[A-Za-z]:', 'once')) && ~startsWith(path, '/'), path = ['/' path]; end
+    fid = fopen(path, 'r');  if fid < 0, error('sitetwin:cogRead:http', 'Cannot open the local file %s.', path); end
+    c = onCleanup(@() fclose(fid));  fseek(fid, a, 'bof');  b = fread(fid, z - a + 1, '*uint8');
+    return
+end
 last = "";
 for k = 1:opts.MaxAttempts
     f = [tempname '.part'];

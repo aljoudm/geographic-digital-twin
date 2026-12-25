@@ -5,6 +5,7 @@ function plan = buildfile
 %   buildtool package      release/<toolbox name>.mltbx from toolbox/ only
 %   buildtool              check, test and package
 %   The names and folders are in buildUtilities/toolboxConfig.m; this file does not change for another toolbox.
+addpath(fullfile(fileparts(mfilename('fullpath')), 'buildUtilities'));    % reachable in every release
 plan = buildplan(localfunctions);
 plan("test").Dependencies = "check";
 plan("package").Dependencies = ["check" "test"];
