@@ -15,6 +15,13 @@ Versions and release dates are added by the owners when a release is made.
 - `EyeHeightM=` and `RangeM=` for `sitetwin.viewshed` (the positional arguments still work).
 - `sitetwin.load` reads site files of the earlier format (format 1) and renames the fields listed below. `sitetwin.save` writes format 2.
 
+### Structure
+- Folders follow the MATLAB toolbox guide: `toolbox/` (everything that is shipped: `+sitetwin`, `resources`, `examples`), `tests/`, `docs/`, `images/`, `buildUtilities/`, `buildfile.m`, `license.txt`, project file `geographicDigitalTwin.prj`.
+- Scripts that are not user examples moved to `studies/` (comparison with the original code, proof on Mount Mitchell, paper figures, the fictional site, the survey questions, the sample boundary).
+- Tests: function-based tests in `tests/tToolbox.m` (MATLAB Testing Framework); the former `test_*.m` files are now `check_*.m` (they still return one row per check). `buildtool check | test | package`.
+- `sitetwin.about` and `toolbox/Contents.m` (the only place of the version number).
+- Examples write to the folder `figDir` (default `sitetwin_figures` in the current folder).
+
 ### Renamed (no old names are kept; the library has no release yet)
 Functions that take a site and return a site now all start with `add`:
 

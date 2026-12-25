@@ -17,7 +17,9 @@ cfg = toolboxConfig();
 issues = codeIssues(cfg.toolboxFolder);
 errs = issues.Issues(issues.Issues.Severity == "error", :);
 if ~isempty(issues.Issues), disp(groupcounts(issues.Issues, "Severity")); end
-assert(isempty(errs), "check:errors", "The code analyser found %d error(s); first: %s line %d: %s", height(errs), errs.Location(1), errs.LineStart(1), errs.Description(1));
+if ~isempty(errs)
+    error("check:errors", "The code analyser found %d error(s); first: %s line %d: %s", height(errs), errs.Location(1), errs.LineStart(1), errs.Description(1));
+end
 end
 
 function testTask(~)
@@ -25,9 +27,11 @@ function testTask(~)
 cfg = toolboxConfig();
 addpath(cfg.toolboxFolder);  c = onCleanup(@() rmpath(cfg.toolboxFolder));
 import matlab.unittest.TestRunner matlab.unittest.TestSuite matlab.unittest.plugins.*
-suite = TestSuite.fromFolder(cfg.testsFolder);
+suite = TestSuite.fromFile(fullfile(cfg.testsFolder, 'tToolbox.m'));
 runner = TestRunner.withTextOutput(OutputDetail="Terse");
 results = run(runner, suite);
+fprintf('%d tests, %d checks (rows of the check files and the version test), %d failed, %d incomplete\n', numel(results), getappdata(0, 'sitetwinChecks'), nnz([results.Failed]), nnz([results.Incomplete]));
+rmappdata(0, 'sitetwinChecks');
 assertSuccess(results);
 end
 

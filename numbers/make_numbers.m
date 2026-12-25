@@ -17,7 +17,7 @@ a = find(startsWith(L, "--- M4"), 1);                                           
 if ~isempty(a), b = a + find(startsWith(L(a+1:end), "--- "), 1);  if isempty(b), b = numel(L) + 1; end, L(a:b-1) = []; end
 L(L == "" & [false; L(1:end-1) == ""]) = [];
 writelines(L, sf);
-% 4. viewshed against MATLAB's viewshed on a made-up terrain (the rows of tests/test_viewshed_offline.m)
-r = test_viewshed_offline();  keep = contains(string({r.name}), 'MATLAB viewshed');
+% 4. viewshed against MATLAB's viewshed on a made-up terrain (the rows of tests/check_viewshed_offline.m)
+r = check_viewshed_offline();  keep = contains(string({r.name}), 'MATLAB viewshed');
 T = struct2table(r(keep));  writetable(T, fullfile(outHere, 'viewshed_vs_matlab.csv'));
 disp(T);

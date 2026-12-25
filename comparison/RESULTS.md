@@ -79,7 +79,7 @@ uses the middle of the bounding box of the boundary, `sitetwin.addZones` uses th
 | cells per zone | [66 47 32] | [66 46 30] | [66 46 30] |
 
 With the same origin: 0 cells have a different zone; the largest difference of a cell score is 2.5e-4 (the two programs use a different
-latitude for the metres per degree of longitude; with the same latitude the score grids agree to 1e-7, see `tests/test_sudair_sources.m`).
+latitude for the metres per degree of longitude; with the same latitude the score grids agree to 1e-7, see `tests/check_sudair_sources.m`).
 
 ## Where the original is better or equal (all measures)
 

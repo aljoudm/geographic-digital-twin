@@ -70,7 +70,7 @@ The zone numbers carry no meaning.
 
 ## 4. Viewshed against MATLAB's `viewshed`
 
-Test: `tests/test_viewshed_offline.m`, section 7 (made-up hilly terrain, 121 x 201 cells of 30 m, observer eye 6 m, range 4 km, target height 0, no internet). Result file: `numbers/viewshed_vs_matlab.csv`.
+Test: `tests/check_viewshed_offline.m`, section 7 (made-up hilly terrain, 121 x 201 cells of 30 m, observer eye 6 m, range 4 km, target height 0, no internet). Result file: `numbers/viewshed_vs_matlab.csv`.
 Needs the Mapping Toolbox.
 
 | Case | Cells that agree |
