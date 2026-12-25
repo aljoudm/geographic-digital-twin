@@ -1,7 +1,8 @@
 function [rgb, info] = processImagery(R, opts)
 %PROCESSIMAGERY  The one documented processing chain for Sentinel-2 reflectance, the same for every site.
 %   [rgb, info] = sitetwin.internal.processImagery(R)     R: h x w x 3 reflectance (R, G, B bands, about 0..0.6); rgb: uint8 sRGB.
-%   Steps (nothing is invented: no resampling, no upscaling, no painted texture):
+%   Steps (nothing is invented: no resampling, no upscaling, no painted texture). Step 0: every band is limited from below to a reflectance of 0.004
+%   (the noise level), so that a dark pixel never has a band at exactly zero.
 %     1. Colour balance. The three bands keep their measured ratios (one common gain for all three; no per-band gain, no
 %        saturation change), so sand stays sand-coloured and rock stays rock-coloured. The common gain puts the 99.5th
 %        percentile of the luminance (Rec. 709 weights) at 0.95 of the sRGB range.
@@ -22,8 +23,9 @@ arguments
     opts.Sigma (1,1) double = 1
     opts.Amount (1,1) double = 0.5
     opts.Sharpen (1,1) logical = true
+    opts.BandFloor (1,1) double = 0.004
 end
-R = max(R, 0);
+R = max(R, opts.BandFloor);                          % dark pixels: atmospheric correction can leave 0 or negative values in one band (blue first); below the sensor noise (0.4 %) no band is trusted
 w = reshape(single([0.2126 0.7152 0.0722]), 1, 1, 3);
 Y = sum(R .* w, 3);
 y995 = prctile(Y(:), 99.5);
