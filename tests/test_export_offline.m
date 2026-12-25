@@ -10,6 +10,13 @@ P = table([10.001; 10.004; 9.998], [10.002; 9.997; 10.003], ["A & B <1> ""q"""; 
 fj = fullfile(tmp, 'a.geojson');  fk = fullfile(tmp, 'a.kml');
 ij = sitetwin.export(site, fj, Points=P, Name="test site", Description="made-up site");
 ik = sitetwin.export(site, fk, Points=P, Name="test site", Description="made-up site");
+fj2 = fullfile(tmp, 'n.geojson');  fk2 = fullfile(tmp, 'n.kml');
+sitetwin.export(site, fj2, Points=P, Name="test site", Note="fictional facility on real terrain");  sitetwin.export(site, fk2, Points=P, Name="test site", Note="fictional facility on real terrain");
+tj = fileread(fj2);  tk = fileread(fk2);  tj0 = fileread(fj);  tk0 = fileread(fk);
+rows(end+1) = mkrow('export: height reference stated in both files', 'GeoJSON: EGM2008 geoid, KML: clampToGround, no heights', sprintf('geojson %d, kml %d', contains(tj0, 'EGM2008'), contains(tk0, 'clampToGround') && contains(tk0, 'Height reference')), contains(tj0, 'EGM2008') && contains(tk0, 'Height reference') && contains(tk0, 'clampToGround'));
+G = jsondecode(tj);  F = G.features;  if ~iscell(F), F = num2cell(F); end
+nn = cellfun(@(f) isfield(f.properties, 'note') && contains(f.properties.note, 'fictional'), F);
+rows(end+1) = mkrow('export: the note ("fictional ...") is kept in name, description and every feature', 'in both files, on every feature', sprintf('geojson name %d, features %d of %d, kml name %d, kml features %d', contains(G.name, 'fictional'), nnz(nn), numel(F), contains(tk, '<name>test site (fictional'), count(tk, 'fictional facility on real terrain</Data>') + count(tk, 'fictional facility on real terrain</value>')), contains(G.name, 'fictional') && all(nn) && contains(tk, '<name>test site (fictional') && contains(tk, 'fictional facility on real terrain'));
 nExp = 1 + 1 + 3 + Z.squares.n + nnz(diff([0; Z.pieces.cell(:)]) ~= 0 | false);   % runs counted below from the file itself
 rows(end+1) = mkrow('export: info', 'GeoJSON and KML, bytes > 0, boundary 1 route 1 points 3', sprintf('%s %d B; %s %d B; counts b%d r%d p%d zs%d zr%d', ij.format, ij.bytes, ik.format, ik.bytes, ij.counts.boundary, ij.counts.route, ij.counts.points, ij.counts.zone_squares, ij.counts.zone_runs), ...
     ij.format == "GeoJSON" && ik.format == "KML" && ij.bytes > 0 && ik.bytes > 0 && ij.counts.boundary == 1 && ij.counts.route == 1 && ij.counts.points == 3 && isequal(ij.counts, ik.counts));
@@ -19,7 +26,7 @@ G = jsondecode(fileread(fj));
 feats = G.features;  if ~iscell(feats), feats = num2cell(feats); end
 kinds = string(cellfun(@(f) f.properties.kind, feats, 'UniformOutput', false));
 rows(end+1) = mkrow('geojson: valid collection, feature count', sprintf('FeatureCollection, %d features', ij.features), sprintf('%s, %d features', G.type, numel(feats)), strcmp(G.type, 'FeatureCollection') && numel(feats) == ij.features);
-rows(end+1) = mkrow('geojson: attribution and description stored', 'attribution lists both lines; description kept', sprintf('%d lines; "%s"', numel(G.attribution), G.description), numel(G.attribution) == 2 && contains(G.attribution{2}, "OpenStreetMap") && string(G.description) == "made-up site");
+rows(end+1) = mkrow('geojson: attribution and description stored', 'attribution lists both lines; description kept (the height reference is added)', sprintf('%d lines; "%s"', numel(G.attribution), G.description), numel(G.attribution) == 2 && contains(G.attribution{2}, "OpenStreetMap") && startsWith(string(G.description), "made-up site") && contains(string(G.description), "Height reference"));
 b = feats{find(kinds == "boundary", 1)};
 bc = reshapeRing(b.geometry.coordinates);
 sa = sum(bc(1:end-1, 1) .* bc(2:end, 2) - bc(2:end, 1) .* bc(1:end-1, 2)) / 2;

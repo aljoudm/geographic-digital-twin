@@ -1,5 +1,5 @@
 function img = fileImagery(file, bb, opts)
-%FILEIMAGERY  Your own georeferenced image (for example a drone orthophoto) as site imagery, cut to the box bb = [S W N E].
+%FILEIMAGERY  Your own georeferenced image (for example a aerial orthophoto) as site imagery, cut to the box bb = [S W N E].
 %   img = sitetwin.internal.fileImagery("ortho.tif", bb, Attribution="Imagery: ...", Licence="...")
 %   Any GeoTIFF that MATLAB can georeference (geographic or projected CRS, north up or not, 8 or 16 bit, 1, 3 or 4 bands; a 4th band is
 %   dropped). The picture is NOT stretched or sharpened (shown as it is); 16 bit values are divided by 257. It is resampled by bilinear

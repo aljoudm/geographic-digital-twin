@@ -29,4 +29,13 @@ for k = 4:6
     ar = T(T.kind == "access_road", :);  A = xy(ar.lat, ar.lon);
     rows(end+1) = mkrow(nm + "access road starts at the gate and lies outside the fence", "start within 1 m of the gate, end outside", sprintf('%.1f m', norm(A(1,:) - G)), norm(A(1,:) - G) < 1 && ~inpolygon(A(2,1), A(2,2), V(:,1), V(:,2))); %#ok<AGROW>
 end
+% access road rule: it ends on the first public road it meets (layout_contents.m)
+addpath(dir_);
+xy0 = @(la, lo) [lo * 111195, la * 111195];
+CT = table(["access_road"; "access_road"], ["a"; "a"], [1; 2], [0; 0], [0; 0.04], 'VariableNames', {'kind', 'name', 'seq', 'lat', 'lon'});
+CT = [CT; table("inner_road", "i", 1, 0, 0, 'VariableNames', {'kind', 'name', 'seq', 'lat', 'lon'}); table("inner_road", "i", 2, 0, 0.001, 'VariableNames', {'kind', 'name', 'seq', 'lat', 'lon'})];
+st = struct('roads', struct('ways', struct('id', 7, 'lat', [-0.01; 0.01], 'lon', [0.01; 0.01])));
+c1 = layout_contents(st, CT, xy0);  c2 = layout_contents(struct('roads', struct('ways', struct('id', {}, 'lat', {}, 'lon', {}))), CT, xy0);
+rows(end+1) = mkrow("access road ends on the first public road it meets", "ends at 0.01 deg east (1112 m), trimmed", sprintf('%.0f m, trimmed %d', c1.access(2,1), c1.access_trimmed), abs(c1.access(2,1) - 1111.95) < 1 && c1.access_trimmed);
+rows(end+1) = mkrow("access road without a road in the way keeps its end", "4448 m, not trimmed", sprintf('%.0f m, trimmed %d', c2.access(2,1), c2.access_trimmed), abs(c2.access(2,1) - 4447.8) < 1 && ~c2.access_trimmed);
 end

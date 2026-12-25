@@ -9,6 +9,8 @@ function site = buildings(site, opts)
 %     "levels [ASSUMED 3 m/level]"   building:levels x LevelHeight (default 3 m): an ASSUMPTION
 %     "default [ASSUMED]"         DefaultHeight (default 6 m): an ASSUMPTION, used when neither tag exists or the tag is not a number
 %   Every assumed height is marked in height_source and counted; figures and the viewer print the count.
+%   MaxAreaM2 (default Inf = nothing left out): footprints larger than this are not kept (a walled compound drawn as one polygon is not one building);
+%   site.buildings.left_out lists their ids and the note says how many.
 %
 %   Output site.buildings: footprints (struct array: id, lat, lon, height_m, height_source, kind), count, n_tag,
 %   n_levels, n_default, bbox, available, fromCache, endpoint, default_height_m, level_height_m, attribution, note.
@@ -22,6 +24,7 @@ arguments
     opts.DefaultHeight (1,1) double {mustBePositive} = 6
     opts.LevelHeight (1,1) double {mustBePositive} = 3
     opts.BuildingsFile (1,1) string = ""
+    opts.MaxAreaM2 (1,1) double {mustBePositive} = Inf     % footprints larger than this are left out (a walled compound drawn as one polygon is not one building); the note says how many
     opts.CacheDir (1,1) string = sitetwin.internal.defaultCache()
     opts.Endpoints (1,:) string = ["https://overpass.private.coffee/api/interpreter" "https://overpass-api.de/api/interpreter"]
     opts.MaxAttempts (1,1) double = 2
@@ -65,6 +68,12 @@ else
     end
 end
 fp = parseBuildings(txt, opts.DefaultHeight, opts.LevelHeight);
+nLeft = 0;
+if isfinite(opts.MaxAreaM2) && ~isempty(fp)
+    arM = zeros(numel(fp), 1);
+    for q = 1:numel(fp), kx_ = ky * cosd(mean(fp(q).lat));  arM(q) = polyarea((fp(q).lon - mean(fp(q).lon)) * kx_, (fp(q).lat - mean(fp(q).lat)) * ky);  end
+    big = arM > opts.MaxAreaM2;  nLeft = nnz(big);  B.left_out = [fp(big).id]';  fp = fp(~big);
+end
 B.footprints = fp;
 B.count = numel(fp);
 src = strings(1, 0);  if ~isempty(fp), src = [fp.height_source]; end
@@ -76,6 +85,7 @@ else
     B.note = sprintf('Buildings: %d from OpenStreetMap; height from the tag for %d, ASSUMED for %d (levels x %g m: %d, default %g m: %d).', ...
         B.count, B.n_tag, B.n_levels + B.n_default, opts.LevelHeight, B.n_levels, opts.DefaultHeight, B.n_default);
 end
+if nLeft > 0, B.note = string(B.note) + string(sprintf(' %d footprint(s) larger than %g m2 left out (a compound, not one building).', nLeft, opts.MaxAreaM2)); end
 site.buildings = B;
 a = string(site.attribution(:));
 site.attribution = [a(a ~= B.attribution); B.attribution];

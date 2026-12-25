@@ -2,7 +2,7 @@ Everything works by default with free, open data and no account or key. Your own
 
 | | 1. Open data (default) | 2. Your own files | 3. Outside provider (your own key, viewer only) |
 |---|---|---|---|
-| What you need | nothing (internet to download once) | a georeferenced image (for example a drone orthophoto) and, if you have one, a terrain GeoTIFF | your own key from the provider, pasted into the page |
+| What you need | nothing (internet to download once) | a georeferenced image (for example a aerial orthophoto) and, if you have one, a terrain GeoTIFF | your own key from the provider, pasted into the page |
 | Detail | image 10 m per pixel (Sentinel-2), terrain 30 m (Copernicus DEM) | whatever your files have, down to 1 m or finer | what the provider serves |
 | Internet | to download once, then offline | offline | needed every time the page is used |
 | Licence | open licences, credit is printed on every picture (Sentinel-2, Copernicus DEM, OpenStreetMap ODbL, ESA WorldCover CC BY 4.0) | yours: you give the credit text and it is printed | the provider's terms and prices apply; these images are not saved in site files or exports |

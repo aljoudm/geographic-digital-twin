@@ -1,0 +1,8 @@
+
+	Trial License -- for use to evaluate programs for possible purchase as an end-user only.
+
+[Warning: No substation found in OSM near the plant.] 
+[> In fetch_boundary_sudair (line 28)] 
+Roads: 2 ways (track)
+DEM: 441x415, 819..1237 m
+exit code 0

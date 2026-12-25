@@ -11,7 +11,7 @@ here = fileparts(mfilename('fullpath'));  outDir = fullfile(here, '..', '..', 'f
 if ~isfolder(outDir), mkdir(outDir); end
 if ~exist('outline', 'var'), outline = 1; end
 args = {};  if exist('cacheDir', 'var'), args = {'CacheDir', cacheDir}; end
-note = "Notional Site C: fictional facility on real terrain";
+note = "Notional Site: fictional facility on real terrain";
 tag = sprintf('siteC_outline%d', outline);
 
 site = sitetwin.build('Boundary', fullfile(here, sprintf('outline_%d.csv', outline)), 'RoadClasses', "all", args{:});

@@ -17,7 +17,7 @@ function f = view3d(site, opts)
 %   ColorBy ("" = none; a layer name tints the terrain), SunAzimuth (300), SunAltitude (30), FieldOfView (22),
 %   Distance (camera distance in metres, automatic by default), Size (figure size in pixels).
 %   Style "photo" (a photograph look of the same data): the satellite or aerial picture is NOT shaded again (it already contains real shadows; only a very weak
-%   relief shading, 7 %), no extra sharpening, a sky gradient, light blue haze growing with distance, a normal lens (33 degrees, about 40 mm), a viewpoint like a drone
+%   relief shading, 7 %), no extra sharpening, a sky gradient, light blue haze growing with distance, a normal lens (33 degrees, about 40 mm), a low aerial viewpoint
 %   (View default [-20 22]), vertical scale 1, no boundary line, roads, labels, north arrow or scale bar unless you ask for them (ShowRoads, ShowBoundary=true, Points).
 %   The camera distance is chosen so that one image pixel is not stretched over more than 2 screen pixels (Distance overrides it); if you move closer the
 %   figure says on screen that the data ends there. No detail is invented.

@@ -17,8 +17,9 @@ function info = export(site, file, opts)
 %   point as a Point with all its columns), Overwrite (false: an existing file is an error), Precision (decimals of lat/lon, 7 =
 %   about 1 cm).
 %
-%   Heights (third coordinate in GeoJSON, ignored by KML, which drapes on the ground) are metres from the Copernicus DEM
-%   GLO-30 (above the EGM2008 geoid, a 30 m surface model). The attribution of the data is stored in the file
+%   HEIGHT REFERENCE: GeoJSON third coordinates are metres from the Copernicus DEM GLO-30 (above the EGM2008 geoid, a 30 m surface model, not ellipsoid
+%   heights). KML files carry NO heights: every geometry is clampToGround (drawn on the ground of the viewer's own terrain). Both files say so in their
+%   description. Note="text" is written into the name, the description and every feature of both formats (for example "fictional facility on real terrain"). The attribution of the data is stored in the file
 %   (GeoJSON member "attribution", KML document description). Not exported: imagery (never), layers and grids.
 arguments
     site (1,1) struct
@@ -27,6 +28,7 @@ arguments
     opts.Points = []
     opts.Name (1,1) string = "sitetwin site"
     opts.Description (1,1) string = ""
+    opts.Note (1,1) string = ""                  % kept in the name, the description and every feature, e.g. "fictional facility on real terrain"
     opts.RoutePoints (1,1) logical = false
     opts.Overwrite (1,1) logical = false
     opts.Precision (1,1) double {mustBeInteger, mustBeInRange(opts.Precision, 1, 10)} = 7
@@ -122,8 +124,13 @@ if any(inc == "zones")
             struct('cell', c, 'zone', zc(c), 'length_m', sum(Zs.pieces.length_m(ii)))); %#ok<AGROW>
     end
 end
+if opts.Note ~= "", for q = 1:numel(F), F(q).props.note = char(opts.Note); end, end
 att = string(site.attribution(:));
 desc = opts.Description;
+href = "Height reference: GeoJSON heights are metres from the Copernicus DEM GLO-30 (above the EGM2008 geoid, 30 m surface model); KML has no heights, all geometry is clamped to the ground.";
+if fmt == "KML", href = "Height reference: none stored, all geometry is clampToGround (heights of the Copernicus DEM GLO-30, above the EGM2008 geoid, are in the GeoJSON export only)."; end
+desc = strjoin([desc(desc ~= ""); href], " ");
+if opts.Note ~= "", desc = opts.Note + ". " + desc;  opts.Name = opts.Name + " (" + opts.Note + ")"; end
 folder = fileparts(file);
 if folder ~= "" && ~isfolder(folder), mkdir(folder); end
 if fmt == "GeoJSON"

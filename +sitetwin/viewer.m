@@ -33,7 +33,7 @@ function out = viewer(site, opts)
 %   DetailRadius (metres around the boundary middle in full detail; default 1.35 x boundary half-size + 500),
 %   MaxLayerCells (700000), MaxTexture (8192 pixels: the picture is shrunk only above this), Process (true; false = show the image exactly as given), Benchmark (the page orbits for 4 s and reports its frame rate).
 %   Style="photo": a photograph look. Very weak relief shading (the picture already holds real shadows), a sky gradient, light haze, a 33 degree lens
-%   (about 40 mm), a drone-like start view, boundary, roads and streams switched off at the start (the tick boxes bring them back), and zoom stops when
+%   (about 40 mm), a low aerial start view, boundary, roads and streams switched off at the start (the tick boxes bring them back), and zoom stops when
 %   one image pixel would cover more than 2 screen pixels (the panel then says the data ends there). Use addImagery(..., SharpenAmount=0.15) for little sharpening.
 %   Output: struct with file, bytes, mode, figure (the uifigure or []), grid and mesh sizes.
 arguments

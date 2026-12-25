@@ -55,6 +55,9 @@ h8 = [sb8.buildings.footprints.height_m];
 isDef = startsWith(src, "default");
 rows(end+1) = mkrow('buildings: DefaultHeight changes only the default ones', 'the 41 default ones at 8 m, the others unchanged', sprintf('%d of the default ones at 8 m; others unchanged=%d', nnz(h8(isDef) == 8), isequal(h8(~isDef), h(~isDef))), ...
     nnz(h8(isDef) == 8) == 41 && isequal(h8(~isDef), h(~isDef)));
+arM = arrayfun(@(q) polyarea((q.lon - mean(q.lon)) * 111195 * cosd(mean(q.lat)), (q.lat - mean(q.lat)) * 111195), fp);  thr = median(arM);
+sbm = sitetwin.buildings(site, BuildingsFile=info.buildingsFile, MaxAreaM2=thr, Verbose=false);
+rows(end+1) = mkrow('buildings: MaxAreaM2 leaves out the larger footprints and says so', 'count = those not larger than the limit; ids listed; note says it', sprintf('%d kept of %d, %d ids, note %d', sbm.buildings.count, B.count, numel(sbm.buildings.left_out), contains(sbm.buildings.note, 'left out')), sbm.buildings.count == nnz(arM <= thr) && numel(sbm.buildings.left_out) == nnz(arM > thr) && contains(sbm.buildings.note, 'left out') && ~isfield(B, 'left_out'));
 f1 = fp(5);  xm = (f1.lon - mean(f1.lon)) * 111195 * cosd(10);  ym = (f1.lat - mean(f1.lat)) * 111195;
 ar = polyarea(xm, ym);
 rows(end+1) = mkrow('buildings: footprint area of a 20 m square', '400 m2 (+-2 %)', sprintf('%.1f m2, %d vertices', ar, numel(f1.lat)), abs(ar - 400) < 8 && numel(f1.lat) == 4);

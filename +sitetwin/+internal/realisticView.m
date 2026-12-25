@@ -206,8 +206,9 @@ if o.Title ~= ""
 end
 yy = 0.90;
 for q = 1:numel(notes)
-    text(ov, 0.012, yy, char(notes(q)), 'FontSize', 8, 'Color', tc, 'VerticalAlignment', 'top', 'Interpreter', 'none', 'BackgroundColor', bg, 'Margin', 1);
-    yy = yy - 0.03;
+    wl = wrapText(char(notes(q)), 120);
+    text(ov, 0.012, yy, wl, 'FontSize', 8, 'Color', tc, 'VerticalAlignment', 'top', 'Interpreter', 'none', 'BackgroundColor', bg, 'Margin', 1);
+    yy = yy - 0.016 * numel(wl) - 0.014;
 end
 for q = 1:numel(lcLegend)
     patch(ov, [0.012 0.026 0.026 0.012], yy - [0 0 0.02 0.02], lcLegend(q).rgb, 'EdgeColor', tc, 'LineWidth', 0.5);
@@ -326,4 +327,15 @@ function len = niceLength(target)
 e = 10 ^ floor(log10(target));
 m = target / e;
 if m >= 5, len = 5 * e; elseif m >= 2, len = 2 * e; else, len = e; end
+end
+
+function L = wrapText(t, n)
+% break a long line at spaces into lines of at most n characters (a cell array of lines)
+w = strsplit(t, ' ');  L = {};  cur = '';
+for i = 1:numel(w)
+    if isempty(cur), cur = w{i};
+    elseif numel(cur) + 1 + numel(w{i}) <= n, cur = [cur ' ' w{i}]; %#ok<AGROW>
+    else, L{end+1} = cur;  cur = w{i}; end %#ok<AGROW>
+end
+L{end+1} = cur;
 end

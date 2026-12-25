@@ -103,6 +103,8 @@ here); a second site; memory use; the zones of the original as shipped (K = 2 wi
 
 # Second site: "Notional Site C" (fictional facility on real terrain)
 
+> **REPLACED.** Every number in this section belongs to the old outline 1 (11.59 km). The reference outline is now Layout B (outline 5); its numbers, from a rerun with the same rules, are in the section "Notional Site, Layout B" below. The outline 1 numbers are kept only as history.
+
 Rules: addendum of `RULES.md` (written before the measurements). **Run times were not measured** (another MATLAB session was running).
 Outline: `examples/site_c/outline_1.csv` (hand-drawn polygon, not an OpenStreetMap object). Original = `sasg26` at `0ea9dc0`, a copy edited
 (pristine copy kept; the edits are in `newsite/original_edits.diff`). Drivers: `newsite/driver_original_siteC.m`, `newsite/driver_sitetwin_siteC.m`;
@@ -161,3 +163,37 @@ At the route points the two methods differ by at most 108 m.
 ## Not measured
 
 Run times (repeat later, nothing else running); plotting; more than one outline; a site spanning two latitude tile rows; the original's zone score (not used here).
+
+---
+
+# Notional Site, Layout B (outline 5): the new-site comparison rerun with the same rules
+
+Same rules as the addendum of `RULES.md` (nothing changed in the rules or in the counting); only the outline file differs: `examples/site_c/outline_5.csv`
+(fictional facility on real terrain). Original = `sasg26` at `0ea9dc0`, a fresh copy of the same edited copy with the one path changed and an empty data folder
+(so no cached terrain or roads from outline 1). Drivers: `newsite/driver_original_siteC_B.m`, `newsite/driver_sitetwin_siteC_B.m`, started by `newsite/run_attempt_B.sh`;
+full output: `newsite/attemptsB/`. **Run times were not measured.**
+
+| | original (edited copy) | sitetwin |
+|---|---|---|
+| driver, code lines | 32 (30 without the 2 collecting lines) | 6 (3 without the 3 collecting lines) |
+| lines written or changed, without the collecting lines | 57 | 3 |
+| site-specific values written | 1 (path of the outline file) | 1 (path of the outline file) |
+| attempts to the first complete run / failed runs | 1 / 0 | 1 / 0 |
+| library code that runs (files, code lines) | 4 files, 122 lines | 23 files, 791 lines (the library has grown since the first comparison: 22 files, 742 lines) |
+
+| output | result (sitetwin minus original) |
+|---|---|
+| boundary length | 7.450303 km both, difference 0 |
+| area | 3.259239 km2 both, difference 0 |
+| terrain | 441 x 415 cells both, same extent, all cells shared, largest height difference 0 m |
+| slope grid | largest difference 0 deg |
+| road-distance grid | differs in every cell: median 47.7 m, 51 978 of 183 015 cells differ by more than 100 m, 95th percentile 4.1 km; largest value 6.3 km (original) and 8.3 km (sitetwin) |
+| roads read | 2 ways both |
+| route | 373 rows (original, last distance 7440.0 m) and 374 (sitetwin, 7450.3 m); at the same positions elevation and slope differ by 0 and road distance by at most 108 m (median 44.6 m) |
+
+The measured cause of the road-distance difference is the same as for outline 1 (road points outside the DEM grid are moved onto its border in the original's grid method);
+I did not count the border cells again for this outline, so no number is given for it here.
+
+Where the original is better or equal: library size (122 lines in 4 files against 791 in 23), failures and attempts (equal), site-specific values (equal), terrain and slope (identical).
+Where sitetwin is smaller: lines written or changed (3 against 57), files touched (1 against 3).
+Not measured: run times, plotting, a site spanning two latitude tile rows, the original's zone score.

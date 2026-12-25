@@ -1,0 +1,25 @@
+
+	Trial License -- for use to evaluate programs for possible purchase as an end-user only.
+
+length km: original 7.450303, sitetwin 7.450303, diff 0.00e+00
+area km2: original 3.259239, sitetwin 3.259239, diff 0.00e+00
+terrain: original 441x415 lat 21.32583..21.44806 lon 43.48306..43.59806 | sitetwin 441x415 lat 21.32583..21.44806 lon 43.48306..43.59806
+shared rows 441, columns 415
+terrain   max |diff| 0, median |diff| 0, cells differing by >1e-6: 0 of 183015
+slope     max |diff| 0, median |diff| 0, cells differing by >1e-6: 0 of 183015
+roadDist  max |diff| 7470, median |diff| 47.74, cells differing by >1e-6: 183015 of 183015
+roads read: original 2 ways, sitetwin 2 ways
+route rows: original 373, sitetwin 374; last s_m 7440.000 vs 7450.303
+  route s_m         max |diff| on 373 rows: 9.671
+  route lat         max |diff| on 373 rows: 7.902e-05
+  route lon         max |diff| on 373 rows: 9.302e-05
+  route elev_m      max |diff| on 373 rows: 1.31
+  route slope_deg   max |diff| on 373 rows: 0.9642
+  route road_dist_m max |diff| on 373 rows: 111.5
+route start: original (21.37610, 43.53850), sitetwin (21.37610, 43.53850)
+same positions (original route points): elev diff max 0, slope diff max 0, road distance diff max 108 m (median 44.6)
+road distance: original max 6323 m, sitetwin max 8296 m; sitetwin minus original: median 8.6 m, 95% 4078.9 m
+cells where sitetwin differs by more than 100 m: 51978 of 183015
+driver code lines: original 32 (of which 2 only collect results for the comparison), sitetwin 6 (of which 3)
+original: library files run 4, code lines 122 (the 2 edited files 97)
+sitetwin: library files run 23, code lines 791

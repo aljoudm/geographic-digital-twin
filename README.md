@@ -162,13 +162,24 @@ in the file; imagery is never exported. The tests write both formats and read th
 
 `examples/site_c/` holds a made-up fenced facility on real terrain (fictional facility on real terrain; nothing is built): three hand-drawn fence outlines, the pictures, `ex_site_c.m` for the outputs (length, area, terrain, slope, road distance, route file, elevation profile, 300 dpi figure, offline viewer) and `ROUTE_CSV.md`, which says what a reader of the route file needs. Comparison with the original code: `comparison/`.
 
+## Photo look, proof of your own files, virtual survey
+
+- `sitetwin.view3d(site, Style="photo")` and `sitetwin.viewer(site, Style="photo")`: a photograph look of the same data (very weak shading, because the picture already holds real shadows; sky, light haze, a 33 degree lens, a
+  low aerial view, no lines or labels at the start, vertical scale 1). The camera stays far enough that one image pixel covers at most 2 screen pixels; closer than that the picture says on screen that the data ends there.
+  For less sharpening of Sentinel-2 use `addImagery(site, Provider="sentinel2", SharpenAmount=0.15)`.
+- `examples/proof/`: option 2 proven on El Capitan (Yosemite, California) with free NAIP 0.6 m aerial imagery and the USGS 3DEP 1 m lidar terrain (both US Government data in the public domain; USGS asks for credit).
+  About 100 MB are downloaded once outside the repository; nothing is committed. The figure shows the same camera with option 1 and option 2.
+- `examples/virtual_survey/`: five short scripts (question at the top, answer at the end, one 300 dpi figure each). `examples/streams_vs_osm.m`: computed streams against OpenStreetMap waterways, both directions.
+- `sitetwin.viewshed`: cells with no elevation are "unknown", never "visible", and are left out of the percentages. `sitetwin.export(..., Note=...)` keeps a label such as "fictional facility on real terrain" in the file;
+  GeoJSON heights are metres above the EGM2008 geoid (Copernicus DEM), KML has no heights (clampToGround). `sitetwin.buildings(..., MaxAreaM2=...)` leaves out compounds drawn as one huge polygon.
+
 ## What it can and cannot do
 
 Everything works by default with free, open data and no account or key. Your own files and an outside provider are options.
 
 | | 1. Open data (default) | 2. Your own files | 3. Outside provider (your own key, viewer only) |
 |---|---|---|---|
-| What you need | nothing (internet to download once) | a georeferenced image (for example a drone orthophoto) and, if you have one, a terrain GeoTIFF | your own key from the provider, pasted into the page |
+| What you need | nothing (internet to download once) | a georeferenced image (for example a aerial orthophoto) and, if you have one, a terrain GeoTIFF | your own key from the provider, pasted into the page |
 | Detail | image 10 m per pixel (Sentinel-2), terrain 30 m (Copernicus DEM) | whatever your files have, down to 1 m or finer | what the provider serves |
 | Internet | to download once, then offline | offline | needed every time the page is used |
 | Licence | open licences, credit is printed on every picture (Sentinel-2, Copernicus DEM, OpenStreetMap ODbL, ESA WorldCover CC BY 4.0) | yours: you give the credit text and it is printed | the provider's terms and prices apply; these images are not saved in site files or exports |

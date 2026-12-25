@@ -18,7 +18,7 @@ function img = imagery(region, opts)
 %             sharpening); img.processed is true and img.processing lists the numbers. If the scene cannot be read the function
 %             warns (sitetwin:imagery:sentinel2) and uses "eox" instead. Options: SceneDays (365), MaxWindowCloud (0.5 %).
 %
-%     "file" (or File="ortho.tif", Attribution="...", Licence="...")  your own georeferenced image, for example a drone orthophoto; see
+%     "file" (or File="ortho.tif", Attribution="...", Licence="...")  your own georeferenced image, for example a aerial orthophoto; see
 %             sitetwin.internal.fileImagery. Shown as it is (no stretch). Clear errors for a missing CRS, a wrong place or partial cover.
 %
 %   Pixels are square in DEGREES (the image is exactly the requested box). The image is cached in CacheDir as a

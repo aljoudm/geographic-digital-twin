@@ -129,6 +129,19 @@ rows(end+1) = mkrow('viewshed: wrong number of heights', 'sitetwin:viewshed:heig
 [~, s2] = sitetwin.viewshed(Sb, oB, 2, 1000);
 rows(end+1) = mkrow('viewshed: second output adds a layer', 'visible_count layer, other layers unchanged', sprintf('%d', isfield(s2.layers, 'visible_count')), isfield(s2.layers, 'visible_count') && isequal(s2.layers.slope_deg, Sb.layers.slope_deg));
 rows(end+1) = mkrow('viewshed: states the 30 m limit', 'note and limits mention the 30 m DEM', char(wb.note), contains(wb.note, "30 m DEM") && contains(wb.limits, "30 m"));
+
+% ---- 9. cells without elevation (NaN) are unknown, not visible, and are left out of the percentages
+Zn = zeros(ny, nx);  Zn(55:67, 41:45) = NaN;             % a hole of 13 x 5 cells east of the observer, in the observer's row
+Sn = mkSite(Zn);
+vn = sitetwin.viewshed(Sn, oc, 2, 2000, Curvature=false);
+hole = false(ny, nx);  hole(55:67, 41:45) = true;
+behind = false(ny, nx);  behind(59:63, 46:60) = true;    % cells whose line of sight from the observer crosses the hole
+rows(end+1) = mkrow('viewshed: NaN cells are not counted as visible', 'no NaN cell visible; all marked unknown', sprintf('%d visible, %d unknown of %d', nnz(vn.visible & hole), nnz(vn.unknown & hole), nnz(hole)), ~any(vn.visible(hole)) && all(vn.unknown(hole)));
+rows(end+1) = mkrow('viewshed: cells behind a NaN hole are unknown, not visible', 'in-range cells behind the hole are not visible; unknown', sprintf('%d visible, %d unknown of %d', nnz(vn.visible & behind), nnz(vn.unknown & behind), nnz(behind)), nnz(vn.visible & behind) == 0 && nnz(vn.unknown & behind) >= 0.8 * nnz(behind));
+inBn = inpolygon(LO, LA, Sn.boundary.ring(:, 2), Sn.boundary.ring(:, 1));  expect = 100 * nnz(vn.visible & inBn) / nnz(inBn & ~vn.unknown);
+rows(end+1) = mkrow('viewshed: unknown cells are left out of the percentages', 'area_pct = visible / (cells in the boundary that are not unknown)', sprintf('%.3f %% against %.3f %%, unknown %.2f %%', vn.area_pct, expect, vn.unknown_pct), abs(vn.area_pct - expect) < 1e-9 && vn.unknown_pct > 0);
+vc = sitetwin.viewshed(S, oc, 2, 2000, Curvature=false);
+rows(end+1) = mkrow('viewshed: without NaN nothing is unknown', '0 unknown cells, 0 %', sprintf('%d, %.1f %%', nnz(vc.unknown), vc.unknown_pct), nnz(vc.unknown) == 0 && vc.unknown_pct == 0);
 end
 
 function S = makeSite(Z, lat, lon)

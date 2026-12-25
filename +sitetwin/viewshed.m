@@ -19,6 +19,10 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %   route_visible (logical per route point), observers (table: lat, lon, ground_m, eye_m, area_pct, route_pct, visible_km2),
 %   options, limits (text) and note (one line to print under a figure).
 %
+%   Cells with no elevation (NaN) are UNKNOWN, never visible: v.unknown marks cells that were not seen and for which the line of sight crossed a NaN cell (or
+%   that are NaN themselves); they are left out of the percentages (area_pct, route_pct, observers.*_pct) and reported as v.unknown_pct and v.route_unknown_pct.
+%   Without NaN in the terrain every number is as before.
+%
 %   LIMITS, stated honestly:
 %    - The terrain is the 30 m Copernicus DEM, a surface model: walls, fences, poles, vehicles, small rocks, trees and any
 %      relief narrower than about 30 m are not in it, and a cliff is smoothed into a slope. A point that is "visible" here
@@ -69,9 +73,9 @@ hasRoute = isfield(site, 'route') && istable(site.route) && height(site.route) >
 if hasRoute
     rlat = site.route.lat;  rlon = site.route.lon;  rs = site.route.s_m;
     w = zeros(size(rs));  dsx = diff(rs);  w(1:end-1) = dsx / 2;  w(2:end) = w(2:end) + dsx / 2;      % length carried by each point
-    rvis = false(numel(rlat), n);  rrange = false(numel(rlat), n);
+    rvis = false(numel(rlat), n);  rrange = false(numel(rlat), n);  runk = false(numel(rlat), n);
 end
-count = zeros(ny, nx, 'uint8');  inRange = false(ny, nx);
+count = zeros(ny, nx, 'uint8');  inRange = false(ny, nx);  unkC = false(ny, nx);
 obsT = table('Size', [n 7], 'VariableTypes', repmat("double", 1, 7), 'VariableNames', {'lat', 'lon', 'ground_m', 'eye_m', 'area_pct', 'route_pct', 'visible_km2'});
 cellKm2 = abs(g.dlat) * ky * abs(g.dlon) * kx / 1e6;
 for k = 1:n
@@ -87,37 +91,41 @@ for k = 1:n
     cand = d <= range;
     inRange = inRange | cand;
     idx = find(cand);
-    vis = false(ny, nx);
+    vis = false(ny, nx);  unk = false(ny, nx);
     tz = Z(idx) + opts.TargetHeight;
-    vis(idx) = visibleSet(g, p, bg, O(k, 1), O(k, 2), eye, LA(idx), LO(idx), tz);
-    vis(d < 1) = true;
+    [vis(idx), unk(idx)] = visibleSet(g, p, bg, O(k, 1), O(k, 2), eye, LA(idx), LO(idx), tz);
+    vis(d < 1) = true;  unk(d < 1) = false;
     if ~isempty(restore), bg.H(restore.idx) = restore.val; end
-    count = count + uint8(vis);
-    obsT(k, :) = {O(k, 1), O(k, 2), gz, eye, 100 * mean(vis(inB)), NaN, nnz(vis) * cellKm2};
+    count = count + uint8(vis);  unkC = unkC | unk;
+    kn = nnz(inB & ~unk);  ap = NaN;  if kn > 0, ap = 100 * sum(vis(inB)) / kn; end
+    obsT(k, :) = {O(k, 1), O(k, 2), gz, eye, ap, NaN, nnz(vis) * cellKm2};
     if hasRoute
         dr = hypot((rlat - O(k, 1)) * ky, (rlon - O(k, 2)) * kx);
         cr = dr <= range;  rrange(:, k) = cr;
         rz = bilv(g, rlat(cr), rlon(cr)) + opts.TargetHeight;
         if ~isempty(bg), [bg, restore] = clearOwnBuilding(bg, site.buildings.footprints, O(k, :)); end
-        tmp = false(numel(rlat), 1);
-        tmp(cr) = visibleSet(g, p, bg, O(k, 1), O(k, 2), eye, rlat(cr), rlon(cr), rz);
-        tmp(dr < 1) = true;
+        tmp = false(numel(rlat), 1);  tun = false(numel(rlat), 1);
+        [tmp(cr), tun(cr)] = visibleSet(g, p, bg, O(k, 1), O(k, 2), eye, rlat(cr), rlon(cr), rz);
+        tmp(dr < 1) = true;  tun(dr < 1) = false;
         if ~isempty(restore), bg.H(restore.idx) = restore.val; end
-        rvis(:, k) = tmp;
-        obsT.route_pct(k) = 100 * sum(w .* tmp) / sum(w);
+        rvis(:, k) = tmp;  runk(:, k) = tun;
+        obsT.route_pct(k) = 100 * sum(w .* tmp) / sum(w .* ~tun);
     end
 end
-vis = count > 0;
-v.visible = vis;  v.count = count;
-v.area_pct = 100 * mean(vis(inB));
+vis = count > 0;  unkC = unkC & ~vis;                           % unknown: not seen, and a cell with no elevation (or a path over such cells) was in the way
+v.visible = vis;  v.count = count;  v.unknown = unkC;
+knownB = inB & ~unkC;
+v.unknown_pct = 100 * nnz(inB & unkC) / nnz(inB);
+v.area_pct = 100 * nnz(vis(knownB)) / nnz(knownB);
 v.area_in_range_pct = 100 * mean(inRange(inB));
 if hasRoute
     rv = any(rvis, 2);  rr = any(rrange, 2);
     v.route_visible = rv;
-    v.route_pct = 100 * sum(w .* rv) / sum(w);
+    ru = any(runk, 2) & ~rv;  v.route_unknown_pct = 100 * sum(w .* ru) / sum(w);
+    v.route_pct = 100 * sum(w .* rv) / sum(w .* ~ru);
     v.route_in_range_pct = 100 * sum(w .* rr) / sum(w);
 else
-    v.route_visible = false(0, 1);  v.route_pct = NaN;  v.route_in_range_pct = NaN;
+    v.route_visible = false(0, 1);  v.route_pct = NaN;  v.route_in_range_pct = NaN;  v.route_unknown_pct = NaN;
 end
 v.observers = obsT;
 v.options = struct('height', eyeH, 'range_m', range, 'TargetHeight', opts.TargetHeight, 'Buildings', opts.Buildings, ...
@@ -131,9 +139,9 @@ if nargout > 1
 end
 end
 
-function vis = visibleSet(g, p, bg, olat, olon, eye, tlat, tlon, tz)
+function [vis, unk] = visibleSet(g, p, bg, olat, olon, eye, tlat, tlon, tz)
 % line-of-sight test from one observer to many targets, in chunks
-vis = false(numel(tlat), 1);
+vis = false(numel(tlat), 1);  unk = false(numel(tlat), 1);
 if isempty(tlat), return, end
 K = max(2, ceil(p.range / p.step));
 f = (1:K-1) / K;
@@ -149,7 +157,9 @@ for a = 1:chunk:numel(tlat)
     zeff = gz - p.c * s.^2;
     zt = tz(ii) - p.c * d.^2;
     zlos = eye + (zt - eye) .* f;
-    vis(ii) = ~any(zeff > zlos + 1e-9, 2);
+    blocked = any(zeff > zlos + 1e-9, 2);                      % NaN compares false: a missing height never blocks ...
+    miss = any(isnan(zeff), 2) | isnan(zt);                    % ... so it is reported as unknown instead of visible
+    vis(ii) = ~blocked & ~miss;  unk(ii) = ~blocked & miss;
 end
 end
 

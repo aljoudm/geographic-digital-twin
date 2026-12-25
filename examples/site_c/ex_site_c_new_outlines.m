@@ -5,7 +5,7 @@
 here = fileparts(mfilename('fullpath'));  outDir = fullfile(here, '..', '..', 'figures', 'review');
 if ~isfolder(outDir), mkdir(outDir); end
 args = {};  if exist('cacheDir', 'var'), args = {'CacheDir', cacheDir}; end
-note = "Notional Site C: fictional facility on real terrain";
+note = "Notional Site: fictional facility on real terrain";
 ky = 111195;
 if ~exist('which_', 'var'), which_ = 4:6; end
 for k = which_

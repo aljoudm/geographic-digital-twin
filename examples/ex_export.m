@@ -4,10 +4,10 @@
 %   Needs the sites saved by ex_tuwaiq.m and ex_site_c.m (figures/*.mat). Files go to the "figures" folder (ignored by git).
 here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(root);
 outDir = fullfile(root, 'figures');
-noteC = "Notional Site C: fictional facility on real terrain";
+noteC = "fictional facility on real terrain";
 ky = 111195;
-P = struct('tag', {'tuwaiq', 'siteC'}, 'file', {'tuwaiq_site.mat', 'siteC_outline1_site.mat'}, 'off', {[800 300; -1500 -500; 0 2000], [-2300 200; 100 -2200; 1900 1600]}, ...
-    'name', {"Tuwaiq escarpment (3 km circle)", noteC});
+P = struct('tag', {'tuwaiq', 'siteC'}, 'file', {'tuwaiq_site.mat', 'siteC_outline5_s2_site.mat'}, 'off', {[800 300; -1500 -500; 0 2000], [-2300 200; 100 -2200; 1900 1600]}, ...
+    'name', {"Tuwaiq escarpment (3 km circle)", "Notional Site, Layout B"});
 for k = 1:numel(P)
     p = P(k);
     site = sitetwin.load(fullfile(outDir, p.file));
@@ -16,10 +16,10 @@ for k = 1:numel(P)
     c = mean(site.boundary.ring);  kx = ky * cosd(c(1));
     Pt = table(c(1) + p.off(:, 2) / ky, c(2) + p.off(:, 1) / kx, "invented point " + (1:3)', [5; 5; 5], 'VariableNames', {'lat', 'lon', 'name', 'eye_m'});
     desc = "Invented points; zone numbers carry no meaning.";
-    if p.tag == "siteC", desc = noteC + ". " + desc; end
+    note = "";  if p.tag == "siteC", note = noteC; end
     base = fullfile(outDir, "export_" + p.tag);
-    ij = sitetwin.export(site, base + ".geojson", Points=Pt, Name=p.name, Description=desc, Overwrite=true);
-    ik = sitetwin.export(site, base + ".kml", Points=Pt, Name=p.name, Description=desc, Overwrite=true);
+    ij = sitetwin.export(site, base + ".geojson", Points=Pt, Name=p.name, Description=desc, Note=note, Overwrite=true);
+    ik = sitetwin.export(site, base + ".kml", Points=Pt, Name=p.name, Description=desc, Note=note, Overwrite=true);
     fprintf('\n== %s ==\n%s: %d features, %d B\n%s: %d features, %d B\n', p.tag, ij.file, ij.features, ij.bytes, ik.file, ik.features, ik.bytes);
     disp(ij.counts);
     % read back
@@ -55,7 +55,7 @@ for k = 1:numel(P)
     axis(ax, 'tight');  xl = xlim(ax);  yl = ylim(ax);  pad = 0.08 * max(diff(xl) * cosd(c(1)), diff(yl)) ;
     set(ax, 'DataAspectRatio', [1 cosd(c(1)) 1], 'XLim', xl + [-1 1] * pad / cosd(c(1)), 'YLim', yl + [-1 1] * pad, 'TickLabelInterpreter', 'none');
     xlabel(ax, 'longitude [deg]');  ylabel(ax, 'latitude [deg]');  grid(ax, 'on');
-    ttl = p.name;
+    ttl = p.name;  if note ~= "", ttl = ttl + " (" + note + ")"; end
     title(ax, ttl + ": drawn from " + string(ij.file(find(ij.file == filesep, 1, 'last') + 1:end)) + " (zones: colour = zone number, no meaning)", 'Interpreter', 'none');
     att = unique([string(G.attribution(:)); string(im.attribution)], 'stable');
     annotation(fg, 'textbox', [0.01 0.005 0.98 0.08], 'String', cellstr(att), 'EdgeColor', 'none', 'FontSize', 7, 'Interpreter', 'none', 'VerticalAlignment', 'bottom');
