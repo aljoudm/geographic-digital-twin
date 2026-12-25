@@ -23,6 +23,7 @@ select,input[type=range]{font:inherit;width:100%;color:var(--fg);background:tran
 #compass{right:12px;bottom:46px;width:52px;height:52px;border-radius:50%;padding:0;pointer-events:none}
 #needle{position:absolute;inset:0;transition:none}
 #scale{right:14px;bottom:14px;padding:3px 6px;font-size:11px;pointer-events:none;text-align:center}
+#about{position:fixed;inset:6% 6%;overflow:auto;display:none;z-index:9;font-size:13px}#about table{border-collapse:collapse;width:100%;margin:8px 0}#about td,#about th{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}#about th{background:rgba(128,128,128,.15)}
 #bar{height:4px;background:var(--fg);margin-top:2px}
 #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
 .lg{font-size:11px;opacity:.8}
@@ -32,9 +33,10 @@ select,input[type=range]{font:inherit;width:100%;color:var(--fg);background:tran
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<div id="about" class="panel"><button id="bAboutX" style="float:right">Close</button><h3 style="margin:0 0 6px">About the data</h3><div id="aboutBody"></div></div>
 <div id="ui" class="panel">
   <h1 id="ttl"></h1>
-  <div class="row"><button id="bReset">Reset view</button><button id="bTop">Top view</button></div>
+  <div class="row"><button id="bReset">Reset view</button><button id="bTop">Top view</button><button id="bAbout">About the data</button></div>
   <label><input type="checkbox" id="cImg" checked> <span id="lImg">Satellite image</span></label>
   <label><input type="checkbox" id="cBnd" checked> Boundary</label>
   <label><input type="checkbox" id="cRoad" checked> Roads</label>
@@ -344,6 +346,9 @@ function topPose(){ var d=Math.max(3.8*half,2200)*1.05, t=controls.target.clone(
 var tween=null;
 function flyTo(pose){ tween={t0:performance.now(), dur:700, p0:camera.position.clone(), t0v:controls.target.clone(), p1:pose.p, t1:pose.t}; }
 var h0=homePose(); camera.position.copy(h0.p); controls.target.copy(h0.t);
+document.getElementById('aboutBody').innerHTML=D.about||'';
+document.getElementById('bAbout').onclick=function(){ document.getElementById('about').style.display='block'; };
+document.getElementById('bAboutX').onclick=function(){ document.getElementById('about').style.display='none'; };
 document.getElementById('bReset').onclick=function(){ flyTo(homePose()); };
 document.getElementById('bTop').onclick=function(){ flyTo(topPose()); };
 if (PH){ scene.fog=new THREE.Fog(C(0xc9dbef), homePose().p.distanceTo(homePose().t)*0.8, homePose().p.distanceTo(homePose().t)*14);

@@ -193,7 +193,7 @@ if isempty(bld), att = att(~startsWith(att, 'Buildings:')); end
 if kind == "imagery" && isfield(im, 'attribution'), att = unique([att; cellstr(string(im.attribution))], 'stable'); end
 
 S = struct();
-S.photo = opts.Style == "photo";  S.title = char(opts.Title);  S.theme = char(opts.Theme);  S.bench = opts.Benchmark;
+S.about = aboutHtml_();  S.photo = opts.Style == "photo";  S.title = char(opts.Title);  S.theme = char(opts.Theme);  S.bench = opts.Benchmark;
 S.nx = nx;  S.ny = ny;  S.kx = kx;  S.ky = ky;  S.lat0 = lat0;  S.lon0 = lon0;
 S.lat_n = lat(1);  S.lat_s = lat(end);  S.lon_w = lon(1);  S.lon_e = lon(end);
 S.zmin = zmin;  S.zrange = zr;  S.dem = dem;  S.half = half;
@@ -331,4 +331,31 @@ fid = fopen(file, 'w', 'n', 'UTF-8');
 if fid < 0, error('sitetwin:viewer:write', 'Cannot write %s', file); end
 c = onCleanup(@() fclose(fid));
 fwrite(fid, txt, 'char');
+end
+
+function h = aboutHtml_()
+% resources/about_data.md as simple HTML (paragraphs, one table, bullets); the same text is in the README
+f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'about_data.md');
+L = splitlines(string(fileread(f)));  h = "";  inList = false;  inTab = false;
+esc = @(t) replace(replace(replace(string(t), "&", "&amp;"), "<", "&lt;"), ">", "&gt;");
+for k = 1:numel(L)
+    l = strtrim(L(k));
+    if inList && ~startsWith(l, "- "), h = h + "</ul>";  inList = false; end
+    if inTab && ~startsWith(l, "|"), h = h + "</table>";  inTab = false; end
+    if l == "", continue
+    elseif startsWith(l, "|")
+        c = strtrim(split(extractBetween(l, 2, strlength(l) - 1), "|"));
+        if all(startsWith(c, "---")), continue, end
+        if ~inTab, h = h + "<table>";  inTab = true;  tag = "th"; else, tag = "td"; end
+        h = h + "<tr><" + tag + ">" + strjoin(esc(c), "</" + tag + "><" + tag + ">") + "</" + tag + "></tr>";
+    elseif startsWith(l, "- ")
+        if ~inList, h = h + "<ul>";  inList = true; end
+        h = h + "<li>" + esc(extractAfter(l, 2)) + "</li>";
+    else
+        h = h + "<p>" + esc(l) + "</p>";
+    end
+end
+if inList, h = h + "</ul>"; end
+if inTab, h = h + "</table>"; end
+h = char(h);
 end

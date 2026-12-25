@@ -162,6 +162,29 @@ in the file; imagery is never exported. The tests write both formats and read th
 
 `examples/site_c/` holds a made-up fenced facility on real terrain (fictional facility on real terrain; nothing is built): three hand-drawn fence outlines, the pictures, `ex_site_c.m` for the outputs (length, area, terrain, slope, road distance, route file, elevation profile, 300 dpi figure, offline viewer) and `ROUTE_CSV.md`, which says what a reader of the route file needs. Comparison with the original code: `comparison/`.
 
+## What it can and cannot do
+
+Everything works by default with free, open data and no account or key. Your own files and an outside provider are options.
+
+| | 1. Open data (default) | 2. Your own files | 3. Outside provider (your own key, viewer only) |
+|---|---|---|---|
+| What you need | nothing (internet to download once) | a georeferenced image (for example a drone orthophoto) and, if you have one, a terrain GeoTIFF | your own key from the provider, pasted into the page |
+| Detail | image 10 m per pixel (Sentinel-2), terrain 30 m (Copernicus DEM) | whatever your files have, down to 1 m or finer | what the provider serves |
+| Internet | to download once, then offline | offline | needed every time the page is used |
+| Licence | open licences, credit is printed on every picture (Sentinel-2, Copernicus DEM, OpenStreetMap ODbL, ESA WorldCover CC BY 4.0) | yours: you give the credit text and it is printed | the provider's terms and prices apply; these images are not saved in site files or exports |
+| Limits | smooth cliffs, coarse pixels | covers only the place of your files; clear errors if the place, the coordinate system or the coverage do not fit | off by default; without a key the page says what is missing and shows the open imagery |
+
+What it cannot do:
+
+- 30 m terrain smooths cliffs: a vertical wall becomes a steep slope over one or two cells, so its height and steepness are wrong.
+- Satellites and aircraft look straight down: they do not see a cliff face. On a steep wall the picture shows stretched ground colour.
+- Buildings often have an assumed height (a warm colour marks them); OpenStreetMap only has a height where someone entered it.
+- Streams are computed from the terrain (flow over the surface), not observed; small or man-made channels can be missing or wrong.
+- Road data can be incomplete: OpenStreetMap is made by volunteers and some roads and tracks are missing.
+- Fine open data (sub-metre images, 1 m terrain) exist only in some countries, for example the United States (NAIP and 3DEP); elsewhere use your own files.
+
+The same text is in the viewer under the button "About the data" (it is read from `resources/about_data.md`).
+
 ## Limits
 
 - **The terrain grid is 30 m** (Copernicus DEM GLO-30, a surface model). Zooming in shows the same data larger:
