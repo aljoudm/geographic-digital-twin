@@ -1,0 +1,26 @@
+kind,name,seq,lat,lon
+gate,main gate,1,21.3903,43.5202
+access_road,access road,1,21.3903,43.5202
+access_road,access road,2,21.392,43.5141
+inner_road,inner road,1,21.3903,43.5202
+inner_road,inner road,2,21.389,43.5347
+block,block A,1,21.3908,43.5229
+block,block A,2,21.3914,43.523
+block,block A,3,21.3913,43.5241
+block,block A,4,21.3907,43.5241
+block,block B,1,21.3883,43.5254
+block,block B,2,21.3891,43.5255
+block,block B,3,21.389,43.5264
+block,block B,4,21.3882,43.5263
+block,block C,1,21.3903,43.5279
+block,block C,2,21.3909,43.528
+block,block C,3,21.3907,43.5295
+block,block C,4,21.3902,43.5295
+block,block D,1,21.388,43.5303
+block,block D,2,21.3887,43.5304
+block,block D,3,21.3886,43.5314
+block,block D,4,21.3879,43.5313
+block,block E,1,21.3899,43.5324
+block,block E,2,21.3906,43.5325
+block,block E,3,21.3905,43.5338
+block,block E,4,21.3898,43.5337
