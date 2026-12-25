@@ -13,6 +13,13 @@ function img = imagery(region, opts)
 %             (World Imagery item on ArcGIS Online) and use it at your own responsibility. It is much sharper
 %             than the open choice.
 %
+%     "sentinel2"  ONE recent, cloud-free Sentinel-2 L2A scene at its native 10 m (bands B04, B03, B02 at 16 bit), read from the
+%             public AWS Open Data archive (Earth Search catalogue, no key). Copernicus Sentinel data are free, full and open
+%             (Sentinel Data Legal Notice); the credit and the scene date are in img.attribution. The pixels go through the
+%             documented chain of sitetwin.internal.processImagery (colour balance, contrast-limited tone curve, halo-free
+%             sharpening); img.processed is true and img.processing lists the numbers. If the scene cannot be read the function
+%             warns (sitetwin:imagery:sentinel2) and uses "eox" instead. Options: SceneDays (365), MaxWindowCloud (0.5 %).
+%
 %   Pixels are square in DEGREES (the image is exactly the requested box). The image is cached in CacheDir as a
 %   JPEG file (a lossy copy of the provider's tiles, quality 90). If the download fails a warning is issued
 %   and img.available is false: the views then use natural terrain colours.
@@ -21,7 +28,7 @@ function img = imagery(region, opts)
 %   licence (string), mPerPixel (nominal), available, fromCache.
 arguments
     region
-    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "esri"])} = "eox"
+    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "esri" "sentinel2"])} = "eox"
     opts.MetresPerPixel (1,1) double = NaN       % default: eox 10 m, esri 2 m (never finer than MaxPixels allows)
     opts.MaxPixels (1,1) double {mustBeInteger, mustBePositive} = 4096   % per side
     opts.Margin (1,1) double {mustBeNonnegative} = 0                        % degrees
@@ -30,6 +37,8 @@ arguments
     opts.MaxAttempts (1,1) double = 2
     opts.Timeout (1,1) double = 90
     opts.Verbose (1,1) logical = true
+    opts.SceneDays (1,1) double = 365
+    opts.MaxWindowCloud (1,1) double = 0.5
 end
 if isstruct(region) && isfield(region, 'lat') && isfield(region, 'lon') && ~isfield(region, 'ring')
     bb = [min(region.lat(:)) min(region.lon(:)) max(region.lat(:)) max(region.lon(:))];     % a terrain grid
@@ -38,6 +47,18 @@ else
 end
 bb = [bb(1) - opts.Margin, bb(2) - opts.Margin, bb(3) + opts.Margin, bb(4) + opts.Margin];
 bb = round(bb * 1e5) / 1e5;
+if opts.Provider == "sentinel2"
+    try
+        s2 = sitetwin.internal.sentinel2(bb, CacheDir=opts.CacheDir, Days=opts.SceneDays, MaxWindowCloud=opts.MaxWindowCloud, Verbose=opts.Verbose);
+        [rgb, pinfo] = sitetwin.internal.processImagery(single(double(s2.DN) * s2.scale + s2.offset));
+        img = struct('rgb', rgb, 'bbox', bb, 'provider', 'sentinel2', 'attribution', s2.attribution, 'licence', s2.licence, ...
+            'mPerPixel', 10, 'available', true, 'fromCache', s2.fromCache, 'processed', true, 'processing', pinfo, 'scene', s2.scene);
+        return
+    catch err
+        warning('sitetwin:imagery:sentinel2', 'Sentinel-2 scene not available (%s). Using the EOX mosaic instead.', strtrim(strrep(err.message, newline, ' ')));
+        opts.Provider = "eox";
+    end
+end
 switch opts.Provider
     case "eox"
         native = 10;
@@ -54,7 +75,7 @@ p = max(mpp / 111195, max(dLat, dLon) / opts.MaxPixels);               % degrees
 w = max(round(dLon / p), 16);  h = max(round(dLat / p), 16);
 
 img = struct('rgb', zeros(0, 0, 3, 'uint8'), 'bbox', bb, 'provider', opts.Provider, 'attribution', att, 'licence', lic, ...
-    'mPerPixel', p * 111195, 'available', false, 'fromCache', false);
+    'mPerPixel', p * 111195, 'available', false, 'fromCache', false, 'processed', false);
 if ~isfolder(opts.CacheDir), mkdir(opts.CacheDir); end
 cf = fullfile(opts.CacheDir, sprintf('imagery_%s_S%.5f_W%.5f_N%.5f_E%.5f_%dx%d.jpg', opts.Provider, bb(1), bb(2), bb(3), bb(4), w, h));
 if isfile(cf) && dir(cf).bytes > 0

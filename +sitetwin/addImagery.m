@@ -1,12 +1,13 @@
 function site = addImagery(site, opts)
 %ADDIMAGERY  Download satellite imagery for a site and store it in site.imagery (so that save/load keep it).
 %   site = sitetwin.addImagery(site)                    open imagery (Sentinel-2 cloudless, CC BY 4.0)
+%   site = sitetwin.addImagery(site, Provider="sentinel2")   one recent cloud-free Sentinel-2 scene at 10 m (falls back to EOX)
 %   site = sitetwin.addImagery(site, Provider="esri")   see the notes in sitetwin.imagery
 %   site = sitetwin.addImagery(site, Provider="none")   remove the imagery
 %   If the download fails a warning is given and site.imagery stays empty.
 arguments
     site (1,1) struct
-    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "esri" "none"])} = "eox"
+    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "esri" "sentinel2" "none"])} = "eox"
     opts.CacheDir (1,1) string = sitetwin.internal.defaultCache()
     opts.MetresPerPixel (1,1) double = NaN
     opts.Verbose (1,1) logical = true

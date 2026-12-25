@@ -26,6 +26,8 @@ select,input[type=range]{font:inherit;width:100%;color:var(--fg);background:tran
 #bar{height:4px;background:var(--fg);margin-top:2px}
 #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
 .lg{font-size:11px;opacity:.8}
+#res{position:fixed;left:50%;transform:translateX(-50%);top:10px;padding:3px 10px;font-size:11px;white-space:nowrap;pointer-events:none}
+#res.lim{border-color:var(--acc);font-weight:600}
 </style>
 </head>
 <body>
@@ -46,6 +48,7 @@ select,input[type=range]{font:inherit;width:100%;color:var(--fg);background:tran
   <div style="margin-top:6px">Vertical scale: <b id="veV">x1.0</b></div>
   <input type="range" id="rVE" min="1" max="5" step="0.5" value="1">
 </div>
+<div id="res" class="panel"></div>
 <div id="info" class="panel"></div>
 <div id="compass" class="panel"><svg id="needle" viewBox="-26 -26 52 52"><polygon points="0,-20 6,6 0,2 -6,6" fill="var(--fg)" stroke="var(--fg)"/><text x="0" y="-9" text-anchor="middle" font-size="9" font-weight="700" fill="var(--bg)">N</text></svg></div>
 <div id="scale" class="panel"><span id="sTxt"></span><div id="bar"></div></div>
@@ -79,10 +82,11 @@ var scene = new THREE.Scene();
 var camera = new THREE.PerspectiveCamera(30, 1, 5, 400000);
 // Light budget: flat ground gets 0.60 (sky) + 0.65 * sin(38 deg) (sun) = 1.00, so it keeps the colour of the image; slopes facing the sun
 // get up to 1.25 and slopes facing away down to 0.6, which is the relief shading.
-var LIGHT_HEMI=0.60, LIGHT_SUN=0.65;
+var SUN_AZ=(D.sun&&D.sun[0]!=null)?D.sun[0]:300, SUN_EL=(D.sun&&D.sun[1]!=null)?D.sun[1]:38;   // the sun of the picture, when it is known
+var LIGHT_HEMI=0.60, LIGHT_SUN=Math.min(1.0, 0.40/Math.sin(SUN_EL*Math.PI/180));   // flat ground: 0.60 + LIGHT_SUN*sin(el) = 1.0 (up to the cap)
 scene.add(new THREE.HemisphereLight(0xffffff, 0xffffff, LIGHT_HEMI));
 var sun = new THREE.DirectionalLight(0xffffff, LIGHT_SUN);
-(function(){ var az=300*Math.PI/180, el=38*Math.PI/180; sun.position.set(Math.sin(az)*Math.cos(el), Math.sin(el), -Math.cos(az)*Math.cos(el)).multiplyScalar(1e5); })();
+(function(){ var az=SUN_AZ*Math.PI/180, el=SUN_EL*Math.PI/180; sun.position.set(Math.sin(az)*Math.cos(el), Math.sin(el), -Math.cos(az)*Math.cos(el)).multiplyScalar(1e5); })();
 scene.add(sun);
 
 // ---------- data
@@ -171,7 +175,7 @@ var groupT=new THREE.Group(); scene.add(groupT);
 var tFine=new THREE.Mesh(fine.g,matBase), tCoarse=new THREE.Mesh(coarse.g,matBase);
 groupT.add(tFine,tCoarse);
 var texImg=new THREE.TextureLoader().load('data:image/jpeg;base64,'+D.texture, function(){ matBase.needsUpdate=true; dirty=true; });
-texImg.encoding=THREE.sRGBEncoding; texImg.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); matBase.map=texImg;
+texImg.encoding=THREE.sRGBEncoding; texImg.anisotropy=renderer.capabilities.getMaxAnisotropy(); texImg.generateMipmaps=true; texImg.minFilter=THREE.LinearMipmapLinearFilter; texImg.magFilter=THREE.LinearFilter; matBase.map=texImg;
 document.getElementById('lImg').textContent = D.textureKind==='imagery' ? 'Satellite image' : 'Natural colours (no image)';
 var matOv=new THREE.MeshLambertMaterial({color:0xffffff, side:THREE.DoubleSide, transparent:true, opacity:0.7, depthWrite:false});
 var oFine=new THREE.Mesh(fine.gL,matOv), oCoarse=new THREE.Mesh(coarse.gL,matOv);
@@ -312,11 +316,23 @@ var texLC=null;
 // ---------- controls and camera
 var controls=new THREE.OrbitControls(camera,canvas);
 controls.enableDamping=true; controls.dampingFactor=0.12; controls.screenSpacePanning=false;
-controls.maxPolarAngle=1.48; controls.minDistance=25; controls.maxDistance=Math.max(60000, 3*Math.max(xMax-x0,zMax-z0));
+controls.maxPolarAngle=1.48; controls.maxDistance=Math.max(60000, 3*Math.max(xMax-x0,zMax-z0));
 controls.rotateSpeed=0.7; controls.zoomSpeed=1.0; controls.panSpeed=0.9;
 controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE, MIDDLE:THREE.MOUSE.DOLLY, RIGHT:THREE.MOUSE.PAN};
 controls.touches={ONE:THREE.TOUCH.ROTATE, TWO:THREE.TOUCH.DOLLY_PAN};
 function camDist(){ return camera.position.distanceTo(controls.target); }
+// ---------- image resolution and where the zoom stops: the data ends at one image pixel (texel) = TEXEL_PX screen pixels
+var II=D.imgInfo||{texture_mpp:D.resolution_m, native_mpp:D.resolution_m, width:0, height:0, provider:'', date:''};
+var texMpp=II.texture_mpp||D.resolution_m, TEXEL_PX=D.hasBuildings?10:5;    // buildings are vector data, so they may be looked at a little closer
+function minDistFor(){ return Math.max(25, texMpp/TEXEL_PX*window.innerHeight/(2*Math.tan(camera.fov*Math.PI/360))); }
+function mppScreen(){ return 2*camDist()*Math.tan(camera.fov*Math.PI/360)/window.innerHeight; }
+function updateRes(){
+  var m=mppScreen(), lim=camDist()<=minDistFor()*1.02, el=document.getElementById('res');
+  var what=D.textureKind==='imagery' ? 'Image '+texMpp.toFixed(1)+' m/pixel'+(II.provider==='sentinel2'?' (Sentinel-2, '+II.date+')':'') : 'Terrain colours from the '+D.resolution_m+' m DEM';
+  el.textContent=what+'  |  on screen now '+m.toFixed(1)+' m/pixel'+(lim?'  |  zoom stops here: no more detail in the data':'');
+  el.className='panel'+(lim?' lim':'');
+}
+controls.minDistance=minDistFor();
 var dirty=true;
 controls.addEventListener('change',function(){ dirty=true; });
 function homePose(){ var d=Math.max(3.8*half, 2200), az=-20*Math.PI/180, el=32*Math.PI/180, t=new THREE.Vector3(0,(hAt(0,0)||D.zmin)*VE,0);
@@ -374,7 +390,7 @@ canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 // ---------- loop
 var needle=document.getElementById('needle'), sTxt=document.getElementById('sTxt'), bar=document.getElementById('bar');
 function ease(t){ return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
-function resize(){ var w=window.innerWidth,h=window.innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); dirty=true; }
+function resize(){ var w=window.innerWidth,h=window.innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); controls.minDistance=minDistFor(); dirty=true; }
 window.addEventListener('resize',resize); resize();
 function niceLen(m){ var e=Math.pow(10,Math.floor(Math.log10(m))), f=m/e; return (f>=5?5:f>=2?2:1)*e; }
 var frames=0, benchT0=0, benchDone=false;
@@ -395,7 +411,7 @@ function frame(now){
     if (Math.abs(camDist()-lastLiftDist)>0.08*lastLiftDist) placeLines();
     if (marker.visible) marker.scale.setScalar(Math.max(4,camDist()*0.006));
     renderer.render(scene,camera); dirty=false;
-    needle.style.transform='rotate('+controls.getAzimuthalAngle()+'rad)';
+    needle.style.transform='rotate('+controls.getAzimuthalAngle()+'rad)'; updateRes();
     var mpp=2*camDist()*Math.tan(camera.fov*Math.PI/360)/window.innerHeight, L=niceLen(mpp*90);
     sTxt.textContent=L>=1000?(L/1000)+' km':L+' m'; bar.style.width=(L/mpp)+'px';
   }
@@ -404,7 +420,7 @@ meshes.forEach(function(m){ m.update(); }); placeLines(); placeBuildings();
 requestAnimationFrame(frame);
 window.__ready={webgl:true, vertices:fine.hb.length+coarse.hb.length, triangles:(fine.g.index.count+coarse.g.index.count)/3};
 if (window.__hc) { try{ window.__hc.sendEventToMATLAB('ready',window.__ready); }catch(e){} }
-window.__viewer={snapshot:function(){ renderer.render(scene,camera); return canvas.toDataURL('image/png'); },scene:scene,camera:camera,controls:controls,setVE:setVE,hAt:hAt,pick:pick,renderer:renderer,flyTo:flyTo,homePose:homePose};
+window.__viewer={info:function(){ return {texMpp:texMpp, native:II.native_mpp, imgW:II.width, imgH:II.height, maxTex:renderer.capabilities.maxTextureSize, texImgW:texImg.image&&texImg.image.width, minDist:minDistFor(), mppScreen:mppScreen(), sun:[SUN_AZ,SUN_EL], lightSun:LIGHT_SUN, lightHemi:LIGHT_HEMI}; },snapshot:function(){ renderer.render(scene,camera); return canvas.toDataURL('image/png'); },scene:scene,camera:camera,controls:controls,setVE:setVE,hAt:hAt,pick:pick,renderer:renderer,flyTo:flyTo,homePose:homePose};
 })();
 </script>
 </body>

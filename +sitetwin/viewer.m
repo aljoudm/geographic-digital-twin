@@ -19,7 +19,7 @@ function out = viewer(site, opts)
 %   Options: Mode ("window" | "browser" | "none"), File (default: sitetwin_viewer.html in the temporary folder),
 %   Title, Theme ("light"|"dark"), VerticalExaggeration (start value), Imagery ("auto"|"none"), CoarseStride (4),
 %   DetailRadius (metres around the boundary middle in full detail; default 1.35 x boundary half-size + 500),
-%   MaxLayerCells (700000), Process (true; false = show the image exactly as given), Benchmark (the page orbits for 4 s and reports its frame rate).
+%   MaxLayerCells (700000), MaxTexture (8192 pixels: the picture is shrunk only above this), Process (true; false = show the image exactly as given), Benchmark (the page orbits for 4 s and reports its frame rate).
 %   Output: struct with file, bytes, mode, figure (the uifigure or []), grid and mesh sizes.
 arguments
     site (1,1) struct
@@ -34,6 +34,7 @@ arguments
     opts.MaxLayerCells (1,1) double = 700e3
     opts.Benchmark (1,1) logical = false
     opts.Process (1,1) logical = true
+    opts.MaxTexture (1,1) double = 8192
 end
 res = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'viewer');
 need = ["three.min.js" "OrbitControls.js" "viewer_template.html" "LICENSE_three.txt"];
@@ -89,18 +90,28 @@ im = [];
 if isstruct(opts.Imagery), im = opts.Imagery;
 elseif string(opts.Imagery) == "auto" && isfield(site, 'imagery') && ~isempty(site.imagery), im = site.imagery;
 end
+imgInfo = struct('provider', '', 'date', '', 'native_mpp', NaN, 'texture_mpp', NaN, 'width', 0, 'height', 0);
+sun = [300 38];
 if ~isempty(im) && ~isempty(im.rgb)
     rgb = im.rgb;  ib = im.bbox;  kind = "imagery";
-    if max(size(rgb, 1), size(rgb, 2)) > 4096, rgb = imresize(rgb, 4096 / max(size(rgb, 1), size(rgb, 2))); end
-    if opts.Process, rgb = uint8(255 * sitetwin.internal.enhanceImagery(double(rgb) / 255)); end
+    isProc = isfield(im, 'processed') && im.processed;
+    if max(size(rgb, 1), size(rgb, 2)) > opts.MaxTexture      % only when the picture is larger than a graphics card can hold
+        rgb = imresize(rgb, opts.MaxTexture / max(size(rgb, 1), size(rgb, 2)));
+    end
+    if opts.Process && ~isProc, rgb = uint8(255 * sitetwin.internal.enhanceImagery(double(rgb) / 255)); end
+    prov = "";  if isfield(im, 'provider'), prov = string(im.provider); end
+    dt = "";  if isfield(im, 'scene'), dt = string(im.scene.date);  if isfinite(im.scene.sun_elevation), sun = [im.scene.sun_azimuth im.scene.sun_elevation]; end, end
+    imgInfo = struct('provider', char(prov), 'date', char(dt), 'native_mpp', im.mPerPixel(1), ...
+        'texture_mpp', (ib(3) - ib(1)) * 111195 / size(rgb, 1), 'width', size(rgb, 2), 'height', size(rgb, 1));
 else
     kind = "natural";
     [gx, gy] = gradient(double(t.Z), dxm, dym);
     rgb = sitetwin.internal.naturalColor(t.Z, atand(hypot(gx, gy)));
     dl = abs(lat(2) - lat(1));  dn = abs(lon(2) - lon(1));
     ib = [min(lat) - dl/2, min(lon) - dn/2, max(lat) + dl/2, max(lon) + dn/2];
+    imgInfo.texture_mpp = 0.5 * (dxm + dym);  imgInfo.native_mpp = imgInfo.texture_mpp;  imgInfo.width = nx;  imgInfo.height = ny;
 end
-tmp = [tempname '.jpg'];  imwrite(rgb, tmp, 'Quality', 88);
+tmp = [tempname '.jpg'];  imwrite(rgb, tmp, 'Quality', 94);
 fid = fopen(tmp, 'r');  jb = fread(fid, Inf, '*uint8');  fclose(fid);  delete(tmp);
 
 % ---- lines (only the parts inside the grid)
@@ -163,7 +174,7 @@ S.zmin = zmin;  S.zrange = zr;  S.dem = dem;  S.half = half;
 S.fine = struct('i0', i0, 'i1', i1, 'j0', j0, 'j1', j1);  S.coarseStride = cs;
 S.layerGrid = struct('nx', numel(cj2), 'ny', numel(ri), 'stride', stride);
 S.layers = num2cell(lay);  if isempty(lay), S.layers = {}; end
-S.texture = b64(jb);  S.textureKind = char(kind);
+S.texture = b64(jb);  S.textureKind = char(kind);  S.imgInfo = imgInfo;  S.sun = sun;  S.hasBuildings = ~isempty(bld);
 S.img = struct('w', ib(2), 'e', ib(4), 's', ib(1), 'n', ib(3));
 S.boundary = round(ring * 1e5) / 1e5;
 S.roads = roads;  if isempty(roads), S.roads = {}; end
@@ -188,7 +199,7 @@ writeUtf8(opts.File, html);
 try, copyfile(fullfile(res, 'LICENSE_three.txt'), fullfile(folder, 'LICENSE_three.txt')); catch, end
 
 out = struct('file', char(opts.File), 'bytes', dir(opts.File).bytes, 'mode', char(opts.Mode), 'figure', [], ...
-    'grid', [ny nx], 'fine_window', [i0 i1 j0 j1], 'coarse_stride', cs, 'texture', char(kind), 'layers', {cellstr(names)});
+    'grid', [ny nx], 'fine_window', [i0 i1 j0 j1], 'coarse_stride', cs, 'texture', char(kind), 'imageInfo', imgInfo, 'layers', {cellstr(names)});
 switch opts.Mode
     case "browser"
         web(['file:///' strrep(char(opts.File), '\', '/')], '-browser');
