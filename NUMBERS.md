@@ -38,7 +38,7 @@ The earlier outline 1 numbers (the old "second site") are replaced by Layout B (
 ## 2. Computed streams against OpenStreetMap waterways (Tuwaiq box)
 
 Script: `examples/streams_vs_osm.m`. Result file: `numbers/streams_vs_osm.csv`.
-Box: the terrain box of the Tuwaiq site (24.8631 to 25.0169 N, 45.9103 to 46.0697 E). Computed streams: `sitetwin.streams` with its default threshold (0.5 km2 upstream area, 30 m DEM),
+Box: the terrain box of the Tuwaiq site (24.8631 to 25.0169 N, 45.9103 to 46.0697 E). Computed streams: `sitetwin.addStreams` with its default threshold (0.5 km2 upstream area, 30 m DEM),
 169 lines, 323.2 km. OSM: all ways with a `waterway` tag in the box (272 ways, river and stream), 585.8 km, Overpass snapshot of 2026-12-25 14:11 UTC. Both sampled every 10 m, tolerance **100 m**.
 The rule was written before the first run and nothing was tuned.
 
@@ -63,7 +63,7 @@ Boundary: `examples/sites/sudair.csv` (26 vertices, identical in both programs).
 | OSM ways used | count | 153 | 147 | different search box and server snapshots |
 
 Why 145 and 142: the two programs lay the 250 m squares in a local frame with a different origin. The original driver uses the middle of the bounding box of the boundary,
-`sitetwin.zones` the mean of the vertices. Run with the vertex-mean origin on the same data the original code also gives **142** cells (per zone [66 46 30], sitetwin [66 46 30]),
+`sitetwin.addZones` the mean of the vertices. Run with the vertex-mean origin on the same data the original code also gives **142** cells (per zone [66 46 30], sitetwin [66 46 30]),
 0 cells with a different zone and a largest score difference of 2.5e-4. With its own default origin the original code gives 145 cells (per zone [66 47 32]). Neither count is a reference: they are two conventions.
 **Limits:** the original code is smaller than the library: 205 code lines in 7 files against 1087 lines in 26 files (the driver the user writes: 39 lines against 30, or 8 without the helper).
 The zone numbers carry no meaning.

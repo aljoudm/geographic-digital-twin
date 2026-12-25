@@ -12,7 +12,7 @@ Z = single(500 + 2000 * (latc - 10) + 1500 * (lonc - 10) + 20 * sin(2000 * latc)
 f = [tempname '.tif'];  c1 = onCleanup(@() delete(f));
 geotiffwrite(f, Z, Rr);
 b = sitetwin.boundary(Center=[10 10], Radius=500);
-t = sitetwin.terrain(b, TerrainFile=f, Margin=0.002, RoadMaxDistM=300, TerrainAttribution="Terrain: test file");
+t = sitetwin.terrain(b, TerrainFile=f, MarginDeg=0.002, RoadSearchM=300, TerrainAttribution="Terrain: test file");
 ri = ismember(round(latc, 9), round(t.lat, 9));  ci = ismember(round(lonc, 9), round(t.lon, 9));
 same = isequal(t.Z, Z(ri, ci));
 rows(end+1) = mkrow('TerrainFile: heights equal the file', 'cropped grid identical to the file cells', sprintf('%dx%d, identical=%d', size(t.Z, 1), size(t.Z, 2), same), same);
@@ -32,6 +32,6 @@ try, sitetwin.terrain(b, TerrainFile=fullfile(tempdir, 'nope.tif')); id = 'none'
 rows(end+1) = mkrow('TerrainFile: missing file', 'sitetwin:terrain:fileMissing', id, strcmp(id, 'sitetwin:terrain:fileMissing'));
 Zn = Z;  Zn(2200:2260, 2200:2260) = -32768;             % rows and columns near (10 N, 10 E), inside the test area
 f2 = [tempname '.tif'];  c2 = onCleanup(@() delete(f2));  geotiffwrite(f2, Zn, Rr);
-try, sitetwin.terrain(b, TerrainFile=f2, Margin=0.002, RoadMaxDistM=300); id = 'none'; catch e, id = e.identifier; end
+try, sitetwin.terrain(b, TerrainFile=f2, MarginDeg=0.002, RoadSearchM=300); id = 'none'; catch e, id = e.identifier; end
 rows(end+1) = mkrow('TerrainFile: no-data cells inside the area', 'sitetwin:terrain:fileNoData (not filled)', id, strcmp(id, 'sitetwin:terrain:fileNoData'));
 end

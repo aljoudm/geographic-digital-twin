@@ -27,7 +27,7 @@ for k = 1:numel(P)
     if p.tag == "siteC", ttl = noteC; end
     note = v.note;
     if p.tag == "diriyah"
-        site = sitetwin.buildings(site, 'Margin', 800, 'CacheDir', cacheDir);
+        site = sitetwin.addBuildings(site, 'MarginM', 800, 'CacheDir', cacheDir);
         vb = sitetwin.viewshed(site, O, 5, p.range, 'Buildings', true);
         fprintf('with buildings (heights mostly ASSUMED): area %.1f %% -> %.1f %%, route %.1f %% -> %.1f %%\n', v.area_pct, vb.area_pct, v.route_pct, vb.route_pct);
         [v, s2] = sitetwin.viewshed(site, O, 5, p.range, 'Buildings', true);

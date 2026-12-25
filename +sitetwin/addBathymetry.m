@@ -36,10 +36,10 @@ arguments
     opts.CoastBand (1,1) double = NaN
 end
 if ~isfield(opts, 'File') || ~isfile(opts.File)
-    error('sitetwin:bathymetry:file', 'File not found: %s. Give a GEBCO or ETOPO NetCDF/GeoTIFF file that you have downloaded.', string(opts.File));
+    error('sitetwin:addBathymetry:file', 'File not found: %s. Give a GEBCO or ETOPO NetCDF/GeoTIFF file that you have downloaded.', string(opts.File));
 end
 if strlength(strtrim(opts.Attribution)) == 0
-    error('sitetwin:bathymetry:attribution', 'Attribution is required: give the credit text that the provider of your file asks for.');
+    error('sitetwin:addBathymetry:attribution', 'Attribution is required: give the credit text that the provider of your file asks for.');
 end
 t = site.terrain;
 [S, meta] = readFile(opts.File, opts.Variable, t.bbox);
@@ -49,7 +49,7 @@ tmp = sitetwin.addLayer(struct('layers', struct(), 'terrain', t), "seafile_", So
 B = tmp.layers.seafile_.values;
 cover = mean(isfinite(B(:)));
 if cover < 0.999
-    warning('sitetwin:bathymetry:coverage', 'The file covers only %.1f%% of the site grid; cells outside it have no sea-floor value.', 100 * cover);
+    warning('sitetwin:addBathymetry:coverage', 'The file covers only %.1f%% of the site grid; cells outside it have no sea-floor value.', 100 * cover);
 end
 Z = double(t.Z);
 seaCop = Z <= 0;
@@ -97,10 +97,10 @@ switch lower(ext)
             end
         end
         if variable == "" || ~any(vars == variable)
-            error('sitetwin:bathymetry:variable', 'No height variable found in %s (variables: %s). Use Variable=.', f, strjoin(vars, ', '));
+            error('sitetwin:addBathymetry:variable', 'No height variable found in %s (variables: %s). Use Variable=.', f, strjoin(vars, ', '));
         end
         latN = firstOf(vars, ["lat" "latitude" "y"]);  lonN = firstOf(vars, ["lon" "longitude" "x"]);
-        if latN == "" || lonN == "", error('sitetwin:bathymetry:variable', 'The file has no lat/lon variables (variables: %s).', strjoin(vars, ', ')); end
+        if latN == "" || lonN == "", error('sitetwin:addBathymetry:variable', 'The file has no lat/lon variables (variables: %s).', strjoin(vars, ', ')); end
         la = double(ncread(f, latN));  lo = double(ncread(f, lonN));
         i0 = find(la >= bb(1), 1) - 1;  i1 = find(la <= bb(3), 1, 'last') + 1;
         j0 = find(lo >= bb(2), 1) - 1;  j1 = find(lo <= bb(4), 1, 'last') + 1;
@@ -140,7 +140,7 @@ switch lower(ext)
         S = struct('Z', A, 'lat', la, 'lon', lo);
         ny = nr;  nx = nc;
     otherwise
-        error('sitetwin:bathymetry:file', 'Unsupported file type "%s" (use .nc or .tif).', ext);
+        error('sitetwin:addBathymetry:file', 'Unsupported file type "%s" (use .nc or .tif).', ext);
 end
 ky = 111195;  cl = mean(S.lat);
 meta.cell_m = [abs(S.lat(end) - S.lat(1)) / max(ny - 1, 1) * ky, abs(S.lon(end) - S.lon(1)) / max(nx - 1, 1) * ky * cosd(cl)];

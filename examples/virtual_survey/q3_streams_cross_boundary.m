@@ -2,7 +2,7 @@
 here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));
 args = {};  if exist('cacheDir', 'var'), args = {'CacheDir', cacheDir}; end
 site = sitetwin.build('Boundary', fullfile(root, 'examples', 'site_c', 'outline_5.csv'), 'RoadClasses', "all", 'Verbose', false, args{:});
-site = sitetwin.streams(site);                                           % COMPUTED from the 30 m terrain (default: at least 0.5 km2 upstream)
+site = sitetwin.addStreams(site);                                           % COMPUTED from the 30 m terrain (default: at least 0.5 km2 upstream)
 addpath(here);  [X, Y, U] = stream_crossings(site);                    % crossings less than 60 m apart count once (a computed line zigzags over the boundary)
 ring = site.boundary.ring;
 f = figure('Visible', 'off', 'Position', [50 50 1100 1000]);  ax = axes(f);  hold(ax, 'on');  for s = site.streams.lines(:)', plot(ax, s.lon, s.lat, '-', 'Color', [0.2 0.6 1], 'LineWidth', 1); end

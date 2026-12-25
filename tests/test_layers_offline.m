@@ -23,8 +23,8 @@ exp1 = (lat - 29.995) * ky;
 rows(end+1) = mkrow('layers: distance grows north exactly', 'max error < 0.5 m', sprintf('%.3f m', max(abs(D(:,20) - exp1))), max(abs(D(:,20) - exp1)) < 0.5);
 rows(end+1) = mkrow('layers: description names classes and cap', 'contains "no cap" and "major"', char(extractBefore(L.road_dist_m.description, 40) + "..."), ...
     contains(L.road_dist_m.description, "no cap") && contains(L.road_dist_m.description, "major"));
-L2 = sitetwin.layers(t, rd, MaxDist=300);
-rows(end+1) = mkrow('layers: MaxDist cap', 'max = 300', sprintf('%g', max(L2.road_dist_m.values(:))), max(L2.road_dist_m.values(:)) == 300 && contains(L2.road_dist_m.description, "capped at 300"));
+L2 = sitetwin.layers(t, rd, MaxRoadDistM=300);
+rows(end+1) = mkrow('layers: MaxRoadDistM cap', 'max = 300', sprintf('%g', max(L2.road_dist_m.values(:))), max(L2.road_dist_m.values(:)) == 300 && contains(L2.road_dist_m.description, "capped at 300"));
 lastwarn('');
 L3 = sitetwin.layers(t, struct('ways', w([]), 'bbox', [0 0 0 0], 'classes', "major", 'available', false));
 [~, wid] = lastwarn;
@@ -60,7 +60,7 @@ rows(end+1) = mkrow('upper bound: count in the description', 'description states
 mid = T.lat > 30.0 & T.road_dist_m < 556;
 exR = T.road_dist_m > sitetwin.internal.edgeDist(T.lat, T.lon, [29.99 49.98 30.03 50.04], mean(lat([1 end])));
 rows(end+1) = mkrow('upper bound: route flag follows the same rule', 'flag = (value > edge distance)', sprintf('%d flagged of %d', nnz(T.road_dist_upper_bound), height(T)), isequal(T.road_dist_upper_bound, exR));
-Lc = sitetwin.layers(t, rd, MaxDist=300);
+Lc = sitetwin.layers(t, rd, MaxRoadDistM=300);
 rows(end+1) = mkrow('upper bound: a capped cell is not an upper bound', 'no flag where value = cap', sprintf('%d flagged at cap', nnz(Lc.road_dist_m.upper_bound & Lc.road_dist_m.values == 300)), ~any(Lc.road_dist_m.upper_bound(Lc.road_dist_m.values == 300)));
 clear mid
 e = 100 + tand(20) * (T.lon - lon(1)) * kx;

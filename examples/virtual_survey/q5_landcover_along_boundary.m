@@ -1,7 +1,7 @@
 % QUESTION: What land cover does the boundary run through? (a 1.5 km circle in a town on a desert plain)
 args = {};  if exist('cacheDir', 'var'), args = {'CacheDir', cacheDir}; end
 site = sitetwin.build('Center', [24.7347 46.5731], 'Radius', 1500, 'RoadClasses', "all", 'Verbose', false, args{:});
-site = sitetwin.landcover(site, 'Verbose', false, args{:});                  % ESA WorldCover 2021, 10 m, CC BY 4.0
+site = sitetwin.addLandcover(site, 'Verbose', false, args{:});                  % ESA WorldCover 2021, 10 m, CC BY 4.0
 lc = site.landcover;  T = site.route;
 code = double(lc.codes(sub2ind(size(lc.codes), round(interp1(lc.lat(:), 1:numel(lc.lat), T.lat)), round(interp1(lc.lon(:), 1:numel(lc.lon), T.lon)))));
 [u, ~, g] = unique(code);  pct = 100 * accumarray(g, 1) / numel(code);  nm = arrayfun(@(c) lc.classes.name(lc.classes.code == c), u);

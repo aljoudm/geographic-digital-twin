@@ -6,7 +6,7 @@ function img = imagery(region, opts)
 %   Providers
 %     "eox"   Sentinel-2 cloudless by EOX IT Services GmbH, the 2016 mosaic (layer "s2cloudless"), 10 m per pixel,
 %             licence CC BY 4.0 (free to use, also commercially, with attribution). DEFAULT: it is the open choice.
-%     "esri"  DISABLED. Esri World Imagery without the user's own key is not clearly allowed by the published Esri terms (the legacy keyless
+%     Esri is NOT a provider (a call with Provider="esri" is refused by the argument check). Esri World Imagery without the user's own key is not clearly allowed by the published Esri terms (the legacy keyless
 %             tile service is deprecated and the new basemap service needs a key and the account holder's agreement). The library therefore
 %             never calls Esri by itself. With your own key you can use it in the browser only: sitetwin.viewer(site, Online=true,
 %             TileProvider="esri"); the key is pasted into the page, kept in memory, never stored, and the images are not saved in site files.
@@ -34,13 +34,13 @@ function img = imagery(region, opts)
 %   licence (string), mPerPixel (nominal), available, fromCache.
 arguments
     region
-    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "esri" "sentinel2" "file"])} = "eox"
+    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "sentinel2" "file"])} = "eox"
     opts.File (1,1) string = ""
     opts.Attribution (1,1) string = ""
     opts.Licence (1,1) string = "as given by the owner of the file"
-    opts.MetresPerPixel (1,1) double = NaN       % default: eox 10 m, esri 2 m (never finer than MaxPixels allows)
+    opts.MetresPerPixel (1,1) double = NaN       % default: eox 10 m (never finer than MaxPixels allows)
     opts.MaxPixels (1,1) double {mustBeInteger, mustBePositive} = 4096   % per side
-    opts.Margin (1,1) double {mustBeNonnegative} = 0                        % degrees
+    opts.MarginDeg (1,1) double {mustBeNonnegative} = 0                        % degrees
     opts.CacheDir (1,1) string = sitetwin.internal.defaultCache()
     opts.TileSize (1,1) double {mustBeInteger, mustBePositive} = 1500    % pixels per request
     opts.MaxAttempts (1,1) double = 2
@@ -59,18 +59,32 @@ if opts.Contrast == "strong"
     o = opts;  o.Contrast = "natural";  o.ContrastLimits = [];
     args = namedargs2cell(o);
     img = sitetwin.imagery(region, args{:});
-    if img.available, img = sitetwin.internal.applyContrast(img, opts.ContrastLimits); end
+    if img.available
+        try, img = sitetwin.internal.applyContrast(img, opts.ContrastLimits); catch err, sitetwin.internal.asPublicError(err, 'imagery', {'enhanceContrast'}); end
+    end
     return
 end
+img = completeFields(fetchImagery(region, opts));
+end
+
+function img = completeFields(img)
+% every provider returns the same fields; a field that does not apply is empty
+names = {'processing', 'scene', 'offsetDecision', 'sourceFile', 'contrast'};
+for k = 1:numel(names)
+    if ~isfield(img, names{k}), img.(names{k}) = []; end
+end
+end
+
+function img = fetchImagery(region, opts)
 if isstruct(region) && isfield(region, 'lat') && isfield(region, 'lon') && ~isfield(region, 'ring')
     bb = [min(region.lat(:)) min(region.lon(:)) max(region.lat(:)) max(region.lon(:))];     % a terrain grid
 else
     bb = sitetwin.internal.toBBox(region);
 end
-bb = [bb(1) - opts.Margin, bb(2) - opts.Margin, bb(3) + opts.Margin, bb(4) + opts.Margin];
+bb = [bb(1) - opts.MarginDeg, bb(2) - opts.MarginDeg, bb(3) + opts.MarginDeg, bb(4) + opts.MarginDeg];
 if opts.File ~= "" || opts.Provider == "file"
     rqd = nan(1, 4);  if isstruct(region) && isfield(region, 'aoi'), rqd = region.aoi; end
-    img = sitetwin.internal.fileImagery(opts.File, bb, Attribution=opts.Attribution, Licence=opts.Licence, Verbose=opts.Verbose, Required=rqd);
+    try, img = sitetwin.internal.fileImagery(opts.File, bb, Attribution=opts.Attribution, Licence=opts.Licence, Verbose=opts.Verbose, Required=rqd); catch err, sitetwin.internal.asPublicError(err, 'imagery', {'fileImagery'}); end
     return
 end
 bb = round(bb * 1e5) / 1e5;
@@ -79,16 +93,12 @@ if opts.Provider == "sentinel2"
         s2 = sitetwin.internal.sentinel2(bb, CacheDir=opts.CacheDir, Days=opts.SceneDays, MaxWindowCloud=opts.MaxWindowCloud, Verbose=opts.Verbose);
         [rgb, pinfo] = sitetwin.internal.processImagery(single(double(s2.DN) * s2.scale + s2.offset), Amount=opts.SharpenAmount, Sharpen=opts.SharpenAmount > 0);
         img = struct('rgb', rgb, 'bbox', bb, 'provider', 'sentinel2', 'attribution', s2.attribution, 'licence', s2.licence, ...
-            'mPerPixel', 10, 'available', true, 'fromCache', s2.fromCache, 'processed', true, 'processing', pinfo, 'scene', s2.scene, 'offset_decision', s2.offset_decision);
+            'mPerPixel', 10, 'available', true, 'fromCache', s2.fromCache, 'processed', true, 'processing', pinfo, 'scene', s2.scene, 'offsetDecision', s2.offset_decision);
         return
     catch err
         warning('sitetwin:imagery:sentinel2', 'Sentinel-2 scene not available (%s). Using the EOX mosaic instead.', strtrim(strrep(err.message, newline, ' ')));
         opts.Provider = "eox";
     end
-end
-if opts.Provider == "esri"
-    error('sitetwin:imagery:esriDisabled', ['Provider="esri" is disabled: keyless use of Esri World Imagery is not clearly allowed by the Esri terms. Use the open imagery (default, or "sentinel2"), your own image (File=...), ' ...
-        'or, with your own key, the online viewer: sitetwin.viewer(site, Online=true, TileProvider="esri").']);
 end
 switch opts.Provider
     case "eox"

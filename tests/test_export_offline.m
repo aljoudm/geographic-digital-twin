@@ -4,7 +4,7 @@ rows = struct('name', {}, 'required', {}, 'actual', {}, 'pass', {}, 'skipped', {
 tmp = tempname;  mkdir(tmp);  cl = onCleanup(@() rmdir(tmp, 's'));
 site = mkSynthSite();
 site.attribution = ["Terrain: test (c) someone"; "Roads: (c) OpenStreetMap contributors, ODbL"];
-site = sitetwin.zones(site, Layers="slope_deg", K=3, CellSize=250, Replicates=5);
+site = sitetwin.addZones(site, Layers="slope_deg", K=3, CellSize=250, Replicates=5);
 Z = site.zones;  T = site.route;  ring = site.boundary.ring;
 P = table([10.001; 10.004; 9.998], [10.002; 9.997; 10.003], ["A & B <1> ""q"""; "موقع"; "plain"], [5; 6; 7], 'VariableNames', {'lat', 'lon', 'name', 'eye_m'});
 fj = fullfile(tmp, 'a.geojson');  fk = fullfile(tmp, 'a.kml');
@@ -18,7 +18,7 @@ G = jsondecode(tj);  F = G.features;  if ~iscell(F), F = num2cell(F); end
 nn = cellfun(@(f) isfield(f.properties, 'note') && contains(f.properties.note, 'fictional'), F);
 rows(end+1) = mkrow('export: the note ("fictional ...") is kept in name, description and every feature', 'in both files, on every feature', sprintf('geojson name %d, features %d of %d, kml name %d, kml features %d', contains(G.name, 'fictional'), nnz(nn), numel(F), contains(tk, '<name>test site (fictional'), count(tk, 'fictional facility on real terrain</Data>') + count(tk, 'fictional facility on real terrain</value>')), contains(G.name, 'fictional') && all(nn) && contains(tk, '<name>test site (fictional') && contains(tk, 'fictional facility on real terrain'));
 nExp = 1 + 1 + 3 + Z.squares.n + nnz(diff([0; Z.pieces.cell(:)]) ~= 0 | false);   % runs counted below from the file itself
-rows(end+1) = mkrow('export: info', 'GeoJSON and KML, bytes > 0, boundary 1 route 1 points 3', sprintf('%s %d B; %s %d B; counts b%d r%d p%d zs%d zr%d', ij.format, ij.bytes, ik.format, ik.bytes, ij.counts.boundary, ij.counts.route, ij.counts.points, ij.counts.zone_squares, ij.counts.zone_runs), ...
+rows(end+1) = mkrow('export: info', 'GeoJSON and KML, bytes > 0, boundary 1 route 1 points 3', sprintf('%s %d B; %s %d B; counts b%d r%d p%d zs%d zr%d', ij.format, ij.bytes, ik.format, ik.bytes, ij.counts.boundary, ij.counts.route, ij.counts.points, ij.counts.zoneSquares, ij.counts.zoneRuns), ...
     ij.format == "GeoJSON" && ik.format == "KML" && ij.bytes > 0 && ik.bytes > 0 && ij.counts.boundary == 1 && ij.counts.route == 1 && ij.counts.points == 3 && isequal(ij.counts, ik.counts));
 
 % ============ GeoJSON read back with jsondecode

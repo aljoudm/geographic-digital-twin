@@ -56,7 +56,7 @@ rows(end+1) = mkrow('view3d: imagery used and its attribution printed', 'texture
 img2 = img;  img2.bbox = img.bbox + [0.2 0.2 0.2 0.2];
 lastwarn('');
 f = sitetwin.view3d(site, Visible=false, Imagery=img2);  [~, wid] = lastwarn;
-rows(end+1) = mkrow('view3d: imagery that does not cover the terrain', 'warning, natural colours', sprintf('%s, %s', wid, f.UserData.texture), strcmp(wid, 'sitetwin:view:imageryExtent') && f.UserData.texture == "natural");  close(f);
+rows(end+1) = mkrow('view3d: imagery that does not cover the terrain', 'warning, natural colours', sprintf('%s, %s', wid, f.UserData.texture), strcmp(wid, 'sitetwin:view3d:imageryExtent') && f.UserData.texture == "natural");  close(f);
 lastwarn('');
 im = sitetwin.imagery(t, CacheDir=fullfile(tempdir, 'sitetwin_test_imgcache'), MaxAttempts=1, Timeout=2, Verbose=false);  [~, wid] = lastwarn;
 rows(end+1) = mkrow('imagery: download fails with no internet', 'warning, available=false', sprintf('%s, available=%d', wid, im.available), strcmp(wid, 'sitetwin:imagery:unavailable') && ~im.available);

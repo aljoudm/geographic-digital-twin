@@ -5,7 +5,7 @@ here = fileparts(mfilename('fullpath'));
 addpath(fileparts(here));
 if ~exist('cacheDir', 'var'), cacheDir = fullfile(tempdir, 'railway_cache'); end
 site = sitetwin.build(Center=[23.72 39.815], Radius=12000, CacheDir=cacheDir);
-site = sitetwin.lines(site, Type="railway", CacheDir=cacheDir, AsRoute=true);
+site = sitetwin.addLines(site, Type="railway", CacheDir=cacheDir, AsRoute=true);
 Ln = site.lines.railway;  T = site.route;
 fprintf('%d ways, %d chain(s): %s km; line %.3f km; %d gap(s); route %d points, %.3f km, max slope %.1f deg\n', height(Ln.ways), numel(Ln.chains), ...
     mat2str(round([Ln.chains.length_m] / 1e3, 2)), Ln.line.length_m / 1e3, height(Ln.gaps), height(T), T.s_m(end) / 1e3, max(T.slope_deg));

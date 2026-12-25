@@ -4,7 +4,7 @@ function ways = parseWays(txt)
 ways = repmat(oneWay(), 0, 1);
 if isempty(txt), return, end
 d = jsondecode(txt);
-if ~isfield(d, 'elements'), error('sitetwin:roads:badReply', 'No "elements" field.'); end
+if ~isfield(d, 'elements'), error('sitetwin:parseWays:badReply', 'No "elements" field.'); end
 els = d.elements;
 n = numel(els);
 if n == 0, return, end

@@ -12,5 +12,52 @@ Versions and release dates are added by the owners when a release is made.
   The credit line says "Contrast enhanced for display." and `site.imagery.contrast` stores the mode, the limits and the share of limited pixels.
 - Checklist of the MathWorks toolbox guide (`docs/BEST_PRACTICES.md`) and the plan for the folder structure (`docs/PLAN_STRUCTURE.md`).
 
-### Changed
-- Nothing that changes a result. The numbers in `NUMBERS.md` were recomputed and are the same.
+- `EyeHeightM=` and `RangeM=` for `sitetwin.viewshed` (the positional arguments still work).
+- `sitetwin.load` reads site files of the earlier format (format 1) and renames the fields listed below. `sitetwin.save` writes format 2.
+
+### Renamed (no old names are kept; the library has no release yet)
+Functions that take a site and return a site now all start with `add`:
+
+| Old | New |
+|---|---|
+| `sitetwin.landcover` | `sitetwin.addLandcover` |
+| `sitetwin.streams` | `sitetwin.addStreams` |
+| `sitetwin.buildings` | `sitetwin.addBuildings` |
+| `sitetwin.lines` | `sitetwin.addLines` |
+| `sitetwin.zones` | `sitetwin.addZones` |
+
+Options (same values and defaults, only the names):
+
+| Function | Old | New |
+|---|---|---|
+| `build`, `terrain`, `roads`, `imagery` | `Margin` (degrees) | `MarginDeg` |
+| `addBuildings` | `Margin` (metres) | `MarginM` |
+| `terrain` | `RoadMaxDistM` | `RoadSearchM` |
+| `build` | `MaxRoadDist` | `MaxRoadDistM` |
+| `layers` | `MaxDist` | `MaxRoadDistM` |
+| `viewer` | `Style="standard"` | `Style="realistic"` (the default) |
+| `viewer` | `Benchmark` | removed from the public options (`sitetwin.internal.viewerBenchmark`) |
+| `imagery`, `addImagery` | `Provider="esri"` | no longer in the list of providers (it never worked; the call is refused by the argument check) |
+
+Fields of results that a user reads (read from old site files by `sitetwin.load`):
+
+| Result | Old | New |
+|---|---|---|
+| `site.buildings` | `n_tag`, `n_levels`, `n_default`, `left_out` | `nTag`, `nLevels`, `nDefault`, `leftOut` |
+| `site.streams` | `n_channel_cells` | `nChannelCells` |
+| `site.landcover` | `unknown_codes` | `unknownCodes` |
+| `site.imagery` | `offset_decision`, `source_file` | `offsetDecision`, `sourceFile` |
+| `sitetwin.length3d` result | `points_outside_grid` | `pointsOutsideGrid` |
+| `sitetwin.viewshed` result | `route_visible` | `routeVisible` |
+| `sitetwin.export` info | `zone_squares`, `zone_runs` | `zoneSquares`, `zoneRuns` |
+
+Table columns and layer names are not changed. Every imagery result now has the same fields (`processing`, `scene`, `offsetDecision`, `sourceFile`, `contrast` are empty where they do not apply).
+
+Error identifiers now have the form `sitetwin:<function>:<problem>`. A public function uses its own name (`sitetwin:addLandcover:...`, `sitetwin:addStreams:...`,
+`sitetwin:addBathymetry:...`, `sitetwin:view3d:...`, `sitetwin:imagery:...`); a helper in `+internal` uses its own name (`sitetwin:toBBox:region`,
+`sitetwin:fetchFile:failed`, `sitetwin:fetchFile:notFound`, `sitetwin:curlPost:...`, `sitetwin:writeText:write`, `sitetwin:overpassQuery:...`, `sitetwin:parseWays:badReply`,
+`sitetwin:flowAccumulation:cycle`). Old: `sitetwin:input:region`, `sitetwin:download:*`, `sitetwin:io:write`, `sitetwin:curl:*`, `sitetwin:roads:badReply`, `sitetwin:view:imageryExtent`.
+
+### Checked, not changed
+- No file in `+sitetwin/+internal` is unused: every function is called from the library (call graph and text search over the repository). Nothing was deleted.
+- Table columns, layer names and the data inside the files are unchanged. The numbers in `NUMBERS.md` were recomputed and are the same.

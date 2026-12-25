@@ -40,7 +40,7 @@ rows(end+1) = mkrow('file imagery: the partial-cover message gives the percentag
 % ---- (4) the whole thing at 1 m: finer terrain file + own image, then the viewer page
 Zf = single(300 + 40 * sin(2 * pi * (LA - 9.99) * ky / 400) + 30 * cos(2 * pi * (LO - 9.99) * kx / 500));
 ft = fullfile(tmp, 'dem1m.tif');  geotiffwrite(ft, Zf, Rg);
-t = sitetwin.terrain(b, TerrainFile=ft, Margin=0.001, RoadMaxDistM=100, TerrainAttribution="Terrain: test 1 m");
+t = sitetwin.terrain(b, TerrainFile=ft, MarginDeg=0.001, RoadSearchM=100, TerrainAttribution="Terrain: test 1 m");
 rows(end+1) = mkrow('1 m terrain file and 1 m image together: terrain spacing', 'about 1 m', sprintf('%.2f m', t.spacing_deg(1) * ky), abs(t.spacing_deg(1) * ky - 1) < 0.05);
 L = sitetwin.layers(t);  T = sitetwin.route(b, t, L);
 rd = struct('ways', sitetwin.internal.parseWays(''), 'bbox', t.bbox, 'classes', "major", 'available', true);

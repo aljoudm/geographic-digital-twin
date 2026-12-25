@@ -16,22 +16,26 @@ for k = 1:2
 end
 A = imread([tmp{1} '.png']);  B = imread([tmp{2} '.png']);  delete([tmp{1} '.png'], [tmp{2} '.png']);
 h = min(size(A, 1), size(B, 1));  w = min(size(A, 2), size(B, 2));  A = A(1:h, 1:w, :);  B = B(1:h, 1:w, :);     % same size (crop of a pixel or two at most, never a stretch)
-F = figure('Visible', 'off', 'Position', [20 20 1500 860], 'Color', 'w');
-cap1 = {'Option 1: free global data.', sprintf('Image: Copernicus Sentinel-2 L2A, %.0f m per pixel, scene of %s.', s1.imagery.mPerPixel, string(s1.imagery.scene.date)), ...
-    sprintf('Terrain: Copernicus DEM GLO-30, %.0f m per cell.', s1.terrain.spacing_deg(1) * 111195)};
-cap2 = {'Option 2: your own files.', sprintf('Image: USDA NAIP aerial image, %.2f m per pixel, taken 2022-09-21.', s2.imagery.mPerPixel), ...
+% layout in pixels: the figure is exactly as tall as its content (no empty bands). Credits are printed once: in the strip of each picture (the library puts them there).
+Wf = 1500;  gap = 24;  wImg = (Wf - 3 * gap) / 2;  hImg = round(wImg * h / w);
+hTitle = 46;  hLabel = 34;  hCap = 78;  hFoot = 44;
+Hf = hTitle + hLabel + hImg + hCap + hFoot + 12;
+F = figure('Visible', 'off', 'Units', 'pixels', 'Position', [20 20 Wf Hf], 'Color', 'w');
+pos = @(x, y, ww, hh) [x / Wf, y / Hf, ww / Wf, hh / Hf];
+cap1 = {sprintf('Image: Copernicus Sentinel-2 L2A, %.0f m per pixel, scene of %s.', s1.imagery.mPerPixel, string(s1.imagery.scene.date)), ...
+    'Terrain: Copernicus DEM GLO-30, 1 arc second (31 m north-south, 25 m east-west here).'};
+cap2 = {sprintf('Image: USDA NAIP aerial image, %.2f m per pixel, taken 2022-09-21.', s2.imagery.mPerPixel), ...
     sprintf('Terrain: USGS 3DEP lidar DEM, %.0f m per cell, lidar collected 2017-02-11 to 2017-04-11.', s2.terrain.spacing_deg(1) * 111195)};
-P = {A, B};  caps = {cap1, cap2};  x0 = [0.015 0.510];  wAx = 0.475;  hAx = wAx * 1500 * (h / w) / 860;
+P = {A, B};  caps = {cap1, cap2};  lab = {'Option 1: free global data', 'Option 2: your own files'};
+yImg = hFoot + hCap;
 for k = 1:2
-    ax = axes(F, 'Position', [x0(k) 0.255 wAx hAx]);  imshow(P{k}, 'Parent', ax);
-    annotation(F, 'textbox', [x0(k) 0.255 + hAx + 0.005 wAx 0.04], 'String', caps{k}{1}(1:8), 'EdgeColor', 'none', 'FontWeight', 'bold', 'FontSize', 13, 'HorizontalAlignment', 'center');
-    annotation(F, 'textbox', [x0(k) 0.255 - 0.115 wAx 0.11], 'String', caps{k}, 'EdgeColor', 'none', 'FontSize', 10, 'Interpreter', 'none', 'VerticalAlignment', 'top');
+    x = gap + (k - 1) * (wImg + gap);
+    ax = axes(F, 'Position', pos(x, yImg, wImg, hImg));  imshow(P{k}, 'Parent', ax);
+    annotation(F, 'textbox', pos(x, yImg + hImg + 2, wImg, hLabel), 'String', lab{k}, 'EdgeColor', 'none', 'FontWeight', 'bold', 'FontSize', 13, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
+    annotation(F, 'textbox', pos(x, hFoot, wImg, hCap - 4), 'String', caps{k}, 'EdgeColor', 'none', 'FontSize', 10, 'Interpreter', 'none', 'VerticalAlignment', 'top');
 end
-annotation(F, 'textbox', [0 0.955 1 0.04], 'String', 'Same place, same camera, same size: Mount Mitchell, North Carolina (a natural mountain with trees)', 'EdgeColor', 'none', 'FontWeight', 'bold', 'FontSize', 14, 'HorizontalAlignment', 'center');
-annotation(F, 'textbox', [0.01 0.005 0.98 0.12], 'EdgeColor', 'none', 'FontSize', 8, 'Interpreter', 'none', 'VerticalAlignment', 'bottom', 'String', { ...
-    'The two pictures are from different seasons (winter 2026 and September 2022), so the colours differ. Roads: (c) OpenStreetMap contributors, ODbL.', ...
-    'NAIP and 3DEP: US Government data, public domain; credit: USDA National Agriculture Imagery Program (NAIP) via the USGS National Map, and USGS 3D Elevation Program.', ...
-    'Copernicus DEM: (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.', ...
-    'Contains modified Copernicus Sentinel data 2026.'});
+annotation(F, 'textbox', pos(0, Hf - hTitle, Wf, hTitle), 'String', 'Same place, same camera, same size: Mount Mitchell, North Carolina (a natural mountain with trees)', 'EdgeColor', 'none', 'FontWeight', 'bold', 'FontSize', 14, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
+annotation(F, 'textbox', pos(gap, 2, Wf - 2 * gap, hFoot - 2), 'EdgeColor', 'none', 'FontSize', 9, 'Interpreter', 'none', 'VerticalAlignment', 'middle', 'String', { ...
+    'The two pictures are from different seasons (winter 2026 and September 2022), so the colours differ. On option 1 the notice in the picture says that the data ends there: nothing is invented.'});
 exportgraphics(F, outFile, 'Resolution', 300);  close(F);
 fprintf('saved %s\n', outFile);

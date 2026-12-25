@@ -12,7 +12,7 @@ for k = 1:numel(P)
     p = P(k);
     site = sitetwin.load(fullfile(outDir, p.file));
     site.route = sitetwin.route(site.boundary, site.terrain, site.layers);
-    site = sitetwin.zones(site, Layers="slope_deg", K=3, CellSize=500, Replicates=20);
+    site = sitetwin.addZones(site, Layers="slope_deg", K=3, CellSize=500, Replicates=20);
     c = mean(site.boundary.ring);  kx = ky * cosd(c(1));
     Pt = table(c(1) + p.off(:, 2) / ky, c(2) + p.off(:, 1) / kx, "invented point " + (1:3)', [5; 5; 5], 'VariableNames', {'lat', 'lon', 'name', 'eye_m'});
     desc = "Invented points; zone numbers carry no meaning.";

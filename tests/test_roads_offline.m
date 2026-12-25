@@ -36,8 +36,8 @@ rows(end+1) = mkrow('roads: attribution present', 'mentions OpenStreetMap', r2.a
 
 % wrong inputs
 rows(end+1) = expectError('roads: class with quote (query injection)', @() sitetwin.roads(bb, Classes='a"]; out', CacheDir=cache, Verbose=false), 'sitetwin:roads:input');
-rows(end+1) = expectError('roads: bad region', @() sitetwin.roads([1 2 3]), 'sitetwin:input:region');
-rows(end+1) = expectError('roads: lat/lon swapped (lat 120)', @() sitetwin.roads([120 10 121 11]), 'sitetwin:input:region');
+rows(end+1) = expectError('roads: bad region', @() sitetwin.roads([1 2 3]), 'sitetwin:toBBox:region');
+rows(end+1) = expectError('roads: lat/lon swapped (lat 120)', @() sitetwin.roads([120 10 121 11]), 'sitetwin:toBBox:region');
 
 % different class selections use different cache files
 r3 = sitetwin.roads(bb, Classes="all", CacheDir=cache, Endpoints=bad, MaxAttempts=1, RetryPause=0, Verbose=false); %#ok<NASGU>

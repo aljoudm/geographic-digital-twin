@@ -7,7 +7,7 @@ P = [c(1) + [900 -700 -300] / ky; c(2) + [-1300 -1500 1500] / kx]';        % thr
 v = sitetwin.viewshed(site, P, 2, 3000);                                 % eye 2 m above the ground, range 3 km
 f = figure('Visible', 'off', 'Position', [50 50 1100 1000]);  ax = axes(f);  hold(ax, 'on');
 [LO, LA] = meshgrid(site.terrain.lon, site.terrain.lat);  imagesc(ax, site.terrain.lon, site.terrain.lat, double(v.visible));  colormap(ax, [0.25 0.25 0.3; 0.5 0.85 0.5]);  set(ax, 'YDir', 'normal');
-T = site.route;  plot(ax, T.lon(v.route_visible), T.lat(v.route_visible), 'g.', 'MarkerSize', 8);  plot(ax, T.lon(~v.route_visible), T.lat(~v.route_visible), 'r.', 'MarkerSize', 8);
+T = site.route;  plot(ax, T.lon(v.routeVisible), T.lat(v.routeVisible), 'g.', 'MarkerSize', 8);  plot(ax, T.lon(~v.routeVisible), T.lat(~v.routeVisible), 'r.', 'MarkerSize', 8);
 plot(ax, P(:, 2), P(:, 1), 'wo', 'MarkerFaceColor', 'b', 'MarkerSize', 10);  xlim(ax, c(2) + [-0.04 0.04]);  ylim(ax, c(1) + [-0.04 0.04]);  daspect(ax, [1 cosd(c(1)) 1]);  xlabel(ax, 'longitude [deg]');  ylabel(ax, 'latitude [deg]');
 title(ax, sprintf('Notional Site (fictional): fence seen from 3 invented points (blue): green %.0f %%, red = not seen; light green = ground in sight', v.route_pct));
 annotation(f, 'textbox', [0.01 0.005 0.98 0.05], 'String', v.note, 'EdgeColor', 'none', 'FontSize', 7);

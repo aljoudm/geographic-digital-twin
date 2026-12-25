@@ -20,7 +20,7 @@ if isempty(limits)
     lo = s(max(1, ceil(0.01 * n)));  hi = s(max(1, ceil(0.99 * n)));
 else
     if numel(limits) ~= 2 || ~all(isfinite(limits)) || limits(2) <= limits(1) || limits(1) < 0 || limits(2) > 1
-        error('sitetwin:imagery:contrastLimits', 'ContrastLimits must be [lo hi] with 0 <= lo < hi <= 1 (luminance of the picture, 0..1).');
+        error('sitetwin:enhanceContrast:contrastLimits', 'ContrastLimits must be [lo hi] with 0 <= lo < hi <= 1 (luminance of the picture, 0..1).');
     end
     lo = limits(1);  hi = limits(2);
 end

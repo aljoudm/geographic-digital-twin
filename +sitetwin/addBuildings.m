@@ -1,8 +1,8 @@
-function site = buildings(site, opts)
-%BUILDINGS  Building footprints from OpenStreetMap (Overpass), with a height for each: the height tag if there is one.
-%   site = sitetwin.buildings(site)                    footprints in the boundary box plus 500 m
-%   site = sitetwin.buildings(site, Margin=1000, DefaultHeight=8)
-%   site = sitetwin.buildings(site, BuildingsFile="saved.json")    a saved Overpass answer instead of the internet
+function site = addBuildings(site, opts)
+%ADDBUILDINGS  Building footprints from OpenStreetMap (Overpass), with a height for each: the height tag if there is one.
+%   site = sitetwin.addBuildings(site)                    footprints in the boundary box plus 500 m
+%   site = sitetwin.addBuildings(site, MarginM=1000, DefaultHeight=8)
+%   site = sitetwin.addBuildings(site, BuildingsFile="saved.json")    a saved Overpass answer instead of the internet
 %
 %   Height of each building, in this order:
 %     "tag"                       the OSM height tag (a number, metres; "12", "12.5", "12 m" are read)
@@ -10,17 +10,17 @@ function site = buildings(site, opts)
 %     "default [ASSUMED]"         DefaultHeight (default 6 m): an ASSUMPTION, used when neither tag exists or the tag is not a number
 %   Every assumed height is marked in height_source and counted; figures and the viewer print the count.
 %   MaxAreaM2 (default Inf = nothing left out): footprints larger than this are not kept (a walled compound drawn as one polygon is not one building);
-%   site.buildings.left_out lists their ids and the note says how many.
+%   site.buildings.leftOut lists their ids and the note says how many.
 %
-%   Output site.buildings: footprints (struct array: id, lat, lon, height_m, height_source, kind), count, n_tag,
-%   n_levels, n_default, bbox, available, fromCache, endpoint, default_height_m, level_height_m, attribution, note.
+%   Output site.buildings: footprints (struct array: id, lat, lon, height_m, height_source, kind), count, nTag,
+%   nLevels, nDefault, bbox, available, fromCache, endpoint, default_height_m, level_height_m, attribution, note.
 %   Footprints that are not closed or have fewer than 3 vertices are dropped. Only buildings mapped as ways are read:
 %   buildings mapped as multipolygon relations (large or complex ones) are NOT included, and parts (building:part)
 %   are not read. OpenStreetMap is incomplete in many places (in a desert it may hold no building at all).
 %   If the server cannot be reached a warning is given and the list is empty (available=false).
 arguments
     site (1,1) struct
-    opts.Margin (1,1) double {mustBeNonnegative} = 500
+    opts.MarginM (1,1) double {mustBeNonnegative} = 500
     opts.DefaultHeight (1,1) double {mustBePositive} = 6
     opts.LevelHeight (1,1) double {mustBePositive} = 3
     opts.BuildingsFile (1,1) string = ""
@@ -34,19 +34,19 @@ arguments
     opts.Verbose (1,1) logical = true
 end
 ring = site.boundary.ring;  ky = 111195;
-mLat = opts.Margin / ky;  mLon = opts.Margin / (ky * cosd(mean(ring(:, 1))));
+mLat = opts.MarginM / ky;  mLon = opts.MarginM / (ky * cosd(mean(ring(:, 1))));
 bb = [min(ring(:,1)) - mLat, min(ring(:,2)) - mLon, max(ring(:,1)) + mLat, max(ring(:,2)) + mLon];
 bb = round(bb * 1e5) / 1e5;
 
 B.footprints = emptyFootprints();
-B.count = 0;  B.n_tag = 0;  B.n_levels = 0;  B.n_default = 0;
+B.count = 0;  B.nTag = 0;  B.nLevels = 0;  B.nDefault = 0;
 B.bbox = bb;  B.available = false;  B.fromCache = false;  B.endpoint = "";
 B.default_height_m = opts.DefaultHeight;  B.level_height_m = opts.LevelHeight;
 B.attribution = sitetwin.internal.attribution("osm_buildings");
 B.note = "";
 
 if opts.BuildingsFile ~= ""
-    if ~isfile(opts.BuildingsFile), error('sitetwin:buildings:input', 'BuildingsFile not found: %s', opts.BuildingsFile); end
+    if ~isfile(opts.BuildingsFile), error('sitetwin:addBuildings:input', 'BuildingsFile not found: %s', opts.BuildingsFile); end
     txt = sitetwin.internal.readText(opts.BuildingsFile);
     B.endpoint = "file: " + opts.BuildingsFile;
 else
@@ -58,7 +58,7 @@ else
     else
         [txt, ep, lastMsg] = sitetwin.internal.overpassQuery(q, opts);
         if isempty(txt)
-            warning('sitetwin:buildings:unavailable', ['Buildings could not be downloaded from any Overpass endpoint (%s). ' ...
+            warning('sitetwin:addBuildings:unavailable', ['Buildings could not be downloaded from any Overpass endpoint (%s). ' ...
                 'Continuing with an EMPTY building list. Last error: %s'], strjoin(opts.Endpoints, ", "), lastMsg);
             B.note = "Buildings: the download failed; the list is empty.";
             site.buildings = B;  return
@@ -72,18 +72,18 @@ nLeft = 0;
 if isfinite(opts.MaxAreaM2) && ~isempty(fp)
     arM = zeros(numel(fp), 1);
     for q = 1:numel(fp), kx_ = ky * cosd(mean(fp(q).lat));  arM(q) = polyarea((fp(q).lon - mean(fp(q).lon)) * kx_, (fp(q).lat - mean(fp(q).lat)) * ky);  end
-    big = arM > opts.MaxAreaM2;  nLeft = nnz(big);  B.left_out = [fp(big).id]';  fp = fp(~big);
+    big = arM > opts.MaxAreaM2;  nLeft = nnz(big);  B.leftOut = [fp(big).id]';  fp = fp(~big);
 end
 B.footprints = fp;
 B.count = numel(fp);
 src = strings(1, 0);  if ~isempty(fp), src = [fp.height_source]; end
-B.n_tag = nnz(src == "tag");  B.n_levels = nnz(startsWith(src, "levels"));  B.n_default = nnz(startsWith(src, "default"));
+B.nTag = nnz(src == "tag");  B.nLevels = nnz(startsWith(src, "levels"));  B.nDefault = nnz(startsWith(src, "default"));
 B.available = true;
 if B.count == 0
     B.note = "Buildings: none in OpenStreetMap inside the area (" + sprintf('%.4f..%.4f N, %.4f..%.4f E', bb(1), bb(3), bb(2), bb(4)) + ").";
 else
     B.note = sprintf('Buildings: %d from OpenStreetMap; height from the tag for %d, ASSUMED for %d (levels x %g m: %d, default %g m: %d).', ...
-        B.count, B.n_tag, B.n_levels + B.n_default, opts.LevelHeight, B.n_levels, opts.DefaultHeight, B.n_default);
+        B.count, B.nTag, B.nLevels + B.nDefault, opts.LevelHeight, B.nLevels, opts.DefaultHeight, B.nDefault);
 end
 if nLeft > 0, B.note = string(B.note) + string(sprintf(' %d footprint(s) larger than %g m2 left out (a compound, not one building).', nLeft, opts.MaxAreaM2)); end
 site.buildings = B;
@@ -95,7 +95,7 @@ function fp = parseBuildings(txt, defH, lvlH)
 fp = emptyFootprints();
 if isempty(txt), return, end
 d = jsondecode(txt);
-if ~isfield(d, 'elements'), error('sitetwin:buildings:badReply', 'No "elements" field.'); end
+if ~isfield(d, 'elements'), error('sitetwin:addBuildings:badReply', 'No "elements" field.'); end
 els = d.elements;  n = numel(els);
 out = repmat(emptyFootprints(1), n, 1);  keep = false(n, 1);
 for k = 1:n

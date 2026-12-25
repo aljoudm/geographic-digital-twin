@@ -20,10 +20,10 @@ for e = 1:numel(opts.Endpoints)
                 end
                 dd = jsondecode(t);
                 if isfield(dd, 'remark') && contains(string(dd.remark), ["runtime error" "timed out" "out of memory"], 'IgnoreCase', true)
-                    error('sitetwin:roads:serverRemark', 'Server remark: %s', string(dd.remark));
+                    error('sitetwin:overpassQuery:serverRemark', 'Server remark: %s', string(dd.remark));
                 end
                 if ~isfield(dd, 'elements')
-                    error('sitetwin:roads:badReply', 'Reply has no "elements" field.');
+                    error('sitetwin:overpassQuery:badReply', 'Reply has no "elements" field.');
                 end
                 txt = t;  ep = opts.Endpoints(e) + " (" + method + ")";
                 return

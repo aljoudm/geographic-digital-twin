@@ -4,7 +4,7 @@ function writeText(file, txt)
 %   with a UTF-8 file and precision 'char' the characters are encoded properly.
 fid = fopen(file, 'w', 'n', 'UTF-8');
 if fid < 0
-    error('sitetwin:io:write', 'Cannot write %s', file);
+    error('sitetwin:writeText:write', 'Cannot write %s', file);
 end
 c = onCleanup(@() fclose(fid));
 fwrite(fid, txt, 'char');

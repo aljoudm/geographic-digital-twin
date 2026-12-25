@@ -13,11 +13,11 @@ C = [37.7310 -119.6370];  Rad = 600;
 [demF, orthoF] = fetch_us_open_data([37.7195 -119.6510 37.7425 -119.6230], proofDir, "el_capitan");
 credit = "Imagery: USDA National Agriculture Imagery Program (NAIP), 2022, via the USGS National Map (public domain). Terrain: USGS 3D Elevation Program (3DEP), 1 m lidar DEM (public domain).";
 % ---- option 1: free global data
-s1 = sitetwin.build('Center', C, 'Radius', Rad, 'RoadSearchM', 500, 'RoadClasses', "all", 'CacheDir', cacheDir, 'Margin', 0.0045);
+s1 = sitetwin.build('Center', C, 'Radius', Rad, 'RoadSearchM', 500, 'RoadClasses', "all", 'CacheDir', cacheDir, 'MarginDeg', 0.0045);
 s1 = sitetwin.addImagery(s1, Provider="sentinel2", CacheDir=cacheDir, Verbose=false);
 sitetwin.save(s1, fullfile(fig, 'proof_option1_site.mat'));
 % ---- option 2: your own files, same boundary
-s2 = sitetwin.build('Center', C, 'Radius', Rad, 'RoadSearchM', 500, 'RoadClasses', "all", 'CacheDir', cacheDir, 'Margin', 0.0045, ...
+s2 = sitetwin.build('Center', C, 'Radius', Rad, 'RoadSearchM', 500, 'RoadClasses', "all", 'CacheDir', cacheDir, 'MarginDeg', 0.0045, ...
     'TerrainOptions', {'TerrainFile', demF, 'TerrainAttribution', "Terrain: USGS 3D Elevation Program (3DEP), 1 m lidar DEM (public domain)."});
 s2 = sitetwin.addImagery(s2, File=orthoF, Attribution="Imagery: USDA National Agriculture Imagery Program (NAIP), 2022, via the USGS National Map (public domain).", Licence="public domain (US Government work)");
 sitetwin.save(s2, fullfile(fig, 'proof_option2_site.mat'));

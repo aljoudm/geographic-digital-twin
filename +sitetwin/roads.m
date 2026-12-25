@@ -1,7 +1,7 @@
 function r = roads(region, opts)
 %ROADS  Roads inside a bounding box from OpenStreetMap (Overpass API), with a download cache.
 %   r = sitetwin.roads([S W N E])                    main roads only (default)
-%   r = sitetwin.roads(b, Margin=0.05)               b from sitetwin.boundary; Margin [deg] widens the box
+%   r = sitetwin.roads(b, MarginDeg=0.05)               b from sitetwin.boundary; MarginDeg [deg] widens the box
 %   r = sitetwin.roads(bb, Classes="all")            every highway=* way
 %   r = sitetwin.roads(bb, Classes=["primary" "track"])
 %   r = sitetwin.roads(bb, RoadsFile="saved.json")   read a saved Overpass JSON instead of the internet
@@ -23,7 +23,7 @@ function r = roads(region, opts)
 arguments
     region
     opts.Classes (1,:) string = "major"
-    opts.Margin (1,1) double {mustBeNonnegative} = 0
+    opts.MarginDeg (1,1) double {mustBeNonnegative} = 0
     opts.CacheDir (1,1) string = sitetwin.internal.defaultCache()
     opts.RoadsFile (1,1) string = ""
     % Public instances from the OpenStreetMap wiki (Overpass_API, checked 24 Dec 2026): private.coffee states
@@ -39,7 +39,7 @@ end
 major = ["motorway" "trunk" "primary" "secondary" "tertiary" ...
          "motorway_link" "trunk_link" "primary_link" "secondary_link" "tertiary_link"];
 bb = sitetwin.internal.toBBox(region);
-bb = [bb(1) - opts.Margin, bb(2) - opts.Margin, bb(3) + opts.Margin, bb(4) + opts.Margin];
+bb = [bb(1) - opts.MarginDeg, bb(2) - opts.MarginDeg, bb(3) + opts.MarginDeg, bb(4) + opts.MarginDeg];
 bb = [max(bb(1), -90) max(bb(2), -180) min(bb(3), 90) min(bb(4), 180)];
 bb = round(bb * 1e5) / 1e5;                                  % same numbers in the query and in the cache name
 

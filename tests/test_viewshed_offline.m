@@ -63,7 +63,7 @@ rows(end+1) = mkrow('viewshed: per-observer table', '3 rows; same percentages as
 inB = inpolygon(LO, LA, Sh.boundary.ring(:, 2), Sh.boundary.ring(:, 1));
 rows(end+1) = mkrow('viewshed: area percentage', 'mean of visible over the cells inside the boundary', sprintf('%.4f vs %.4f', vu.area_pct, 100 * mean(vu.visible(inB))), abs(vu.area_pct - 100 * mean(vu.visible(inB))) < 1e-9);
 T = Sh.route;  w = zeros(height(T), 1);  w(1:end-1) = diff(T.s_m) / 2;  w(2:end) = w(2:end) + diff(T.s_m) / 2;
-rows(end+1) = mkrow('viewshed: route percentage is by length', 'sum(length x visible) / total length', sprintf('%.4f vs %.4f', vu.route_pct, 100 * sum(w .* vu.route_visible) / sum(w)), abs(vu.route_pct - 100 * sum(w .* vu.route_visible) / sum(w)) < 1e-9 && numel(vu.route_visible) == height(T));
+rows(end+1) = mkrow('viewshed: route percentage is by length', 'sum(length x visible) / total length', sprintf('%.4f vs %.4f', vu.route_pct, 100 * sum(w .* vu.routeVisible) / sum(w)), abs(vu.route_pct - 100 * sum(w .* vu.routeVisible) / sum(w)) < 1e-9 && numel(vu.routeVisible) == height(T));
 vf = sitetwin.viewshed(mkSite(zeros(ny, nx)), [lat(61) lon(101)], 2, 5000, Curvature=false);
 rows(end+1) = mkrow('viewshed: flat ground, route and area fully visible', '100 % and 100 %', sprintf('%.2f %%, %.2f %%', vf.area_pct, vf.route_pct), vf.area_pct == 100 && vf.route_pct == 100);
 vr = sitetwin.viewshed(mkSite(zeros(ny, nx)), [lat(61) lon(101)], 2, 300, Curvature=false);

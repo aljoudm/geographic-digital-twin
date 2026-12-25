@@ -5,7 +5,7 @@
 %   Rules (the same for both):
 %     observation points: 8 invented points on a circle of radius 1500 m around the middle of the fence, at bearings 0,45,...,315 degrees,
 %       eye 2 m above the ground, range 3000 m; a point of the fence counts as seen if it is visible from at least one point (sitetwin.viewshed).
-%     stream crossings: crossings of the computed stream lines (sitetwin.streams, 0.5 km2) with the fence line.
+%     stream crossings: crossings of the computed stream lines (sitetwin.addStreams, 0.5 km2) with the fence line.
 %     land cover along the fence: the WorldCover class of the 10 m pixel at every 20 m route point.
 %     access road: ends on the first public road or track it meets (layout_contents.m).
 %   Terrain: Copernicus DEM GLO-30. Roads: OpenStreetMap contributors, ODbL. Imagery: Sentinel-2. Land cover: ESA WorldCover 2021 (CC BY 4.0).
@@ -19,8 +19,8 @@ for q = 1:2
     k = files(q);
     site = sitetwin.build('Boundary', fullfile(here, sprintf('outline_%d.csv', k)), 'RoadClasses', "all", 'Verbose', false, args{:});
     site = sitetwin.addImagery(site, 'Provider', "sentinel2", 'Verbose', false, args{:});
-    site = sitetwin.landcover(site, 'Verbose', false, args{:});
-    site = sitetwin.streams(site);
+    site = sitetwin.addLandcover(site, 'Verbose', false, args{:});
+    site = sitetwin.addStreams(site);
     ring = site.boundary.ring;  lat0 = mean(ring(:,1));  lon0 = mean(ring(:,2));  kx = ky * cosd(lat0);
     xy = @(la, lo) [(lo - lon0) * kx, (la - lat0) * ky];
     CT = readtable(fullfile(here, sprintf('outline_%d_contents.csv', k)), 'TextType', 'string');
@@ -80,16 +80,21 @@ for q = 1:2, x_ = double(Sx{q}.imagery.rgb) / 255;  Yp = [Yp; reshape(0.2126 * x
 Yp = sort(Yp);  limPaper = [Yp(ceil(0.01 * numel(Yp))), Yp(ceil(0.99 * numel(Yp)))];
 posRows = strings(0, 1);  mapFiles = strings(1, 2);
 for q = 1:2
-    sq = Sx{q};  sq.imagery = sitetwin.internal.applyContrast(sq.imagery, limPaper);
-    a_ = string(sq.attribution(:));  a_(startsWith(a_, "Imagery:")) = sq.imagery.attribution;  sq.attribution = a_;
+    sq = sitetwin.addImagery(Sx{q}, 'Provider', "sentinel2", 'Contrast', "strong", 'ContrastLimits', limPaper, 'Verbose', false, args{:});     % the public options; the same scene comes from the cache
     mapFiles(q) = fullfile(paperDir, sprintf('layout_%s_map.png', names(q)));
     pos = paperMap(sq, Cx{q}, save_obs{q}, hf, mapFiles(q));
     posRows = [posRows; compose("%s,%s,%.4f,%.4f", names(q), pos.names(:), pos.xy(:,1), pos.xy(:,2))]; %#ok<AGROW>
     fprintf('Layout %s: contrast limits %.3f %.3f, channels limited on %.2f %% of the pixels\n', names(q), sq.imagery.contrast.limits, sq.imagery.contrast.clippedChannelPct);
 end
 writelines(["layout,item,x_fraction_of_width_from_left,y_fraction_of_height_from_top"; posRows], fullfile(paperDir, 'layout_marker_positions.csv'));
-F3 = figure('Visible', 'off', 'Units', 'inches', 'Position', [1 1 14.2 3.45], 'Color', 'w');  tl3 = tiledlayout(F3, 1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-for q = 1:2, ax = nexttile(tl3);  imshow(imread(mapFiles(q)), 'Parent', ax);  title(ax, "Layout " + names(q), 'FontSize', 11);  end
+% the two maps side by side in a figure that is exactly as large as its content (maps at 300 dpi, no empty band between them)
+wPx = size(imread(mapFiles(1)), 2);  wIn = wPx / 300;  gapIn = 0.12;  mIn = 0.05;  tIn = 0.22;
+F3 = figure('Visible', 'off', 'Units', 'inches', 'Position', [1 1 2 * wIn + gapIn + 2 * mIn, wIn + tIn + 2 * mIn], 'Color', 'w');
+for q = 1:2
+    x = mIn + (q - 1) * (wIn + gapIn);
+    ax = axes(F3, 'Units', 'inches', 'Position', [x mIn wIn wIn]);  imshow(imread(mapFiles(q)), 'Parent', ax);
+    annotation(F3, 'textbox', 'Units', 'inches', 'Position', [x mIn + wIn wIn tIn], 'String', "Layout " + names(q), 'EdgeColor', 'none', 'FontSize', 10, 'FontWeight', 'bold', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
+end
 exportgraphics(F3, fullfile(paperDir, 'layouts_A_B_top.png'), 'Resolution', 300);  close(F3);
 for q = 1:2, view3dPic(Sx{q}, Cx{q}, names(q), note, fullfile(figDir, sprintf('notional_layout_%s_3d.png', names(q)))); end
 fprintf('pictures in %s\n', figDir);

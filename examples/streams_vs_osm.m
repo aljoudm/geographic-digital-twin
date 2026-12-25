@@ -1,7 +1,7 @@
-%STREAMS_VS_OSM  Computed streams (sitetwin.streams) against the waterways of OpenStreetMap, in both directions. Tuwaiq box.
+%STREAMS_VS_OSM  Computed streams (sitetwin.addStreams) against the waterways of OpenStreetMap, in both directions. Tuwaiq box.
 %   RULE (written before the first run, nothing tuned afterwards, one run):
 %     box        the terrain box of figures/tuwaiq_s2_site.mat (built by ex_tuwaiq.m / ex_imagery_s2.m)
-%     computed   sitetwin.streams(site) with its default threshold (0.5 km2 upstream area)
+%     computed   sitetwin.addStreams(site) with its default threshold (0.5 km2 upstream area)
 %     OSM        every way with a waterway tag inside the box (Overpass, out geom)
 %     tolerance  D = 100 m (about three grid cells); both lines are sampled every 10 m
 %     A          share of the computed length that lies within D of an OSM waterway
@@ -12,7 +12,7 @@
 here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(root);
 figDir = fullfile(root, 'figures');
 site = sitetwin.load(fullfile(figDir, 'tuwaiq_s2_site.mat'));
-site = sitetwin.streams(site);
+site = sitetwin.addStreams(site);
 bb = site.terrain.bbox;  D = 100;  ky = 111195;  kx = ky * cosd(mean(bb([1 3])));
 q = sprintf('[out:json][timeout:60];way["waterway"](%.5f,%.5f,%.5f,%.5f);out geom tags;', bb(1), bb(2), bb(3), bb(4));
 cacheF = fullfile(tempdir, 'sitetwin_cache', 'osm_waterways_tuwaiq.json');
@@ -47,12 +47,15 @@ writetable(table(["A: computed within D of an OSM waterway"; "B: OSM waterway wi
     'VariableNames', {'measure', 'percent', 'percent_null_one_shift_1km_east_1km_north', 'tolerance_m', 'computed_km', 'osm_km', 'computed_lines', 'osm_ways'}), fullfile(outDir, 'streams_vs_osm.csv'));
 fg = figure('Visible', 'off', 'Position', [50 50 1300 1000], 'Color', 'w');  ax = axes(fg);  hold(ax, 'on');
 im = site.imagery;  ib = im.bbox;  image(ax, [ib(2) ib(4)], [ib(3) ib(1)], im.rgb);  set(ax, 'YDir', 'normal');
-for k = 1:numel(C), plot(ax, C{k}(:,1), C{k}(:,2), '-', 'Color', [0.2 0.6 1], 'LineWidth', 1.2); end
-for k = 1:numel(W), plot(ax, W{k}(:,1), W{k}(:,2), '-', 'Color', [1 0.2 0.1], 'LineWidth', 2.2); end
-h1 = plot(ax, NaN, NaN, '-', 'Color', [0.2 0.6 1], 'LineWidth', 2);  h2 = plot(ax, NaN, NaN, '-', 'Color', [1 0.2 0.1], 'LineWidth', 2);
+% OpenStreetMap first, as a wide light line; the computed streams on top as a thin dark line, so that both can be seen where they agree.
+% Colours: Okabe-Ito orange and blue; they differ in lightness as well, so they stay apart in greyscale.
+cOsm = [0.96 0.78 0.26];  cCalc = [0.0 0.2 0.6];
+for k = 1:numel(W), plot(ax, W{k}(:,1), W{k}(:,2), '-', 'Color', cOsm, 'LineWidth', 5); end
+for k = 1:numel(C), plot(ax, C{k}(:,1), C{k}(:,2), '-', 'Color', cCalc, 'LineWidth', 1.1); end
+h2 = plot(ax, NaN, NaN, '-', 'Color', cOsm, 'LineWidth', 5);  h1 = plot(ax, NaN, NaN, '-', 'Color', cCalc, 'LineWidth', 1.5);
 legend(ax, [h1 h2], {'computed streams (not observed)', 'OpenStreetMap waterways'}, 'Location', 'northwest', 'Color', [1 1 1]);      % the handles say which line is which
 axis(ax, [bb(2) bb(4) bb(1) bb(3)]);  daspect(ax, [1 cosd(mean(bb([1 3]))) 1]);  xlabel(ax, 'longitude [deg]');  ylabel(ax, 'latitude [deg]');
-title(ax, sprintf('Computed streams against OpenStreetMap waterways (Tuwaiq box). Within %d m: computed %.0f %% near OSM, OSM %.0f %% near computed', D, A, B), 'FontSize', 10);
+title(ax, 'Computed streams and OpenStreetMap waterways, Tuwaiq box', 'FontSize', 12);
 annotation(fg, 'textbox', [0.01 0.005 0.98 0.06], 'String', {'OpenStreetMap is not complete: unmapped dry valleys do not mean the computed lines are wrong. Computed from the 30 m Copernicus DEM, default threshold, no tuning.', char(strjoin(string(site.attribution(:))', ' | '))}, 'EdgeColor', 'none', 'FontSize', 7, 'Interpreter', 'none', 'VerticalAlignment', 'bottom');
 exportgraphics(fg, fullfile(figDir, 'streams_vs_osm.png'), 'Resolution', 300);  close(fg);
 

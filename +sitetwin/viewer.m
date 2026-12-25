@@ -11,8 +11,8 @@ function out = viewer(site, opts)
 %   Click or tap a point to read latitude, longitude, height and slope. Buttons: reset view, top view, image,
 %   boundary and roads on/off, a layer overlay, and the vertical scale (shown as xN). The camera cannot go under the ground.
 %   More detail near the site (30 m grid) and less far away (every CoarseStride-th grid point).
-%   If the site has them, the page also shows streams (sitetwin.streams: COMPUTED from the DEM, not observed; a note says so),
-%   buildings (sitetwin.buildings; extruded footprints, warm colour = ASSUMED height) and land cover (sitetwin.landcover;
+%   If the site has them, the page also shows streams (sitetwin.addStreams: COMPUTED from the DEM, not observed; a note says so),
+%   buildings (sitetwin.addBuildings; extruded footprints, warm colour = ASSUMED height) and land cover (sitetwin.addLandcover;
 %   a button swaps the image for the classes, with a legend). Each has a switch in the panel.
 %   Real limit: the terrain is the 30 m Copernicus DEM; cliffs steeper than the grid are smoothed.
 %
@@ -31,7 +31,7 @@ function out = viewer(site, opts)
 %   Options: Mode ("window" | "browser" | "none"), File (default: sitetwin_viewer.html in the temporary folder),
 %   Title, Theme ("light"|"dark"), VerticalExaggeration (start value), Imagery ("auto"|"none"), CoarseStride (4),
 %   DetailRadius (metres around the boundary middle in full detail; default 1.35 x boundary half-size + 500),
-%   MaxLayerCells (700000), MaxTexture (8192 pixels: the picture is shrunk only above this), Process (true; false = show the image exactly as given), Benchmark (the page orbits for 4 s and reports its frame rate).
+%   MaxLayerCells (700000), MaxTexture (8192 pixels: the picture is shrunk only above this), Process (true; false = show the image exactly as given).
 %   Style="photo": a photograph look. Very weak relief shading (the picture already holds real shadows), a sky gradient, light haze, a 33 degree lens
 %   (about 40 mm), a low aerial start view, boundary, roads and streams switched off at the start (the tick boxes bring them back), and zoom stops when
 %   one image pixel would cover more than 2 screen pixels (the panel then says the data ends there). Use addImagery(..., SharpenAmount=0.15) for little sharpening.
@@ -47,7 +47,6 @@ arguments
     opts.CoarseStride (1,1) double {mustBeInteger, mustBePositive} = 4
     opts.DetailRadius (1,1) double = NaN
     opts.MaxLayerCells (1,1) double = 700e3
-    opts.Benchmark (1,1) logical = false
     opts.Online (1,1) logical = false
     opts.TileProvider (1,1) string {mustBeMember(opts.TileProvider, ["eox" "esri" "custom"])} = "eox"
     opts.TileUrl (1,1) string = ""
@@ -55,7 +54,7 @@ arguments
     opts.MaxTileZoom (1,1) double = NaN
     opts.Process (1,1) logical = true
     opts.MaxTexture (1,1) double = 8192
-    opts.Style (1,1) string {mustBeMember(opts.Style, ["standard" "photo"])} = "standard"     % "photo": see the paragraph on the photo look
+    opts.Style (1,1) string {mustBeMember(opts.Style, ["realistic" "photo"])} = "realistic"     % "photo": see the paragraph on the photo look
     opts.Tiles (1,1) string {mustBeMember(opts.Tiles, ["auto" "on" "off"])} = "auto"
     opts.MaxTileMB (1,1) double = 60
 end
@@ -126,7 +125,7 @@ if ~isempty(im) && ~isempty(im.rgb)
         rgb = imresize(rgb, lim / max(size(rgb, 1), size(rgb, 2)), 'bilinear', 'Antialiasing', true);
     end
     prov = "";  if isfield(im, 'provider'), prov = string(im.provider); end
-    dt = "";  if isfield(im, 'scene'), dt = string(im.scene.date);  if isfinite(im.scene.sun_elevation), sun = [im.scene.sun_azimuth im.scene.sun_elevation]; end, end
+    dt = "";  if isfield(im, 'scene') && ~isempty(im.scene), dt = string(im.scene.date);  if isfinite(im.scene.sun_elevation), sun = [im.scene.sun_azimuth im.scene.sun_elevation]; end, end
     imgInfo = struct('provider', char(prov), 'date', char(dt), 'native_mpp', im.mPerPixel(1), ...
         'texture_mpp', (ib(3) - ib(1)) * 111195 / size(rgbFull, 1), 'width', size(rgbFull, 2), 'height', size(rgbFull, 1));
 else
@@ -193,7 +192,7 @@ if isempty(bld), att = att(~startsWith(att, 'Buildings:')); end
 if kind == "imagery" && isfield(im, 'attribution'), att = unique([att; cellstr(string(im.attribution))], 'stable'); end
 
 S = struct();
-S.about = aboutHtml_();  S.photo = opts.Style == "photo";  S.title = char(opts.Title);  S.theme = char(opts.Theme);  S.bench = opts.Benchmark;
+S.about = aboutHtml_();  S.photo = opts.Style == "photo";  S.title = char(opts.Title);  S.theme = char(opts.Theme);  S.bench = isappdata(0, 'sitetwinViewerBenchmark');          % set only by sitetwin.internal.viewerBenchmark
 S.nx = nx;  S.ny = ny;  S.kx = kx;  S.ky = ky;  S.lat0 = lat0;  S.lon0 = lon0;
 S.lat_n = lat(1);  S.lat_s = lat(end);  S.lon_w = lon(1);  S.lon_e = lon(end);
 S.zmin = zmin;  S.zrange = zr;  S.dem = dem;  S.half = half;

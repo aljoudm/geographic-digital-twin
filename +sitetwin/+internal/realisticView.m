@@ -21,7 +21,7 @@ if isnan(W), W = max(1.5 * half, 1500); end
 if o.Photo && isnan(o.Window), W = min([max(abs(Xall)) max(abs(Yall))]);  end    % photo: use ALL the terrain, the camera decides what is in the picture
 ri = find(abs(Yall) <= W);  ci = find(abs(Xall) <= W);
 if numel(ri) < 3 || numel(ci) < 3
-    error('sitetwin:view3d:window', 'The window (%g m) leaves fewer than 3 terrain rows or columns.', W);
+    error('sitetwin:realisticView:window', 'The window (%g m) leaves fewer than 3 terrain rows or columns.', W);
 end
 ph = o.Photo;
 stride = max(1, ceil(sqrt(numel(ri) * numel(ci) / (ph * 2.5e6 + ~ph * 8e5))));
@@ -47,7 +47,7 @@ end
 lcLegend = [];
 if o.Landcover
     if ~isfield(site, 'landcover') || isempty(site.landcover)
-        error('sitetwin:view3d:landcover', 'Landcover=true needs site.landcover (run site = sitetwin.landcover(site) first).');
+        error('sitetwin:realisticView:landcover', 'Landcover=true needs site.landcover (run site = sitetwin.addLandcover(site) first).');
     end
     [lcRGB, lcLegend] = sitetwin.internal.landcoverImage(site.landcover, lat(ri), lon(ci), h, w);
     base = 0.40 * base + 0.60 * lcRGB;
@@ -63,7 +63,7 @@ if o.ColorBy ~= ""
 end
 dxm = abs(mean(diff(Xall(ci))));  dym = abs(mean(diff(Yall(ri))));
 sunAz = o.SunAzimuth;  sunAlt = o.SunAltitude;
-if processed && isfield(imagery, 'scene') && isfinite(imagery.scene.sun_elevation) && sunAz == 300 && sunAlt == 30
+if processed && isfield(imagery, 'scene') && ~isempty(imagery.scene) && isfinite(imagery.scene.sun_elevation) && sunAz == 300 && sunAlt == 30
     sunAz = imagery.scene.sun_azimuth;  sunAlt = imagery.scene.sun_elevation;      % light from where the picture was lit
 end
 hs = sitetwin.internal.hillshade(Z, dxm, dym, sunAz, sunAlt);
@@ -327,7 +327,7 @@ end
 
 function checkLayer(L, name)
 if ~isfield(L, name)
-    error('sitetwin:view3d:layer', 'No layer named "%s". Layers available: %s.', name, strjoin(string(fieldnames(L))', ', '));
+    error('sitetwin:realisticView:layer', 'No layer named "%s". Layers available: %s.', name, strjoin(string(fieldnames(L))', ', '));
 end
 end
 

@@ -61,7 +61,7 @@ try, sitetwin.length3d(Sz, [1 2]); id = 'none'; catch e, id = e.identifier; end
 rows(end+1) = mkrow('length3d: a single point', 'sitetwin:length3d:input', id, strcmp(id, 'sitetwin:length3d:input'));
 lastwarn('');  ro = sitetwin.length3d(Sz, [lat(80) lon(1); lat(80) lon(160) + 0.1]);
 [~, wid] = lastwarn;
-rows(end+1) = mkrow('length3d: line leaves the grid', 'warning, outside points counted', sprintf('%s, %d outside', wid, ro.points_outside_grid), strcmp(wid, 'sitetwin:length3d:outside') && ro.points_outside_grid > 0);
+rows(end+1) = mkrow('length3d: line leaves the grid', 'warning, outside points counted', sprintf('%s, %d outside', wid, ro.pointsOutsideGrid), strcmp(wid, 'sitetwin:length3d:outside') && ro.pointsOutsideGrid > 0);
 rows(end+1) = mkrow('length3d: states the DEM limit', 'text mentions the 30 m DEM and a lower bound', char(r5.limit), contains(r5.limit, "30 m DEM") && contains(r5.limit, "at least"));
 end
 

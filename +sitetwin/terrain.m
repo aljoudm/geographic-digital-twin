@@ -1,7 +1,7 @@
 function t = terrain(region, opts)
 %TERRAIN  Height grid from Copernicus DEM GLO-30 tiles for a bounding box plus margin.
 %   t = sitetwin.terrain(b)                     b from sitetwin.boundary, or a vector [S W N E]
-%   t = sitetwin.terrain(b, Margin=0.05, CacheDir="...")
+%   t = sitetwin.terrain(b, MarginDeg=0.05, CacheDir="...")
 %
 %   Any number of 1x1 degree tiles is downloaded (once; cached) and joined into one grid.
 %   N/S and E/W tile names are handled. Between 50 N and 50 S only, because beyond that the
@@ -12,7 +12,7 @@ function t = terrain(region, opts)
 %   survey or lidar grid can be much finer. Give its attribution with TerrainAttribution. Very fine grids are big:
 %   17 km x 17 km at 1 m is 290 million cells.
 %
-%   Margin [deg] is the context kept around the box. It is never smaller than RoadMaxDistM metres
+%   MarginDeg [deg] is the context kept around the box. It is never smaller than RoadSearchM metres
 %   (default 3000), so that a distance-to-road layer has terrain cells up to that distance from the box.
 %
 %   Output: Z (single, rows north to south), lat (column, descending), lon (row, ascending),
@@ -20,8 +20,8 @@ function t = terrain(region, opts)
 %   nDownloaded, spacing_deg, cacheDir, attribution.
 arguments
     region
-    opts.Margin (1,1) double {mustBeNonnegative} = 0.05
-    opts.RoadMaxDistM (1,1) double {mustBePositive} = 3000
+    opts.MarginDeg (1,1) double {mustBeNonnegative} = 0.05
+    opts.RoadSearchM (1,1) double {mustBePositive} = 3000
     opts.CacheDir (1,1) string = sitetwin.internal.defaultCache()
     opts.BaseUrl (1,1) string = "https://copernicus-dem-30m.s3.amazonaws.com"
     opts.Timeout (1,1) double = 300
@@ -33,7 +33,7 @@ arguments
 end
 d = 1/3600;
 bb = sitetwin.internal.toBBox(region);
-[aoi, mLat, mLon] = sitetwin.internal.aoiFor(bb, opts.Margin, opts.RoadMaxDistM);
+[aoi, mLat, mLon] = sitetwin.internal.aoiFor(bb, opts.MarginDeg, opts.RoadSearchM);
 if opts.TerrainFile ~= ""
     t = fromFile(opts.TerrainFile, aoi, mLat, mLon, opts.TerrainAttribution);
     return
@@ -60,7 +60,7 @@ for i = 1:numel(latT)
             [~, got] = sitetwin.internal.fetchFile(url, f, Timeout=opts.Timeout, MaxAttempts=opts.MaxAttempts, ...
                 RetryPause=opts.RetryPause, Verbose=opts.Verbose);
         catch err
-            if err.identifier == "sitetwin:download:notFound"
+            if err.identifier == "sitetwin:fetchFile:notFound"
                 error('sitetwin:terrain:noTile', ...
                     ['No terrain tile %s exists. Copernicus GLO-30 has no tile where the land is entirely sea, so this area ' ...
                      '(or part of it) is outside coverage: lat %.3f..%.3f, lon %.3f..%.3f.'], name, aoi(1), aoi(3), aoi(2), aoi(4));

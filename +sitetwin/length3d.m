@@ -10,7 +10,7 @@ function r = length3d(site, line, opts)
 %   radius 6371008.8 m, as s_m of the route).
 %
 %   Output: map_length_m, length3d_m, excess_m, ratio (length3d / map), mean_abs_slope_deg (atand of the sum of |dz| over the
-%   map length), s_m, s3d_m, elev_m (profile at the pieces), step_m, points_outside_grid, limit (text).
+%   map length), s_m, s3d_m, elev_m (profile at the pieces), step_m, pointsOutsideGrid, limit (text).
 %   LIMIT: the DEM is a 30 m grid (a surface model): relief smaller than the grid is smoothed, so the true length over the
 %   real ground is at least length3d_m (a lower bound). A steep cliff face is a gentle slope in the grid.
 arguments
@@ -41,7 +41,7 @@ dz = abs(diff(z));  dz(isnan(dz)) = 0;
 r.mean_abs_slope_deg = atand(sum(dz) / r.map_length_m);
 r.s_m = sH;  r.s3d_m = s3;  r.elev_m = z;
 r.step_m = opts.Step;
-r.points_outside_grid = nBad;
+r.pointsOutsideGrid = nBad;
 r.limit = "Length over the 30 m DEM surface: relief smaller than the grid is smoothed, so the real ground length is at least this large.";
 if nBad > 0
     warning('sitetwin:length3d:outside', '%d points of the line are outside the terrain grid; those pieces count as flat.', nBad);

@@ -1,7 +1,7 @@
-function site = landcover(site, opts)
-%LANDCOVER  Land cover of the site from ESA WorldCover (10 m, 11 classes, open data, CC BY 4.0).
-%   site = sitetwin.landcover(site)                       downloads the 3 x 3 degree tile(s) (about 3 to 15 MB each, cached)
-%   site = sitetwin.landcover(site, File="tile.tif")      a WorldCover GeoTIFF you already have (no download); a list of files is allowed
+function site = addLandcover(site, opts)
+%ADDLANDCOVER  Land cover of the site from ESA WorldCover (10 m, 11 classes, open data, CC BY 4.0).
+%   site = sitetwin.addLandcover(site)                       downloads the 3 x 3 degree tile(s) (about 3 to 15 MB each, cached)
+%   site = sitetwin.addLandcover(site, File="tile.tif")      a WorldCover GeoTIFF you already have (no download); a list of files is allowed
 %
 %   Source: ESA WorldCover 2021 v200, https://esa-worldcover.org, DOI 10.5281/zenodo.7254221. Licence CC BY 4.0 (checked on the
 %   Zenodo record of the dataset); the credit "(c) ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
@@ -42,7 +42,7 @@ dpx = 1 / 12000;                                           % WorldCover pixel: 3
 codes = [];  clat = [];  clon = [];
 for k = 1:numel(files)
     f = files(k);
-    if ~isfile(f), error('sitetwin:landcover:file', 'File not found: %s', f); end
+    if ~isfile(f), error('sitetwin:addLandcover:file', 'File not found: %s', f); end
     [A, la, lo] = readWindow(f, bb);
     if isempty(A), continue, end
     if isempty(codes)
@@ -52,11 +52,11 @@ for k = 1:numel(files)
     end
 end
 if isempty(codes)
-    error('sitetwin:landcover:coverage', 'The land-cover file(s) do not cover the terrain box %.4f..%.4f N, %.4f..%.4f E.', bb(1), bb(3), bb(2), bb(4));
+    error('sitetwin:addLandcover:coverage', 'The land-cover file(s) do not cover the terrain box %.4f..%.4f N, %.4f..%.4f E.', bb(1), bb(3), bb(2), bb(4));
 end
 % the terrain box must be covered
 if min(clat) - dpx > bb(1) || max(clat) + dpx < bb(3) || min(clon) - dpx > bb(2) || max(clon) + dpx < bb(4)
-    warning('sitetwin:landcover:partial', 'The land-cover files cover only part of the terrain box; the rest is class 0 (no data).');
+    warning('sitetwin:addLandcover:partial', 'The land-cover files cover only part of the terrain box; the rest is class 0 (no data).');
 end
 % classes
 names = ["Tree cover" "Shrubland" "Grassland" "Cropland" "Built-up" "Bare / sparse vegetation" "Snow and ice" ...
@@ -91,14 +91,14 @@ S.year = 2021;  S.version = "v200";
 S.files = files;
 S.attribution = sitetwin.internal.attribution("worldcover");
 S.note = "Land cover: ESA WorldCover 2021 (10 m classification by a model, not a survey; overall accuracy about 77 %).";
-S.unknown_codes = unknown;
+S.unknownCodes = unknown;
 site.landcover = S;
 site.layers.landcover_class = struct('name', "landcover_class", 'unit', "class code", 'values', V, 'origin', "derived", ...
     'description', "ESA WorldCover 2021 class code (10 = tree cover, 20 shrubland, 30 grassland, 40 cropland, 50 built-up, 60 bare/sparse, 70 snow/ice, 80 water, 90 wetland, 95 mangroves, 100 moss/lichen) of the 10 m pixel nearest to the middle of each terrain cell. A code: do not average or interpolate.");
 a = string(site.attribution(:));
 site.attribution = [a(a ~= S.attribution); S.attribution];
 if opts.Verbose
-    fprintf('sitetwin.landcover: %dx%d pixels of 10 m, %d classes present, %d unknown codes\n', size(codes, 1), size(codes, 2), nnz(n > 0), unknown);
+    fprintf('sitetwin.addLandcover: %dx%d pixels of 10 m, %d classes present, %d unknown codes\n', size(codes, 1), size(codes, 2), nnz(n > 0), unknown);
 end
 end
 
@@ -107,10 +107,10 @@ function [A, la, lo] = readWindow(f, bb)
 info = georasterinfo(f);
 R = info.RasterReference;
 if ~isa(R, 'map.rasterref.GeographicCellsReference')
-    error('sitetwin:landcover:crs', 'The file %s is not on a geographic (lat/lon) grid.', f);
+    error('sitetwin:addLandcover:crs', 'The file %s is not on a geographic (lat/lon) grid.', f);
 end
 if string(R.ColumnsStartFrom) ~= "north" || string(R.RowsStartFrom) ~= "west"
-    error('sitetwin:landcover:orientation', 'The file %s is not stored north-up (row 1 = north, column 1 = west).', f);
+    error('sitetwin:addLandcover:orientation', 'The file %s is not stored north-up (row 1 = north, column 1 = west).', f);
 end
 pad = 2;
 [rN, cW] = geographicToDiscrete(R, min(bb(3) + 1e-4, R.LatitudeLimits(2) - 1e-9), max(bb(2) - 1e-4, R.LongitudeLimits(1) + 1e-9));

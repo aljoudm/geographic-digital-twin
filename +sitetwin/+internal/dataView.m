@@ -4,7 +4,7 @@ t = site.terrain;  L = site.layers;
 checkLayer(L, opts.ColorBy);
 isZone = opts.BoundaryColorBy == "zone";
 if isZone && (~isfield(site, 'zones') || isempty(site.zones) || ~ismember('zone', site.route.Properties.VariableNames))
-    error('sitetwin:view3d:zones', 'BoundaryColorBy="zone" needs site.zones (run sitetwin.zones first).');
+    error('sitetwin:dataView:zones', 'BoundaryColorBy="zone" needs site.zones (run sitetwin.addZones first).');
 end
 if opts.BoundaryColorBy ~= "" && ~isZone, checkLayer(L, opts.BoundaryColorBy); end
 
@@ -110,7 +110,7 @@ end
 
 function checkLayer(L, name)
 if ~isfield(L, name)
-    error('sitetwin:view3d:layer', 'No layer named "%s". Layers available: %s.', name, strjoin(string(fieldnames(L))', ', '));
+    error('sitetwin:dataView:layer', 'No layer named "%s". Layers available: %s.', name, strjoin(string(fieldnames(L))', ', '));
 end
 end
 

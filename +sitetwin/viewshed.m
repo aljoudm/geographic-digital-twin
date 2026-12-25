@@ -3,6 +3,7 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %   v = sitetwin.viewshed(site, [lat lon], 10, 3000)                    one observer, eye 10 m above ground, range 3 km
 %   v = sitetwin.viewshed(site, [lat1 lon1; lat2 lon2], 10, 5000)       several observers (the union is reported)
 %   v = sitetwin.viewshed(site, T, [10; 15], 5000)                      T: table with lat, lon; one height per observer
+%   v = sitetwin.viewshed(site, [lat lon], EyeHeightM=10, RangeM=3000)   the same with names
 %   [v, site2] = sitetwin.viewshed(...)                                 site2 also has the layer visible_count
 %   v = sitetwin.viewshed(..., TargetHeight=2, Buildings=true, Curvature=false)
 %
@@ -16,7 +17,7 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %   Output v: visible (logical, terrain grid, any observer), count (uint8, observers that see the cell), area_pct (% of the
 %   cells inside the boundary that are visible), area_in_range_pct (% of them within range of some observer: the rest cannot
 %   be seen because it is too far, not because it is blocked), route_pct (% of the route LENGTH that is SEEN) and route_in_range_pct (% of the route length within range of some observer: a distance, NOT a visibility),
-%   route_visible (logical per route point), observers (table: lat, lon, ground_m, eye_m, area_pct, route_pct, visible_km2),
+%   routeVisible (logical per route point), observers (table: lat, lon, ground_m, eye_m, area_pct, route_pct, visible_km2),
 %   options, limits (text) and note (one line to print under a figure).
 %
 %   Cells with no elevation (NaN) are UNKNOWN, never visible: v.unknown marks cells that were not seen and for which the line of sight crossed a NaN cell (or
@@ -29,12 +30,14 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %      may be hidden by something the DEM does not hold, and the DEM already includes many large buildings and trees:
 %      with Buildings=true those are counted twice. The result is a map of large-scale blocking, not a survey.
 %    - Targets are points at TargetHeight above the ground at cell centres (30 m cells); a cell is a yes or no.
-%    - Building heights without a height tag are ASSUMED (see sitetwin.buildings); the result changes with them.
+%    - Building heights without a height tag are ASSUMED (see sitetwin.addBuildings); the result changes with them.
 arguments
     site (1,1) struct
     observers
-    eyeH double {mustBeNonnegative, mustBeFinite}
-    range (1,1) double {mustBePositive}
+    eyeH double {mustBeNonnegative, mustBeFinite} = []
+    range double {mustBePositive, mustBeScalarOrEmpty} = []
+    opts.EyeHeightM double {mustBeNonnegative, mustBeFinite} = []
+    opts.RangeM double {mustBePositive, mustBeScalarOrEmpty} = []
     opts.TargetHeight (1,1) double {mustBeNonnegative} = 0
     opts.Buildings (1,1) logical = false
     opts.Curvature (1,1) logical = true
@@ -42,6 +45,11 @@ arguments
     opts.Step (1,1) double {mustBePositive} = 15
     opts.BuildingStep (1,1) double {mustBePositive} = 5
 end
+if ~isempty(eyeH) && ~isempty(opts.EyeHeightM), error('sitetwin:viewshed:height', 'Give the eye height once: as the third argument or as EyeHeightM=, not both.'); end
+if ~isempty(range) && ~isempty(opts.RangeM), error('sitetwin:viewshed:height', 'Give the range once: as the fourth argument or as RangeM=, not both.'); end
+if isempty(eyeH), eyeH = opts.EyeHeightM; end
+if isempty(range), range = opts.RangeM; end
+if isempty(eyeH) || isempty(range), error('sitetwin:viewshed:height', 'Give the eye height [m] and the range [m]: sitetwin.viewshed(site, observers, 10, 3000) or EyeHeightM=10, RangeM=3000.'); end
 if istable(observers)
     O = [observers.lat(:) observers.lon(:)];
 else
@@ -55,7 +63,7 @@ if numel(eyeH) ~= n, error('sitetwin:viewshed:height', 'height must be one numbe
 t = site.terrain;  Z = double(t.Z);  lat = double(t.lat(:));  lon = double(t.lon(:)');
 [ny, nx] = size(Z);
 if opts.Buildings && ~(isfield(site, 'buildings') && isstruct(site.buildings) && site.buildings.available)
-    error('sitetwin:viewshed:buildings', 'Buildings=true needs site.buildings (run site = sitetwin.buildings(site) first).');
+    error('sitetwin:viewshed:buildings', 'Buildings=true needs site.buildings (run site = sitetwin.addBuildings(site) first).');
 end
 ky = 111195;  lat0 = mean(lat([1 end]));  kx = ky * cosd(lat0);
 g = struct('Z', Z, 'lat0', lat(1), 'lon0', lon(1), 'dlat', (lat(end) - lat(1)) / (ny - 1), 'dlon', (lon(end) - lon(1)) / (nx - 1), 'ky', ky, 'kx', kx);
@@ -120,12 +128,12 @@ v.area_pct = 100 * nnz(vis(knownB)) / nnz(knownB);
 v.area_in_range_pct = 100 * mean(inRange(inB));
 if hasRoute
     rv = any(rvis, 2);  rr = any(rrange, 2);
-    v.route_visible = rv;
+    v.routeVisible = rv;
     ru = any(runk, 2) & ~rv;  v.route_unknown_pct = 100 * sum(w .* ru) / sum(w);
     v.route_pct = 100 * sum(w .* rv) / sum(w .* ~ru);
     v.route_in_range_pct = 100 * sum(w .* rr) / sum(w);
 else
-    v.route_visible = false(0, 1);  v.route_pct = NaN;  v.route_in_range_pct = NaN;  v.route_unknown_pct = NaN;
+    v.routeVisible = false(0, 1);  v.route_pct = NaN;  v.route_in_range_pct = NaN;  v.route_unknown_pct = NaN;
 end
 v.observers = obsT;
 v.options = struct('height', eyeH, 'range_m', range, 'TargetHeight', opts.TargetHeight, 'Buildings', opts.Buildings, ...

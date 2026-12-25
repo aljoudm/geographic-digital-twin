@@ -1,7 +1,7 @@
 function L = layers(terrain, roads, opts)
 %LAYERS  Built-in layers on the terrain grid: elevation, slope and distance to the nearest road.
 %   L = sitetwin.layers(terrain, roads)
-%   L = sitetwin.layers(terrain, roads, MaxDist=3000, Step=5)
+%   L = sitetwin.layers(terrain, roads, MaxRoadDistM=3000, Step=5)
 %
 %   L is a struct; each field is one layer with the fields
 %     name, unit, values (same size as terrain.Z), origin ("derived"), description.
@@ -18,12 +18,12 @@ function L = layers(terrain, roads, opts)
 %                complete as the road list: a cell whose nearest road lies outside the downloaded area gets
 %                a distance that is too large. Such cells are flagged: L.road_dist_m.upper_bound is a logical grid,
 %                true where the value is larger than the distance to the edge of the searched road area (a closer
-%                road may exist outside, the value is an upper bound). MaxDist (default Inf = no cap) limits the value.
+%                road may exist outside, the value is an upper bound). MaxRoadDistM (default Inf = no cap) limits the value.
 %                If roads is empty or missing, the layer is not made (a warning is given if roads was passed).
 arguments
     terrain (1,1) struct
     roads = []
-    opts.MaxDist (1,1) double {mustBePositive} = Inf
+    opts.MaxRoadDistM (1,1) double {mustBePositive} = Inf
     opts.Step (1,1) double {mustBePositive} = 5
 end
 ky = 111195;
@@ -47,8 +47,8 @@ L.slope_deg = mkLayer('slope_deg', 'deg', atand(hypot(gx, gy)), ...
 
 hasRoadsArg = ~isempty(roads);
 if hasRoadsArg && isstruct(roads) && isfield(roads, 'ways') && ~isempty(roads.ways)
-    D = roadDistance(roads.ways, lat, lon, lat0, lon0, kx, ky, opts.Step, opts.MaxDist);
-    if isinf(opts.MaxDist), capTxt = 'no cap'; else, capTxt = sprintf('capped at %g m', opts.MaxDist); end
+    D = roadDistance(roads.ways, lat, lon, lat0, lon0, kx, ky, opts.Step, opts.MaxRoadDistM);
+    if isinf(opts.MaxRoadDistM), capTxt = 'no cap'; else, capTxt = sprintf('capped at %g m', opts.MaxRoadDistM); end
     present = strjoin(unique([roads.ways.class]), ',');
     L.road_dist_m = mkLayer('road_dist_m', 'm', D, ...
         sprintf(['Distance to the nearest road, %s. Road classes requested: %s; present: %s. Roads taken from the area ' ...
@@ -59,10 +59,10 @@ if hasRoadsArg && isstruct(roads) && isfield(roads, 'ways') && ~isempty(roads.wa
     % A road outside the searched area may be closer: where the value is larger than the distance to the edge of
     % that area it is only an UPPER BOUND of the true distance. Those cells are flagged.
     [LOg, LAg] = meshgrid(lon, lat);
-    ub = D > sitetwin.internal.edgeDist(LAg, LOg, roads.bbox, lat0) & D < opts.MaxDist;
+    ub = D > sitetwin.internal.edgeDist(LAg, LOg, roads.bbox, lat0) & D < opts.MaxRoadDistM;
     L.road_dist_m.upper_bound = ub;
     L.road_dist_m.search_bbox = roads.bbox;
-    L.road_dist_m.max_dist = opts.MaxDist;
+    L.road_dist_m.max_dist = opts.MaxRoadDistM;
     L.road_dist_m.description = L.road_dist_m.description + sprintf([' Cells where the value exceeds the distance to the edge of ' ...
         'that area (%d of %d cells) are flagged in upper_bound: a closer road may lie outside, so the value is an upper bound there.'], nnz(ub), numel(ub));
 elseif hasRoadsArg

@@ -12,11 +12,11 @@ ny = 60;  nx = 50;  ky = 111195;  lat = linspace(30.01, 30.00, ny)';  lon = lins
 dy = 0.01 / (ny - 1) * ky;  dx = 0.01 / (nx - 1) * ky * cosd(30.005);
 [X, Y] = meshgrid((0:nx-1) * dx, (0:ny-1) * dy);              % Y grows towards the south (row 1 = north)
 mk = @(Zg) struct('terrain', struct('Z', single(Zg), 'lat', lat, 'lon', lon), 'layers', struct(), 'boundary', struct('ring', [30.005 50.005]));
-sp = sitetwin.streams(mk(100 - 0.05 * Y), Threshold=0.01);
+sp = sitetwin.addStreams(mk(100 - 0.05 * Y), Threshold=0.01);
 acc = sp.layers.upstream_area_km2.values / sp.streams.cell_km2;
 rows(end+1) = mkrow('streams: plane sloping south, upstream cells at the south edge', 'every column = 60 cells exactly', sprintf('min %.4f max %.4f', min(acc(end, :)), max(acc(end, :))), all(abs(acc(end, :) - ny) < 1e-9));
 valley = 100 - 0.05 * Y + 0.3 * abs(X - X(1, 25));
-sv = sitetwin.streams(mk(valley), Threshold=0.5 * ny * nx * dx * dy / 1e6);
+sv = sitetwin.addStreams(mk(valley), Threshold=0.5 * ny * nx * dx * dy / 1e6);
 accv = sv.layers.upstream_area_km2.values / sv.streams.cell_km2;
 rows(end+1) = mkrow('streams: V valley, all water leaves at the valley foot', 'outlet = all 3000 cells', sprintf('%.0f cells', accv(end, 25)), abs(accv(end, 25) - nx * ny) < 1e-9);
 ln = sv.streams.lines;
@@ -25,7 +25,7 @@ rows(end+1) = mkrow('streams: channel lies on the valley floor', 'all vertices a
     all(abs(allLon - lon(25)) <= 1.01 * (lon(2) - lon(1))));
 % conservation with a pit (a depression that must be filled)
 Zp = 100 - 0.05 * Y;  Zp(30, 25) = Zp(30, 25) - 5;  Zp(31, 25) = Zp(31, 25) - 3;
-sp2 = sitetwin.streams(mk(Zp), Threshold=0.01);
+sp2 = sitetwin.addStreams(mk(Zp), Threshold=0.01);
 [tg, ~] = sitetwin.internal.flowDirections(double(Zp), dx, dy);
 a2 = sitetwin.internal.flowAccumulation(tg);
 rows(end+1) = mkrow('streams: pit is filled, water is conserved', 'sum over outlets = 3000; interior cells without a receiver = 0', ...
@@ -37,43 +37,43 @@ a3 = sitetwin.internal.flowAccumulation(tg3);
 rows(end+1) = mkrow('streams: flat ground drains to the only exit', 'no cycle; all 3000 cells reach outlets', sprintf('sum over outlets %.0f', sum(a3(tg3 == 0))), sum(a3(tg3 == 0)) == nx * ny);
 rows(end+1) = mkrow('streams: says computed, not observed', 'computed=true, layer origin "computed", note has COMPUTED', sprintf('%d, %s', sp.streams.computed, sp.layers.upstream_area_km2.origin), ...
     sp.streams.computed && sp.layers.upstream_area_km2.origin == "computed" && contains(sp.streams.note, "COMPUTED") && contains(sp.streams.note, "not observed"));
-s0 = sitetwin.streams(site, Threshold=0.5);
+s0 = sitetwin.addStreams(site, Threshold=0.5);
 rows(end+1) = mkrow('streams: other layers and fields untouched', 'elevation_m, slope_deg, route identical', 'compared', ...
     isequal(s0.layers.elevation_m, site.layers.elevation_m) && isequal(s0.layers.slope_deg, site.layers.slope_deg) && isequal(s0.route, site.route) && isequal(s0.terrain, site.terrain));
 
 % ================= buildings
-sb = sitetwin.buildings(site, BuildingsFile=info.buildingsFile, Verbose=false);
+sb = sitetwin.addBuildings(site, BuildingsFile=info.buildingsFile, Verbose=false);
 B = sb.buildings;
 rows(end+1) = mkrow('buildings: count (open way and relation without geometry dropped)', '100', sprintf('%d', B.count), B.count == 100);
-rows(end+1) = mkrow('buildings: height source counts', 'tag 29, levels 30, default 41', sprintf('tag %d, levels %d, default %d', B.n_tag, B.n_levels, B.n_default), B.n_tag == 29 && B.n_levels == 30 && B.n_default == 41);
+rows(end+1) = mkrow('buildings: height source counts', 'tag 29, levels 30, default 41', sprintf('tag %d, levels %d, default %d', B.nTag, B.nLevels, B.nDefault), B.nTag == 29 && B.nLevels == 30 && B.nDefault == 41);
 fp = B.footprints;  h = [fp.height_m];  src = [fp.height_source];
 rows(end+1) = mkrow('buildings: "12.5 m" is read; "tall" is not a number', '12.5 from tag; default 6 [ASSUMED]', sprintf('%g (%s); %g (%s)', h(1), src(1), h(2), src(2)), h(1) == 12.5 && src(1) == "tag" && h(2) == 6 && contains(src(2), "[ASSUMED"));
 rows(end+1) = mkrow('buildings: levels give 2 x 3 m, marked ASSUMED', '6 m, source mentions ASSUMED', sprintf('%g (%s)', h(31), src(31)), h(31) == 6 && contains(src(31), "ASSUMED"));
 rows(end+1) = mkrow('buildings: every height that is not a tag is marked [ASSUMED', 'all non-tag sources contain ASSUMED', sprintf('%d of %d', nnz(contains(src(src ~= "tag"), "ASSUMED")), nnz(src ~= "tag")), all(contains(src(src ~= "tag"), "ASSUMED")));
-sb8 = sitetwin.buildings(site, BuildingsFile=info.buildingsFile, DefaultHeight=8, Verbose=false);
+sb8 = sitetwin.addBuildings(site, BuildingsFile=info.buildingsFile, DefaultHeight=8, Verbose=false);
 h8 = [sb8.buildings.footprints.height_m];
 isDef = startsWith(src, "default");
 rows(end+1) = mkrow('buildings: DefaultHeight changes only the default ones', 'the 41 default ones at 8 m, the others unchanged', sprintf('%d of the default ones at 8 m; others unchanged=%d', nnz(h8(isDef) == 8), isequal(h8(~isDef), h(~isDef))), ...
     nnz(h8(isDef) == 8) == 41 && isequal(h8(~isDef), h(~isDef)));
 arM = arrayfun(@(q) polyarea((q.lon - mean(q.lon)) * 111195 * cosd(mean(q.lat)), (q.lat - mean(q.lat)) * 111195), fp);  thr = median(arM);
-sbm = sitetwin.buildings(site, BuildingsFile=info.buildingsFile, MaxAreaM2=thr, Verbose=false);
-rows(end+1) = mkrow('buildings: MaxAreaM2 leaves out the larger footprints and says so', 'count = those not larger than the limit; ids listed; note says it', sprintf('%d kept of %d, %d ids, note %d', sbm.buildings.count, B.count, numel(sbm.buildings.left_out), contains(sbm.buildings.note, 'left out')), sbm.buildings.count == nnz(arM <= thr) && numel(sbm.buildings.left_out) == nnz(arM > thr) && contains(sbm.buildings.note, 'left out') && ~isfield(B, 'left_out'));
+sbm = sitetwin.addBuildings(site, BuildingsFile=info.buildingsFile, MaxAreaM2=thr, Verbose=false);
+rows(end+1) = mkrow('buildings: MaxAreaM2 leaves out the larger footprints and says so', 'count = those not larger than the limit; ids listed; note says it', sprintf('%d kept of %d, %d ids, note %d', sbm.buildings.count, B.count, numel(sbm.buildings.leftOut), contains(sbm.buildings.note, 'left out')), sbm.buildings.count == nnz(arM <= thr) && numel(sbm.buildings.leftOut) == nnz(arM > thr) && contains(sbm.buildings.note, 'left out') && ~isfield(B, 'leftOut'));
 f1 = fp(5);  xm = (f1.lon - mean(f1.lon)) * 111195 * cosd(10);  ym = (f1.lat - mean(f1.lat)) * 111195;
 ar = polyarea(xm, ym);
 rows(end+1) = mkrow('buildings: footprint area of a 20 m square', '400 m2 (+-2 %)', sprintf('%.1f m2, %d vertices', ar, numel(f1.lat)), abs(ar - 400) < 8 && numel(f1.lat) == 4);
 rows(end+1) = mkrow('buildings: attribution and note', 'OpenStreetMap, ODbL; note counts the ASSUMED', B.note, any(contains(sb.attribution, "Buildings:")) && contains(B.note, "ASSUMED for 71"));
 ef = fullfile(tmp, 'empty.json');  fid = fopen(ef, 'w');  fwrite(fid, '{"elements":[]}');  fclose(fid);
-se = sitetwin.buildings(site, BuildingsFile=ef, Verbose=false);
+se = sitetwin.addBuildings(site, BuildingsFile=ef, Verbose=false);
 rows(end+1) = mkrow('buildings: none in the area', 'count 0, available, note says none', sprintf('%d, %d, %s', se.buildings.count, se.buildings.available, extractBefore(se.buildings.note + " ", 40)), ...
     se.buildings.count == 0 && se.buildings.available && contains(se.buildings.note, "none in OpenStreetMap"));
 lastwarn('');  bad = ["https://invalid.invalid/api/interpreter" "https://invalid2.invalid/api/interpreter"];
-sf = sitetwin.buildings(site, Endpoints=bad, MaxAttempts=1, UseCurl=false, CacheDir=fullfile(tmp, 'c'), Verbose=false);
+sf = sitetwin.addBuildings(site, Endpoints=bad, MaxAttempts=1, UseCurl=false, CacheDir=fullfile(tmp, 'c'), Verbose=false);
 [~, wid] = lastwarn;
 rows(end+1) = mkrow('buildings: server unreachable', 'warning, empty list, available=false, nothing cached', sprintf('%s, %d, %d', wid, sf.buildings.count, sf.buildings.available), ...
-    strcmp(wid, 'sitetwin:buildings:unavailable') && sf.buildings.count == 0 && ~sf.buildings.available && isempty(dir(fullfile(tmp, 'c', 'buildings_*'))));
+    strcmp(wid, 'sitetwin:addBuildings:unavailable') && sf.buildings.count == 0 && ~sf.buildings.available && isempty(dir(fullfile(tmp, 'c', 'buildings_*'))));
 
 % ================= land cover
-sl = sitetwin.landcover(site, File=info.landcoverFile, Verbose=false);
+sl = sitetwin.addLandcover(site, File=info.landcoverFile, Verbose=false);
 lc = sl.landcover;
 % expected shares computed straight from the made-up raster, inside the terrain box
 t = site.terrain;  la = t.lat(:);  lo = t.lon(:)';
@@ -99,13 +99,13 @@ tn = [string(sitetwin.internal.worldcoverTiles([24.9 45.9 25.0 46.1])), string(s
 rows(end+1) = mkrow('landcover: tile names (3 x 3 degrees, south-west corner)', 'N24E045, N21E042, S36W072, N45E009', strjoin(tn, ', '), isequal(tn, ["N24E045" "N21E042" "S36W072" "N45E009"]));
 tn2 = sitetwin.internal.worldcoverTiles([23.9 44.9 24.1 45.1]);
 rows(end+1) = mkrow('landcover: a box on a tile corner needs 4 tiles', '4 names', strjoin(tn2, ','), numel(tn2) == 4);
-try, sitetwin.landcover(site, File=fullfile(tmp, 'nofile.tif'), Verbose=false); id = 'none'; catch e, id = e.identifier; end
-rows(end+1) = mkrow('landcover: missing file', 'sitetwin:landcover:file', id, strcmp(id, 'sitetwin:landcover:file'));
+try, sitetwin.addLandcover(site, File=fullfile(tmp, 'nofile.tif'), Verbose=false); id = 'none'; catch e, id = e.identifier; end
+rows(end+1) = mkrow('landcover: missing file', 'sitetwin:addLandcover:file', id, strcmp(id, 'sitetwin:addLandcover:file'));
 far = site;  far.terrain.lat = far.terrain.lat + 20;
-try, sitetwin.landcover(far, File=info.landcoverFile, Verbose=false); id = 'none'; catch e, id = e.identifier; end
-rows(end+1) = mkrow('landcover: file does not cover the site', 'sitetwin:landcover:coverage', id, strcmp(id, 'sitetwin:landcover:coverage'));
-try, sitetwin.landcover(site, Verbose=false, CacheDir=fullfile(tmp, 'nocache')); id = 'none'; catch e, id = e.identifier; end
-rows(end+1) = mkrow('landcover: download needed but internet blocked', 'sitetwin:download:failed (no crash elsewhere)', id, strcmp(id, 'sitetwin:download:failed') || strcmp(id, 'sitetwin:test:networkBlocked'));
+try, sitetwin.addLandcover(far, File=info.landcoverFile, Verbose=false); id = 'none'; catch e, id = e.identifier; end
+rows(end+1) = mkrow('landcover: file does not cover the site', 'sitetwin:addLandcover:coverage', id, strcmp(id, 'sitetwin:addLandcover:coverage'));
+try, sitetwin.addLandcover(site, Verbose=false, CacheDir=fullfile(tmp, 'nocache')); id = 'none'; catch e, id = e.identifier; end
+rows(end+1) = mkrow('landcover: download needed but internet blocked', 'sitetwin:fetchFile:failed (no crash elsewhere)', id, strcmp(id, 'sitetwin:fetchFile:failed') || strcmp(id, 'sitetwin:test:networkBlocked'));
 
 % ================= display: view3d and the viewer
 full = sl;  full.buildings = sb.buildings;  full.streams = s0.streams;  full.layers.upstream_area_km2 = s0.layers.upstream_area_km2;

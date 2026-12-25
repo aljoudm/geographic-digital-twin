@@ -70,7 +70,7 @@ then overpass-api.de). The cold ranges overlap. Cached medians differ by 0.3 s, 
 | zone cells | 145 | 142 | 3 |
 
 The 3 cells come from the origin of the local frame in which the squares are laid: the original driver (following its `run_zones.m`)
-uses the middle of the bounding box of the boundary, `sitetwin.zones` uses the mean of the vertices. The boundary rings are identical
+uses the middle of the bounding box of the boundary, `sitetwin.addZones` uses the mean of the vertices. The boundary rings are identical
 (26 vertices, same order, difference 0). With the original code run with the vertex-mean origin on the same downloaded data:
 
 | | original, bounding-box origin | original, vertex-mean origin | sitetwin |

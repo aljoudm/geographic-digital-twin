@@ -1,7 +1,7 @@
-function site = streams(site, opts)
-%STREAMS  Drainage lines COMPUTED from the terrain grid (not observed): where the water would run if it ran over the DEM.
-%   site = sitetwin.streams(site)                        channels draining at least 0.5 km2
-%   site = sitetwin.streams(site, Threshold=0.1)         Threshold: upstream area [km2] from which a cell is a channel
+function site = addStreams(site, opts)
+%ADDSTREAMS  Drainage lines COMPUTED from the terrain grid (not observed): where the water would run if it ran over the DEM.
+%   site = sitetwin.addStreams(site)                        channels draining at least 0.5 km2
+%   site = sitetwin.addStreams(site, Threshold=0.1)         Threshold: upstream area [km2] from which a cell is a channel
 %
 %   Method (D8): depressions of the DEM are filled (imfill), every cell sends its water to the lowest of its 8 neighbours
 %   (steepest descent; flat ground is resolved by walking towards the cells that can drain), and the upstream area of
@@ -11,7 +11,7 @@ function site = streams(site, opts)
 %
 %   Output: site.streams with fields
 %     lines             struct array: lat, lon (column vectors), up_km2 (upstream area at every vertex)
-%     threshold_km2, cell_km2, n_channel_cells, length_km (sum of the channel pieces)
+%     threshold_km2, cell_km2, nChannelCells, length_km (sum of the channel pieces)
 %     computed (true), note (text to print wherever the lines are shown), method
 %   and a layer site.layers.upstream_area_km2 (origin "computed") on the terrain grid.
 %
@@ -31,7 +31,7 @@ end
 t = site.terrain;
 Z = double(t.Z);  lat = t.lat(:);  lon = t.lon(:)';
 [ny, nx] = size(Z);
-if ny < 3 || nx < 3, error('sitetwin:streams:input', 'The terrain grid is too small (%dx%d).', ny, nx); end
+if ny < 3 || nx < 3, error('sitetwin:addStreams:input', 'The terrain grid is too small (%dx%d).', ny, nx); end
 Z(~isfinite(Z)) = min(Z(isfinite(Z))) - 1;               % missing cells act as the lowest ground
 ky = 111195;  lat0 = mean(lat([1 end]));  kx = ky * cosd(lat0);
 dy = abs(lat(1) - lat(end)) / (ny - 1) * ky;  dx = abs(lon(end) - lon(1)) / (nx - 1) * kx;
@@ -50,7 +50,7 @@ end
 S.lines = lines;
 S.threshold_km2 = opts.Threshold;
 S.cell_km2 = cellKm2;
-S.n_channel_cells = nnz(ch);
+S.nChannelCells = nnz(ch);
 S.length_km = L / 1e3;
 S.computed = true;
 S.method = "D8 steepest descent on the DEM after filling depressions (imfill); upstream area = drained cells x cell area";

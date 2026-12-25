@@ -1,7 +1,7 @@
-function site = zones(site, opts)
-%ZONES  Optional: split the boundary into square cells and give every cell a number 1..K. Off by default.
-%   site = sitetwin.zones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K=3)
-%   site = sitetwin.zones(site, Labels="my_label_layer")
+function site = addZones(site, opts)
+%ADDZONES  Optional: split the boundary into square cells and give every cell a number 1..K. Off by default.
+%   site = sitetwin.addZones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K=3)
+%   site = sitetwin.addZones(site, Labels="my_label_layer")
 %
 %   The zone numbers have NO meaning attached. With a score, zone 1 simply has the smallest cell scores.
 %   Cells (as in the method this is generalised from): squares of side CellSize [m] that the boundary crosses;
@@ -43,32 +43,32 @@ Gx = (LO - lon0) * kx;  Gy = (LA - lat0) * ky;
 
 % ---- the value on the grid: a score, or labels
 if useLabels
-    if ~isfield(site.layers, opts.Labels), error('sitetwin:zones:layer', 'The label layer "%s" does not exist.', opts.Labels); end
+    if ~isfield(site.layers, opts.Labels), error('sitetwin:addZones:layer', 'The label layer "%s" does not exist.', opts.Labels); end
     V = double(site.layers.(opts.Labels).values);
     lv = V(isfinite(V));
-    if isempty(lv) || any(lv ~= round(lv)), error('sitetwin:zones:labels', 'The label layer "%s" must hold integer labels.', opts.Labels); end
+    if isempty(lv) || any(lv ~= round(lv)), error('sitetwin:addZones:labels', 'The label layer "%s" must hold integer labels.', opts.Labels); end
     params = struct('Labels', opts.Labels, 'CellSize', cs, 'MergeFrac', opts.MergeFrac, 'Step', opts.Step);
 else
-    if isempty(opts.Layers), error('sitetwin:zones:layers', 'Give Layers (and Weights), or Labels.'); end
+    if isempty(opts.Layers), error('sitetwin:addZones:layers', 'Give Layers (and Weights), or Labels.'); end
     nL = numel(opts.Layers);
     w = opts.Weights;  if isempty(w), w = ones(1, nL); end
-    if numel(w) ~= nL || any(w < 0) || sum(w) <= 0, error('sitetwin:zones:weights', 'Weights must be %d non-negative numbers, not all zero.', nL); end
+    if numel(w) ~= nL || any(w < 0) || sum(w) <= 0, error('sitetwin:addZones:weights', 'Weights must be %d non-negative numbers, not all zero.', nL); end
     w = w / sum(w);
     sc = opts.Scale;
     if isempty(sc), sc = NaN(nL, 2); end
-    if ~isequal(size(sc), [nL 2]), error('sitetwin:zones:scale', 'Scale must be a %dx2 matrix [lo hi] per layer, or empty.', nL); end
+    if ~isequal(size(sc), [nL 2]), error('sitetwin:addZones:scale', 'Scale must be a %dx2 matrix [lo hi] per layer, or empty.', nL); end
     score = zeros(size(Gx));
     for k = 1:nL
         nm = opts.Layers(k);
         if ~isfield(site.layers, nm)
-            error('sitetwin:zones:layer', 'The layer "%s" does not exist in this site (available: %s). If it is road_dist_m, the roads were not available.', nm, strjoin(string(fieldnames(site.layers))', ', '));
+            error('sitetwin:addZones:layer', 'The layer "%s" does not exist in this site (available: %s). If it is road_dist_m, the roads were not available.', nm, strjoin(string(fieldnames(site.layers))', ', '));
         end
         v = double(site.layers.(nm).values);
-        if any(~isfinite(v(:))), error('sitetwin:zones:nan', 'The layer "%s" has NaN cells; a score needs a value everywhere on the grid.', nm); end
+        if any(~isfinite(v(:))), error('sitetwin:addZones:nan', 'The layer "%s" has NaN cells; a score needs a value everywhere on the grid.', nm); end
         lo = sc(k, 1);  hi = sc(k, 2);
         if isnan(lo), lo = min(v(:)); end
         if isnan(hi), hi = max(v(:)); end
-        if hi <= lo, error('sitetwin:zones:scale', 'The scale of "%s" is empty (lo %g, hi %g).', nm, lo, hi); end
+        if hi <= lo, error('sitetwin:addZones:scale', 'The scale of "%s" is empty (lo %g, hi %g).', nm, lo, hi); end
         sc(k, :) = [lo hi];
         score = score + w(k) * min(max((v - lo) / (hi - lo), 0), 1);
     end
@@ -114,7 +114,7 @@ Lc = accumarray(gidx(bid), ml, [ng 1]);
 % ---- one value per cell
 pidx = gidx(cid(Gx(:), Gy(:)));  ok = pidx > 0 & isfinite(V(:));
 if any(accumarray(pidx(ok), 1, [ng 1], [], 0) == 0)
-    error('sitetwin:zones:nodata', 'Some cells have no grid values inside them (the grid does not cover the whole boundary, or the layer is NaN there).');
+    error('sitetwin:addZones:nodata', 'Some cells have no grid values inside them (the grid does not cover the whole boundary, or the layer is NaN there).');
 end
 if useLabels
     cellVal = accumarray(pidx(ok), V(ok), [ng 1], @mode);
@@ -122,7 +122,7 @@ if useLabels
 else
     cellVal = double(accumarray(pidx(ok), V(ok), [ng 1], @(v) prctile(v, opts.Percentile)));
     if numel(unique(cellVal)) < opts.K
-        error('sitetwin:zones:fewDistinct', ['There are %d distinct cell scores but K = %d groups are asked for. ' ...
+        error('sitetwin:addZones:fewDistinct', ['There are %d distinct cell scores but K = %d groups are asked for. ' ...
             'Use a smaller K, a smaller CellSize, or layers that vary more along the boundary.'], numel(unique(cellVal)), opts.K);
     end
     stream = RandStream('twister', 'Seed', opts.Seed);

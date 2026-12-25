@@ -15,7 +15,7 @@ if ~exist('only', 'var'), only = 1:numel(P); end
 for k = only
     c = P(k).c;  h = P(k).half;  kx = cosd(c(1));  bb = [c(1) - h, c(2) - h / kx, c(1) + h, c(2) + h / kx];
     [demF, orthoF] = fetch_us_open_data(bb, proofDir, P(k).tag);
-    s = sitetwin.build('Center', c, 'Radius', 500, 'RoadSearchM', 500, 'RoadClasses', "all", 'CacheDir', cacheDir, 'Margin', 0.0035, 'Verbose', false, ...
+    s = sitetwin.build('Center', c, 'Radius', 500, 'RoadSearchM', 500, 'RoadClasses', "all", 'CacheDir', cacheDir, 'MarginDeg', 0.0035, 'Verbose', false, ...
         'TerrainOptions', {'TerrainFile', demF, 'TerrainAttribution', "Terrain: USGS 3D Elevation Program (3DEP), 1 m lidar DEM (public domain)."});
     s = sitetwin.addImagery(s, File=orthoF, Attribution="Imagery: USDA National Agriculture Imagery Program (NAIP), via the USGS National Map (public domain).", Licence="public domain (US Government work)", Verbose=false);
     sitetwin.save(s, fullfile(fig, "candidate_" + P(k).tag + "_site.mat"));

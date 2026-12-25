@@ -13,6 +13,6 @@ end
 [folder, ~, ext] = fileparts(file);
 if ext == "", file = file + ".mat"; end
 if folder ~= "" && ~isfolder(folder), mkdir(folder); end
-S =struct('site', site, 'sitetwin_format', 1); %#ok<NASGU>
+S =struct('site', site, 'sitetwin_format', 2); %#ok<NASGU>
 builtin('save', file, '-struct', 'S', '-v7');
 end

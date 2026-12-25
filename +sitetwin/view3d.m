@@ -10,7 +10,7 @@ function f = view3d(site, opts)
 %   CLim, Title, View ([azimuth elevation]; the camera is on the side given by azimuth: 0 south, 90 east, 180 north,
 %   -90 west), Window (half-width in metres of the area shown), Visible, BoundaryColorBy ("" = plain line).
 %   Realistic only: Points ([lat lon] rows: marked with a post and a label, e.g. observer points), PointLabels (default P1, P2, ...),
-%   Note (one more line of text printed under the notes), ShowStreams (true; drawn if site.streams exists, see sitetwin.streams: COMPUTED lines, the figure says so),
+%   Note (one more line of text printed under the notes), ShowStreams (true; drawn if site.streams exists, see sitetwin.addStreams: COMPUTED lines, the figure says so),
 %   ShowBuildings (true; drawn if site.buildings exists, extruded footprints; buildings with an ASSUMED height are
 %   in a warmer colour and counted on the figure), Landcover (false; true tints the image with the ESA WorldCover
 %   classes of site.landcover and prints a legend), Theme ("light"|"dark"), Imagery ("auto" = site.imagery | "none" | an imagery struct),
@@ -59,7 +59,7 @@ if opts.Style == "data"
     if isnan(opts.Window), opts.Window = Inf; end
     opts.ShowRoads = ~isequal(opts.ShowRoads, false);
     d = rmfield(opts, {'Style', 'ShowBoundary', 'Haze', 'Theme', 'Imagery', 'SunAzimuth', 'SunAltitude', 'FieldOfView', 'Distance', 'Size', 'ShowStreams', 'ShowBuildings', 'Landcover', 'Points', 'PointLabels', 'Note'});
-    f = sitetwin.internal.dataView(site, d);
+    try, f = sitetwin.internal.dataView(site, d); catch err, sitetwin.internal.asPublicError(err, 'view3d', {'dataView' 'realisticView' 'baseTexture'}); end
 else
     if opts.ColorBy == "<default>", opts.ColorBy = ""; end
     ph = opts.Style == "photo";
@@ -69,6 +69,6 @@ else
     if isnan(opts.FieldOfView), if ph, opts.FieldOfView = 33; else, opts.FieldOfView = 22; end, end
     if isnumeric(opts.Imagery) && isempty(opts.Imagery), opts.Imagery = "none"; end
     o2 = rmfield(opts, 'Style');  o2.Photo = ph;  o2.ShowRoads = logical(o2.ShowRoads);  o2.ShowBoundary = logical(o2.ShowBoundary);
-    f = sitetwin.internal.realisticView(site, o2);
+    try, f = sitetwin.internal.realisticView(site, o2); catch err, sitetwin.internal.asPublicError(err, 'view3d', {'dataView' 'realisticView' 'baseTexture'}); end
 end
 end

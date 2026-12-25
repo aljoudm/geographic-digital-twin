@@ -11,7 +11,7 @@ function info = export(site, file, opts)
 %                 length_km, area_km2 (and length3d_km if the terrain is there)
 %     "route"     one LineString (all route points, in route order, with the height elev_m) with length_m (map), length3d_m
 %     "points"    one Point per row of Points, with the other table columns as properties (names P1, P2 .. if no name column)
-%     "zones"     the squares of sitetwin.zones as Polygons (properties cell, zone, score) and the boundary runs of each cell
+%     "zones"     the squares of sitetwin.addZones as Polygons (properties cell, zone, score) and the boundary runs of each cell
 %                 as LineStrings (properties cell, zone, length_m). Zone numbers carry no meaning.
 %   Options: Name (document name), Description (text put in the file), RoutePoints (false; true also writes every route
 %   point as a Point with all its columns), Overwrite (false: an existing file is an error), Precision (decimals of lat/lon, 7 =
@@ -106,7 +106,7 @@ if any(inc == "points")
     end
 end
 if any(inc == "zones")
-    if ~(isfield(site, 'zones') && ~isempty(site.zones)), error('sitetwin:export:zones', 'The site has no zones (run sitetwin.zones first).'); end
+    if ~(isfield(site, 'zones') && ~isempty(site.zones)), error('sitetwin:export:zones', 'The site has no zones (run sitetwin.addZones first).'); end
     Zs = site.zones;  fr = Zs.frame;  cs = Zs.params.CellSize;
     cells = Zs.cells;  zc = cells.zone;  sc = cells{:, 5};
     for k = 1:Zs.squares.n
@@ -145,7 +145,7 @@ fwrite(fid, txt, 'char');
 clear c
 info = struct('file', char(file), 'format', char(fmt), 'bytes', dir(file).bytes, 'features', numel(F), ...
     'kinds', {cellstr(unique([F.kind]))}, 'counts', struct('boundary', nnz([F.kind] == "boundary"), 'route', nnz([F.kind] == "route"), ...
-    'points', nnz([F.kind] == "point"), 'zone_squares', nnz([F.kind] == "zone_square"), 'zone_runs', nnz([F.kind] == "zone_run"), 'route_points', nnz([F.kind] == "route_point")));
+    'points', nnz([F.kind] == "point"), 'zoneSquares', nnz([F.kind] == "zone_square"), 'zoneRuns', nnz([F.kind] == "zone_run"), 'route_points', nnz([F.kind] == "route_point")));
 end
 
 function f = feat(kind, name, geom, xy, z, props)

@@ -8,12 +8,12 @@ function site = build(opts)
 %   Everything downloaded is cached in CacheDir (default: a folder in tempdir).
 %
 %   Options
-%     Margin        terrain context around the boundary box [deg] (default 0.05)
+%     MarginDeg     terrain context around the boundary box [deg] (default 0.05)
 %     RoadSearchM   roads are taken this far [m] beyond the terrain grid, and the terrain margin is at least
 %                   this wide (default 3000)
 %     RoadClasses   "major" (default), "all", or a list of highway values
 %     RoadsFile     a saved Overpass JSON to use instead of the internet
-%     MaxRoadDist   cap [m] for the road_dist_m layer (default Inf: none)
+%     MaxRoadDistM cap [m] for the road_dist_m layer (default Inf: none)
 %     RouteStep     distance between route points [m] (default 20)
 %     NPoints       vertices of a Center/Radius circle (default 72)
 %     CacheDir      download cache
@@ -27,11 +27,11 @@ arguments
     opts.Center (1,:) double = []
     opts.Radius double = []
     opts.NPoints (1,1) double = 72
-    opts.Margin (1,1) double {mustBeNonnegative} = 0.05
+    opts.MarginDeg (1,1) double {mustBeNonnegative} = 0.05
     opts.RoadSearchM (1,1) double {mustBePositive} = 3000
     opts.RoadClasses (1,:) string = "major"
     opts.RoadsFile (1,1) string = ""
-    opts.MaxRoadDist (1,1) double {mustBePositive} = Inf
+    opts.MaxRoadDistM (1,1) double {mustBePositive} = Inf
     opts.RouteStep (1,1) double {mustBePositive} = 20
     opts.CacheDir (1,1) string = sitetwin.internal.defaultCache()
     opts.TerrainOptions (1,:) cell = {}
@@ -47,7 +47,7 @@ else
 end
 say(v, t0, 'boundary: %d vertices, %.3f km, %.3f km2', b.nVertices, b.length_km, b.area_km2);
 
-t = sitetwin.terrain(b, 'Margin', opts.Margin, 'RoadMaxDistM', opts.RoadSearchM, 'CacheDir', opts.CacheDir, 'Verbose', v, opts.TerrainOptions{:});
+t = sitetwin.terrain(b, 'MarginDeg', opts.MarginDeg, 'RoadSearchM', opts.RoadSearchM, 'CacheDir', opts.CacheDir, 'Verbose', v, opts.TerrainOptions{:});
 say(v, t0, 'terrain: %dx%d cells, %.0f..%.0f m, %d tile(s), %d downloaded', size(t.Z), min(t.Z(:)), max(t.Z(:)), numel(t.tiles), t.nDownloaded);
 
 ky = 111195;
@@ -57,7 +57,7 @@ rbb = [t.bbox(1) - mLat, t.bbox(2) - mLon, t.bbox(3) + mLat, t.bbox(4) + mLon];
 rd = sitetwin.roads(rbb, 'Classes', opts.RoadClasses, 'RoadsFile', opts.RoadsFile, 'CacheDir', opts.CacheDir, 'Verbose', v, opts.RoadsOptions{:});
 say(v, t0, 'roads: %d ways, available=%d, classes=%s', numel(rd.ways), rd.available, rd.classes);
 
-L = sitetwin.layers(t, rd, MaxDist=opts.MaxRoadDist);
+L = sitetwin.layers(t, rd, MaxRoadDistM=opts.MaxRoadDistM);
 say(v, t0, 'layers: %s', strjoin(string(fieldnames(L))', ', '));
 
 T = sitetwin.route(b, t, L, Step=opts.RouteStep);

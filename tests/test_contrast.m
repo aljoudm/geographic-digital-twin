@@ -26,7 +26,7 @@ Zc = uint8([120 100 80]);  A(1,1,:) = Zc;  A2(1,1,:) = Zc;                      
 [C1, i1] = sitetwin.internal.enhanceContrast(A, lim);  [C2, i2] = sitetwin.internal.enhanceContrast(A2, lim);
 Z1 = C1(1,1,:);  Z2 = C2(1,1,:);
 rows(end+1) = mkrow('contrast: fixed limits stored and the same mapping', 'limits [0.30 0.70] in both; same colour -> same output', sprintf('%s | %s, equal %d', mat2str(i1.limits), mat2str(i2.limits), isequal(Z1, Z2)), isequal(i1.limits, lim) && isequal(i2.limits, lim) && isequal(Z1, Z2));
-rows(end+1) = errRow('contrast: wrong limits are refused', 'sitetwin:imagery:contrastLimits', @() sitetwin.internal.enhanceContrast(A, [0.8 0.2]));
+rows(end+1) = errRow('contrast: wrong limits are refused', 'sitetwin:enhanceContrast:contrastLimits', @() sitetwin.internal.enhanceContrast(A, [0.8 0.2]));
 % one single colour: no error, picture unchanged, flagged
 S = uint8(repmat(reshape([200 150 90], 1, 1, 3), 30, 30));
 try, [S2, si] = sitetwin.internal.enhanceContrast(S); got = sprintf('unchanged %d, degenerate %d', isequal(S, S2), si.degenerate); ok1 = isequal(S, S2) && si.degenerate; catch e, got = e.message; ok1 = false; end
@@ -44,7 +44,7 @@ reg = struct('lat', [b.bbox(1) - 0.001; b.bbox(3) + 0.001], 'lon', [b.bbox(2) - 
 imN = sitetwin.imagery(reg, File=f, Attribution="Imagery: test", Verbose=false);
 imD = sitetwin.imagery(reg, File=f, Attribution="Imagery: test", Verbose=false, Contrast="natural");
 imS = sitetwin.imagery(reg, File=f, Attribution="Imagery: test", Verbose=false, Contrast="strong");
-rows(end+1) = mkrow('contrast: "natural" is the present picture, pixel by pixel', 'identical picture, same fields', sprintf('equal %d, fields equal %d', isequal(imN.rgb, imD.rgb), isequal(fieldnames(imN), fieldnames(imD))), isequal(imN.rgb, imD.rgb) && isequal(fieldnames(imN), fieldnames(imD)) && ~isfield(imN, 'contrast'));
+rows(end+1) = mkrow('contrast: "natural" is the present picture, pixel by pixel', 'identical picture, same fields', sprintf('equal %d, fields equal %d', isequal(imN.rgb, imD.rgb), isequal(fieldnames(imN), fieldnames(imD))), isequal(imN.rgb, imD.rgb) && isequal(fieldnames(imN), fieldnames(imD)) && isempty(imN.contrast));
 rows(end+1) = mkrow('contrast: "strong" with an own file', 'contrast stored; credit says so; same size', sprintf('%s, %s, limits %s, limited %.2f %%', imS.contrast.mode, strrep(extractAfter(imS.attribution, "Imagery: test "), newline, ' '), mat2str(imS.contrast.limits, 3), imS.contrast.clippedChannelPct), imS.contrast.mode == "strong" && contains(imS.attribution, "Contrast enhanced") && isequal(size(imS.rgb), size(imN.rgb)) && ~isequal(imS.rgb, imN.rgb));
 imF = sitetwin.imagery(reg, File=f, Attribution="Imagery: test", Verbose=false, Contrast="strong", ContrastLimits=[0.3 0.7]);
 rows(end+1) = mkrow('contrast: ContrastLimits stored', '[0.3 0.7]', mat2str(imF.contrast.limits), isequal(imF.contrast.limits, [0.3 0.7]));

@@ -18,6 +18,6 @@ while ~isempty(front)
     front = u(indeg(u) == 0);
 end
 if done < N
-    error('sitetwin:streams:cycle', 'The flow directions contain a cycle (%d of %d cells could not be processed).', N - done, N);
+    error('sitetwin:flowAccumulation:cycle', 'The flow directions contain a cycle (%d of %d cells could not be processed).', N - done, N);
 end
 end

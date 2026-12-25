@@ -87,7 +87,7 @@ rows(end+1) = mkrow('addLayer: no unit, bad name, used name, grid outside, no fi
 % ---- zones: a user layer that is 1 on the west half of the boundary and 0 on the east half
 site8 = sitetwin.addLayer(site, "west", Source=@(la, lo) double(lo < 50.020), Unit="1");
 s0 = rng;  r0 = rand(1, 3);  rng(s0);
-z = sitetwin.zones(site8, Layers="west", K=2, CellSize=500, Seed=1);
+z = sitetwin.addZones(site8, Layers="west", K=2, CellSize=500, Seed=1);
 s1r = rng;  rng(s0);  r1 = rand(1, 3);
 rows(end+1) = mkrow('zones: global random stream unchanged', 'same next numbers', sprintf('%g %g', r0(1), r1(1)), isequal(s1r.State, s0.State));
 C = z.zones.cells;  pc = z.zones.pieces;
@@ -101,26 +101,26 @@ per = sum(2 * 6371008.8 * asin(sqrt(sind(diff(ring(:, 1)) / 2).^2 + cosd(ring(1:
 rows(end+1) = mkrow('zones: length is close to the haversine perimeter', 'within 0.5%', sprintf('%.1f vs %.1f m', sum(C.length_m), per), abs(sum(C.length_m) / per - 1) < 0.005);
 rows(end+1) = mkrow('zones: route gets a zone column', 'column zone, values in 1..2, unit 1', sprintf('%s, %s', mat2str(unique(z.route.zone)'), z.route.Properties.VariableUnits{end}), ...
     ismember('zone', z.route.Properties.VariableNames) && all(ismember(z.route.zone, 1:2)) && z.route.Properties.VariableUnits{end} == "1" && numel(z.route.Properties.VariableUnits) == width(z.route));
-z2 = sitetwin.zones(z, Layers="west", K=2, CellSize=500, Seed=1);
+z2 = sitetwin.addZones(z, Layers="west", K=2, CellSize=500, Seed=1);
 rows(end+1) = mkrow('zones: run twice gives the same zones', 'identical', string(isequal(z2.zones.cells, z.zones.cells)), isequal(z2.zones.cells, z.zones.cells) && width(z2.route) == width(z.route));
 % weights are normalised: (2,2) equals (1,1)
-za = sitetwin.zones(site8, Layers=["west" "slope_deg"], Weights=[1 1], K=2, CellSize=500);
-zb = sitetwin.zones(site8, Layers=["west" "slope_deg"], Weights=[5 5], K=2, CellSize=500);
+za = sitetwin.addZones(site8, Layers=["west" "slope_deg"], Weights=[1 1], K=2, CellSize=500);
+zb = sitetwin.addZones(site8, Layers=["west" "slope_deg"], Weights=[5 5], K=2, CellSize=500);
 rows(end+1) = mkrow('zones: weights are normalised', 'same scores for [1 1] and [5 5]', sprintf('%.2e', max(abs(za.zones.cells.score - zb.zones.cells.score))), max(abs(za.zones.cells.score - zb.zones.cells.score)) < 1e-12);
 % fewer distinct scores than K
-try, sitetwin.zones(site8, Layers="west", K=4, CellSize=500); id = 'none'; catch e, id = e.identifier; end
-rows(end+1) = mkrow('zones: fewer distinct scores than K', 'sitetwin:zones:fewDistinct', id, strcmp(id, 'sitetwin:zones:fewDistinct'));
-try, sitetwin.zones(site8, Layers="road_dist_m", K=2); id = 'none'; catch e, id = e.identifier; end
-rows(end+1) = mkrow('zones: a missing layer stops with a message', 'sitetwin:zones:layer', id, strcmp(id, 'sitetwin:zones:layer'));
+try, sitetwin.addZones(site8, Layers="west", K=4, CellSize=500); id = 'none'; catch e, id = e.identifier; end
+rows(end+1) = mkrow('zones: fewer distinct scores than K', 'sitetwin:addZones:fewDistinct', id, strcmp(id, 'sitetwin:addZones:fewDistinct'));
+try, sitetwin.addZones(site8, Layers="road_dist_m", K=2); id = 'none'; catch e, id = e.identifier; end
+rows(end+1) = mkrow('zones: a missing layer stops with a message', 'sitetwin:addZones:layer', id, strcmp(id, 'sitetwin:addZones:layer'));
 % user labels pass through
 site9 = sitetwin.addLayer(site, "lab", Source=@(la, lo) 1 + (lo >= 50.020) + 2 * (la > 30.020 & lo >= 50.020), Unit="1");
-zl = sitetwin.zones(site9, Labels="lab", CellSize=500);
+zl = sitetwin.addZones(site9, Labels="lab", CellSize=500);
 pl = zl.zones.pieces;  lbl = zl.zones.cells.zone(pl.cell);
 expect = 1 + (pl.lon >= 50.020) + 2 * (pl.lat > 30.020 & pl.lon >= 50.020);
 away = abs(pl.lon - 50.020) > 0.002 & abs(pl.lat - 30.020) > 0.002;                % away from the label borders (cells are 500 m wide)
 rows(end+1) = mkrow('zones: user labels pass through', 'cell label = most frequent label inside', sprintf('%.0f%% of pieces away from borders agree', 100 * mean(lbl(away) == expect(away))), mean(lbl(away) == expect(away)) > 0.9 && all(ismember(unique(lbl), [1 2 4])));
 % a score with NaN is refused
 site10 = sitetwin.addLayer(site, "holey", Source=g2, Unit="1");
-try, sitetwin.zones(site10, Layers="holey", K=2); id = 'none'; catch e, id = e.identifier; end
-rows(end+1) = mkrow('zones: a layer with NaN cells is refused', 'sitetwin:zones:nan', id, strcmp(id, 'sitetwin:zones:nan'));
+try, sitetwin.addZones(site10, Layers="holey", K=2); id = 'none'; catch e, id = e.identifier; end
+rows(end+1) = mkrow('zones: a layer with NaN cells is refused', 'sitetwin:addZones:nan', id, strcmp(id, 'sitetwin:addZones:nan'));
 end

@@ -12,11 +12,6 @@ original: 7 files, 205 lines
     "original\third_party\dasmap\intrinsic_risk_grid.m"
     "original\third_party\dasmap\zone_classify.m"
 
---- M4: times
-original  cold    runs ok 5, failed attempts 3: [274.8 302.9 297.7 235.6 276.2] s; median 276.2, range 235.6..302.9
-original  cached  runs ok 5, failed attempts 0: [5 5.3 6.1 5.7 5.3] s; median 5.3, range 5.0..6.1
-sitetwin  cold    runs ok 5, failed attempts 0: [236.7 197.6 138.1 299.5 140.2] s; median 197.6, range 138.1..299.5
-sitetwin  cached  runs ok 5, failed attempts 0: [6.4 5.1 4.9 5 4.8] s; median 5.0, range 4.8..6.4
 --- M5: differences (sitetwin minus original), last runs
 length km: original 32.3044, sitetwin 32.3044, diff 0.0000
 area km2: original 29.0824, sitetwin 29.0824, diff 0.0000

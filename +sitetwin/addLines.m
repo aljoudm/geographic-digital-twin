@@ -1,8 +1,8 @@
-function site = lines(site, opts)
-%LINES  Lines from OpenStreetMap (railway, road or power line) in the area of the site, joined into one line.
-%   site = sitetwin.lines(site, Type="railway")
-%   site = sitetwin.lines(site, Type="railway", Name="Haramain", AsRoute=true)
-%   site = sitetwin.lines(site, Type="powerline", LinesFile="saved.json")
+function site = addLines(site, opts)
+%ADDLINES  Lines from OpenStreetMap (railway, road or power line) in the area of the site, joined into one line.
+%   site = sitetwin.addLines(site, Type="railway")
+%   site = sitetwin.addLines(site, Type="railway", Name="Haramain", AsRoute=true)
+%   site = sitetwin.addLines(site, Type="powerline", LinesFile="saved.json")
 %
 %   Type: "railway" (railway=rail; sidings, yards and spurs left out unless Service=true), "road" (main roads: motorway
 %   to tertiary and their links) or "powerline" (power=line). Name keeps only ways whose name, name:en, ref or operator
@@ -47,7 +47,7 @@ arguments
     opts.UseCurl (1,1) logical = true
     opts.Verbose (1,1) logical = true
 end
-if ~isfield(opts, 'Type'), error('sitetwin:lines:input', 'Type is required: "railway", "road" or "powerline".'); end
+if ~isfield(opts, 'Type'), error('sitetwin:addLines:input', 'Type is required: "railway", "road" or "powerline".'); end
 type = opts.Type;
 bb = round(site.terrain.bbox * 1e5) / 1e5;
 switch type
@@ -62,7 +62,7 @@ tag = char(type);
 q = sprintf('[out:json][timeout:180];way%s(%.5f,%.5f,%.5f,%.5f);out geom tags;', filt, bb(1), bb(2), bb(3), bb(4));
 txt = '';  available = false;
 if opts.LinesFile ~= ""
-    if ~isfile(opts.LinesFile), error('sitetwin:lines:input', 'LinesFile not found: %s', opts.LinesFile); end
+    if ~isfile(opts.LinesFile), error('sitetwin:addLines:input', 'LinesFile not found: %s', opts.LinesFile); end
     txt = sitetwin.internal.readText(opts.LinesFile);  available = true;
 else
     if ~isfolder(opts.CacheDir), mkdir(opts.CacheDir); end
@@ -73,7 +73,7 @@ else
     else
         [txt, ~, lastMsg] = sitetwin.internal.overpassQuery(q, opts);
         if isempty(txt)
-            warning('sitetwin:lines:unavailable', 'The lines could not be downloaded from any Overpass endpoint (last error: %s). Nothing was changed.', lastMsg);
+            warning('sitetwin:addLines:unavailable', 'The lines could not be downloaded from any Overpass endpoint (last error: %s). Nothing was changed.', lastMsg);
             return
         end
         sitetwin.internal.writeText(cf, txt);  available = true;
@@ -87,7 +87,7 @@ if opts.Name ~= ""
     W = subsetWays(W, keep);
 end
 if isempty(W.id)
-    warning('sitetwin:lines:none', 'No %s ways were found in this area%s.', type, ternary(opts.Name ~= "", " with the name """ + opts.Name + """", ""));
+    warning('sitetwin:addLines:none', 'No %s ways were found in this area%s.', type, ternary(opts.Name ~= "", " with the name """ + opts.Name + """", ""));
     return
 end
 ky = 111195;  lat0 = mean(site.terrain.bbox([1 3]));  kx = ky * cosd(lat0);
@@ -201,11 +201,11 @@ out.unused = W.id(branchDrop | dropped)';
 out.bbox = bb;  out.available = available;  out.options = rmfield(opts, intersect(fieldnames(opts), {'Endpoints'}));
 out.attribution = sitetwin.internal.attribution("osm");
 if opts.Verbose
-    fprintf('sitetwin.lines: %d %s ways -> %d chain(s); line %.3f km, %d gap(s) totalling %.1f m, %d chain(s) not linked, %d way(s) unused\n', ...
+    fprintf('sitetwin.addLines: %d %s ways -> %d chain(s); line %.3f km, %d gap(s) totalling %.1f m, %d chain(s) not linked, %d way(s) unused\n', ...
         numel(W.id), type, nC, Ln.length_m / 1e3, numel(gaps), Ln.gap_m, nnz(~usedC), numel(out.unused));
 end
 if ~isempty(gaps)
-    warning('sitetwin:lines:gaps', 'The %s line has %d gap(s) where OpenStreetMap has no way (%.1f m in total, largest %.1f m). They are listed in site.lines.%s.gaps.', ...
+    warning('sitetwin:addLines:gaps', 'The %s line has %d gap(s) where OpenStreetMap has no way (%.1f m in total, largest %.1f m). They are listed in site.lines.%s.gaps.', ...
         type, numel(gaps), Ln.gap_m, max([gaps.gap_m]), type);
 end
 if ~isfield(site, 'lines') || isempty(site.lines), site.lines = struct(); end
@@ -220,7 +220,7 @@ if opts.AsRoute
     else
         la = chains(1).lat;  lo = chains(1).lon;  ga = false(numel(la), 1);
         if ~isempty(gaps)
-            warning('sitetwin:lines:partial', 'The route is the longest chain only (%.3f km of a %.3f km line); BridgeGaps=true crosses the %d gap(s) with straight lines.', ...
+            warning('sitetwin:addLines:partial', 'The route is the longest chain only (%.3f km of a %.3f km line); BridgeGaps=true crosses the %d gap(s) with straight lines.', ...
                 chains(1).length_m / 1e3, Ln.length_m / 1e3, numel(gaps));
         end
     end
@@ -231,9 +231,9 @@ if opts.AsRoute
         [~, o] = max(en - st);
         cut = numel(la) - (en(o) - st(o) + 1);
         la = la(st(o):en(o));  lo = lo(st(o):en(o));  ga = ga(st(o):en(o));
-        warning('sitetwin:lines:cut', '%d vertices of the line lie outside the terrain grid and were cut off; the route is the longest part inside. Use a larger site to keep more.', cut);
+        warning('sitetwin:addLines:cut', '%d vertices of the line lie outside the terrain grid and were cut off; the route is the longest part inside. Use a larger site to keep more.', cut);
     end
-    if numel(la) < 2, error('sitetwin:lines:outside', 'The line has fewer than 2 vertices inside the terrain grid.'); end
+    if numel(la) < 2, error('sitetwin:addLines:outside', 'The line has fewer than 2 vertices inside the terrain grid.'); end
     T = sitetwin.route(struct('ring', [la lo]), site.terrain, site.layers, Step=opts.Step, Closed=false);
     sv = [0; cumsum(hav(la(1:end-1), lo(1:end-1), la(2:end), lo(2:end), R))];
     onGap = false(height(T), 1);
@@ -250,7 +250,7 @@ end
 % =====================================================================================================
 function W = parseLines(txt, type)
 d = jsondecode(txt);
-if ~isfield(d, 'elements'), error('sitetwin:lines:badReply', 'The answer has no "elements" field.'); end
+if ~isfield(d, 'elements'), error('sitetwin:addLines:badReply', 'The answer has no "elements" field.'); end
 els = d.elements;  n = numel(els);
 W = struct('id', zeros(0, 1), 'name', strings(0, 1), 'nameEn', strings(0, 1), 'ref', strings(0, 1), 'operator', strings(0, 1), ...
     'service', strings(0, 1), 'lat', {{}}, 'lon', {{}});

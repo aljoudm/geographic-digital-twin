@@ -10,7 +10,7 @@ arguments
 end
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root);  addpath(fullfile(root, 'tests'));
-names = ["test_boundary" "test_terrain_offline" "test_roads_offline" "test_layers_offline" "test_view_offline" "test_terrainfile_offline" "test_userlayers_offline" "test_sudair_sources" "test_lines_offline" "test_bathymetry_offline" "test_site_c_outlines" "test_site_c_new_outlines" "test_surface_offline" "test_viewshed_offline" "test_length3d_offline" "test_export_offline" "test_viewer_template" "test_imagery_offline" "test_s2_offset" "test_file_imagery" "test_viewer_online" "test_photo_style" "test_contrast"];
+names = ["test_boundary" "test_terrain_offline" "test_roads_offline" "test_layers_offline" "test_view_offline" "test_terrainfile_offline" "test_userlayers_offline" "test_sudair_sources" "test_lines_offline" "test_bathymetry_offline" "test_site_c_outlines" "test_site_c_new_outlines" "test_surface_offline" "test_viewshed_offline" "test_length3d_offline" "test_export_offline" "test_viewer_template" "test_imagery_offline" "test_s2_offset" "test_file_imagery" "test_viewer_online" "test_photo_style" "test_contrast" "test_audit"];
 if opts.Network
     names = [names "net_terrain" "net_roads" "net_build"];
 end

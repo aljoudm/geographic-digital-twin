@@ -19,7 +19,7 @@ if isstruct(imagery) && isfield(imagery, 'rgb') && ~isempty(imagery.rgb)
         kind = "imagery";
         return
     end
-    warning('sitetwin:view:imageryExtent', 'The satellite image does not cover this part of the terrain; natural colours are used.');
+    warning('sitetwin:view3d:imageryExtent', 'The satellite image does not cover this part of the terrain; natural colours are used.');
 end
 ky = 111195;  kx = ky * cosd(mean(lat([1 end])));
 Zs = double(t.Z(ri, ci));

@@ -10,7 +10,7 @@ function site = addImagery(site, opts)
 %   If the download fails a warning is given and site.imagery stays empty.
 arguments
     site (1,1) struct
-    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "esri" "sentinel2" "none" "file"])} = "eox"
+    opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "sentinel2" "none" "file"])} = "eox"
     opts.File (1,1) string = ""
     opts.Attribution (1,1) string = ""
     opts.Licence (1,1) string = "as given by the owner of the file"

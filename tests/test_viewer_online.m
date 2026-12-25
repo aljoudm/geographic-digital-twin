@@ -20,7 +20,7 @@ rows(end+1) = mkrow('online viewer: key never stored or printed', 'no localStora
 rows(end+1) = mkrow('online viewer: without a key it says so and keeps the open imagery', 'message in the page code', sprintf('%d', contains(tp, 'No key entered')), contains(tp, 'No key entered') && contains(tp, 'Showing the open imagery'));
 rows(end+1) = mkrow('online viewer: terms, internet, not saved', 'note in the page code', sprintf('%d', contains(tp, 'terms and prices apply') && contains(tp, 'not saved in site files')), contains(tp, 'terms and prices apply') && contains(tp, 'internet is needed') && contains(tp, 'not saved in site files or exports'));
 try, sitetwin.imagery([1 1 1.01 1.01], Provider="esri"); id = 'none'; catch e, id = e.identifier; end
-rows(end+1) = mkrow('keyless Esri imagery is disabled', 'sitetwin:imagery:esriDisabled', id, strcmp(id, 'sitetwin:imagery:esriDisabled'));
+rows(end+1) = mkrow('keyless Esri imagery is not a provider', 'MATLAB:validators:mustBeMember', id, strcmp(id, 'MATLAB:validators:mustBeMember'));
 % the site file never receives online images
 site.imagery = [];  s2 = sitetwin.save(site, fullfile(tmp, 's.mat'));  %#ok<NASGU>
 rows(end+1) = mkrow('online images are not part of site files', 'no tile data in the saved site', 'saved site has no online field', ~isfield(site, 'online'));

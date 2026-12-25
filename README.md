@@ -64,7 +64,7 @@ full 30 m grid is used, further away a coarser grid. The camera cannot go under 
 
 ```matlab
 site = sitetwin.addLayer(site, "soil_moisture", Source="moisture.tif", Unit="m3/m3");   % grid, GeoTIFF, points or polygons CSV, or @(lat,lon)
-site = sitetwin.zones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K=3);    % optional; numbers 1..K carry no meaning
+site = sitetwin.addZones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K=3);    % optional; numbers 1..K carry no meaning
 ```
 
 `examples/ex_sudair_zones.m` reproduces the original Sudair score (boundary 32.3044 km, 29.0824 km2).
@@ -72,7 +72,7 @@ site = sitetwin.zones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K
 ## Lines from OpenStreetMap (railway, road, power line)
 
 ```matlab
-site = sitetwin.lines(site, Type="railway", AsRoute=true);   % joins the ways, reports gaps, uses the line as the route
+site = sitetwin.addLines(site, Type="railway", AsRoute=true);   % joins the ways, reports gaps, uses the line as the route
 ```
 
 Ways whose ends are within 3 m are joined. A place where the data has no way is reported as a gap (never hidden); the
@@ -92,9 +92,9 @@ terrain against a coarser file, and possibly different vertical datums), the res
 
 ## Land cover, buildings, streams (all optional)
 ```matlab
-site = sitetwin.streams(site);                 % drainage lines COMPUTED from the DEM (not observed)
-site = sitetwin.buildings(site);               % OpenStreetMap footprints; height tag, else an ASSUMED default (6 m)
-site = sitetwin.landcover(site);               % ESA WorldCover 10 m (downloads the 3 x 3 degree tile, 3 to 15 MB)
+site = sitetwin.addStreams(site);                 % drainage lines COMPUTED from the DEM (not observed)
+site = sitetwin.addBuildings(site);               % OpenStreetMap footprints; height tag, else an ASSUMED default (6 m)
+site = sitetwin.addLandcover(site);               % ESA WorldCover 10 m (downloads the 3 x 3 degree tile, 3 to 15 MB)
 sitetwin.view3d(site, Landcover=true);         % streams and buildings are drawn when present; land cover on request
 ```
 `view3d` and the offline viewer show them and print what they are: streams are computed (D8 on the 30 m DEM, unreliable on flat
@@ -143,7 +143,7 @@ where one image pixel covers 5 screen pixels. The viewer lights the terrain from
 (`earthsearch:boa_offset_applied`, and the catalogue still lists `offset: -0.1` in `raster:bands`; see Element84/earth-search issue 71, and the flag is
 sometimes wrong). `sitetwin.internal.s2Offset` therefore decides from the pixels as well: if the darkest 0.1 % of the values are far below DN 1000 the
 offset is already applied and 0 is used, otherwise the listed offset. If flag and pixels disagree the pixels win and a warning
-`sitetwin:sentinel2:offsetFlag` is given. The decision and its reason are stored in `site.imagery.offset_decision`,
+`sitetwin:sentinel2:offsetFlag` is given. The decision and its reason are stored in `site.imagery.offsetDecision`,
 old cached scenes are corrected when they are loaded, and every band is limited from below to a reflectance of 0.004 (noise level) so that no pixel has
 a band at exactly zero.
 
@@ -173,7 +173,7 @@ in the file; imagery is never exported. The tests write both formats and read th
   `proof_candidates.m` measured the slope of the candidate places (rule: no military, radar or security site).
 - `examples/virtual_survey/`: five short scripts (question at the top, answer at the end, one 300 dpi figure each). `examples/streams_vs_osm.m`: computed streams against OpenStreetMap waterways, both directions.
 - `sitetwin.viewshed`: cells with no elevation are "unknown", never "visible", and are left out of the percentages. `sitetwin.export(..., Note=...)` keeps a label such as "fictional facility on real terrain" in the file;
-  GeoJSON heights are metres above the EGM2008 geoid (Copernicus DEM), KML has no heights (clampToGround). `sitetwin.buildings(..., MaxAreaM2=...)` leaves out compounds drawn as one huge polygon.
+  GeoJSON heights are metres above the EGM2008 geoid (Copernicus DEM), KML has no heights (clampToGround). `sitetwin.addBuildings(..., MaxAreaM2=...)` leaves out compounds drawn as one huge polygon.
 
 ## What it can and cannot do
 

@@ -13,7 +13,7 @@ Part: 3 = structure, 4 = help and documentation, 5 = test as a stranger.
 | 3 | `license.txt` in the root | not done: the file is called `LICENSE` | `git mv LICENSE license.txt`, same MIT text | 3 | open |
 | 4 | `images/` folder for the README images | not done | Create `images/` with the README picture and the toolbox icon | 3, 4 | open |
 | 5 | `toolbox/` folder with everything that is shared with users and nothing else | not done: `+sitetwin`, `resources`, `examples` are in the root, mixed with studies and tests | Move with `git mv`: `toolbox/+sitetwin`, `toolbox/resources`, `toolbox/doc`, `toolbox/examples` | 3 | open |
-| 6 | Small toolbox (< 20 functions): public functions at the top level, helpers in `private/` | not applicable: 24 public functions, so the "larger project" rule applies | none | - | open |
+| 6 | Small toolbox (< 20 functions): public functions at the top level, helpers in `private/` | not applicable: 22 public functions, so the "larger project" rule applies | none | - | open |
 | 7 | Larger toolbox: group by functionality or by namespace; internal code in `<toolbox>.internal` | done in structure: namespace `+sitetwin`, internal code in `+sitetwin/+internal` (check: nothing a user needs is only in `+internal`) | Audit in `docs/PLAN_STRUCTURE.md` lists what should move | 2, 3 | open |
 | 8 | `toolbox/doc/GettingStarted.mlx`, shown to users after installation | not done | Write it as a Live Script; check that the Add-On manager shows it after installing the .mltbx | 4, 5 | open |
 | 9 | Examples as Live Scripts in `toolbox/examples/` | not done: examples are .m scripts mixed with studies | One Live Script per topic; studies and proof scripts stay outside `toolbox/` | 3, 4 | open |
@@ -43,5 +43,5 @@ Part: 3 = structure, 4 = help and documentation, 5 = test as a stranger.
 | 33 | Example repositories | information only, no recommendation | none | - | open |
 | 34 | **ours** same help layout for every public function (summary, syntax, inputs with units and defaults, outputs, example, limits, See also) | not done: help text is long but not in one layout | Rewrite; tests that run the examples and check "See also" | 4 | open |
 | 35 | **ours** `docs/` (concepts, how-to, reference, data sources, validation) | not done | Write; reference is generated from the help text | 4 | open |
-| 36 | **ours** CHANGELOG.md, CONTRIBUTING.md, issue templates, CITATION.cff | not done | Write | 4 | open |
+| 36 | **ours** CHANGELOG.md, CONTRIBUTING.md, issue templates, CITATION.cff | partly done: the four files exist (authors Aljoud Almousa and Yomna Almalki) | Keep CHANGELOG.md up to date (renames list); version and date of CITATION.cff are added at the release | 4 | open |
 | 37 | **ours** `sitetwin.about()` | not done | Add (part of row 23) | 3 | open |

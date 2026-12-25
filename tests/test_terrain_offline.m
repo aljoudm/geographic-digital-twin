@@ -22,23 +22,23 @@ rows(end+1) = mkrow('terrain: southern/eastern box', 'lat {-37}, lon {148}', spr
 [la, lo] = sitetwin.internal.tilesFor([36.52 -118.35 36.63 -118.24]);
 rows(end+1) = mkrow('terrain: northern/western box', 'lat {36}, lon {-119}', sprintf('lat %s, lon %s', mat2str(la), mat2str(lo)), isequal(la, 36) && isequal(lo, -119));
 
-% margin rule: default 0.05 deg, never less than RoadMaxDistM
+% margin rule: default 0.05 deg, never less than RoadSearchM
 bb = [25.73 45.54 25.80 45.63];
 [~, mLat, mLon] = sitetwin.internal.aoiFor(bb, 0.05, 3000);
 rows(end+1) = mkrow('terrain: default margin', '0.05 deg both ways', sprintf('%.5f, %.5f', mLat, mLon), abs(mLat - 0.05) < 1e-12 && abs(mLon - 0.05) < 1e-12);
 [~, mLat, mLon] = sitetwin.internal.aoiFor(bb, 0.001, 3000);
-rows(end+1) = mkrow('terrain: margin 0.001 is raised to RoadMaxDistM (3 km)', 'lat 3000/111195, lon 3000/(111195 cos lat)', sprintf('%.5f, %.5f deg', mLat, mLon), ...
+rows(end+1) = mkrow('terrain: margin 0.001 is raised to RoadSearchM (3 km)', 'lat 3000/111195, lon 3000/(111195 cos lat)', sprintf('%.5f, %.5f deg', mLat, mLon), ...
     abs(mLat - 3000/111195) < 1e-12 && mLon >= 3000/111195 && abs(mLon - 3000/(111195*cosd(25.9))) < 1e-4);
 [~, mLat, ~] = sitetwin.internal.aoiFor(bb, 0.05, 10000);
-rows(end+1) = mkrow('terrain: RoadMaxDistM = 10 km widens the margin', '10000/111195 = 0.08993 deg', sprintf('%.5f', mLat), abs(mLat - 10000/111195) < 1e-12);
+rows(end+1) = mkrow('terrain: RoadSearchM = 10 km widens the margin', '10000/111195 = 0.08993 deg', sprintf('%.5f', mLat), abs(mLat - 10000/111195) < 1e-12);
 
 % beyond 50 degrees: clear message, no download attempted (bad URL proves it)
 rows(end+1) = expectError('terrain: area beyond 50 N', @() sitetwin.terrain([51 10 51.1 10.1], BaseUrl="https://invalid.invalid", Verbose=false), 'sitetwin:terrain:highLatitude');
 rows(end+1) = expectError('terrain: area beyond 50 S', @() sitetwin.terrain([-52 10 -51.9 10.1], BaseUrl="https://invalid.invalid", Verbose=false), 'sitetwin:terrain:highLatitude');
 rows(end+1) = expectError('terrain: box at 49.98 N whose margin crosses 50 N', @() sitetwin.terrain([49.95 10 49.98 10.1], BaseUrl="https://invalid.invalid", Verbose=false, MaxAttempts=1, RetryPause=0), 'sitetwin:terrain:highLatitude');
 rows(end+1) = expectError('terrain: antimeridian', @() sitetwin.terrain([10 179.99 10.1 180], BaseUrl="https://invalid.invalid", Verbose=false), 'sitetwin:terrain:antimeridian');
-rows(end+1) = expectError('terrain: bad region (south > north)', @() sitetwin.terrain([10 20 9 21]), 'sitetwin:input:region');
-rows(end+1) = expectError('terrain: bad region (lat/lon swapped, lat 120)', @() sitetwin.terrain([120 10 121 11]), 'sitetwin:input:region');
+rows(end+1) = expectError('terrain: bad region (south > north)', @() sitetwin.terrain([10 20 9 21]), 'sitetwin:toBBox:region');
+rows(end+1) = expectError('terrain: bad region (lat/lon swapped, lat 120)', @() sitetwin.terrain([120 10 121 11]), 'sitetwin:toBBox:region');
 
 % no internet: clear failure that names the file to place by hand
 cache = tempname;  c1 = onCleanup(@() cleanup(cache));
@@ -49,8 +49,8 @@ try
 catch err
     id = err.identifier;  msg = err.message;
 end
-rows(end+1) = mkrow('terrain: no internet', 'error sitetwin:download:failed + hint', sprintf('%s in %.1f s', id, toc(t0)), ...
-    strcmp(id, 'sitetwin:download:failed') && contains(msg, 'N25_00_E045') && contains(msg, 'place the file'));
+rows(end+1) = mkrow('terrain: no internet', 'error sitetwin:fetchFile:failed + hint', sprintf('%s in %.1f s', id, toc(t0)), ...
+    strcmp(id, 'sitetwin:fetchFile:failed') && contains(msg, 'N25_00_E045') && contains(msg, 'place the file'));
 rows(end+1) = mkrow('terrain: failed download leaves no partial file', 'no .tif/.part in cache', sprintf('%d files', numel(dir(fullfile(cache, '*.*'))) - 2), numel(dir(fullfile(cache, 'Copernicus*'))) == 0);
 
 % corrupt cached tile: clear error and the bad file is removed

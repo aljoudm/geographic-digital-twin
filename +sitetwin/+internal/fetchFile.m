@@ -1,6 +1,6 @@
 function [dest, downloaded] = fetchFile(url, dest, opts)
 %FETCHFILE  Download url to dest unless dest already exists (cache). Retries; never leaves a partial file.
-%   Throws sitetwin:download:notFound for HTTP 403/404 (no retry) and sitetwin:download:failed
+%   Throws sitetwin:fetchFile:notFound for HTTP 403/404 (no retry) and sitetwin:fetchFile:failed
 %   after MaxAttempts other failures.
 arguments
     url (1,1) string
@@ -30,12 +30,12 @@ for a = 1:opts.MaxAttempts
         if isfile(part), delete(part); end
         lastMsg = string(err.message);
         if contains(err.identifier, ["404" "403"]) || ~isempty(regexp(err.message, 'status (403|404)', 'once'))
-            error('sitetwin:download:notFound', 'Not found (HTTP 403/404): %s', url);
+            error('sitetwin:fetchFile:notFound', 'Not found (HTTP 403/404): %s', url);
         end
         if a < opts.MaxAttempts, pause(opts.RetryPause * a); end
     end
 end
-error('sitetwin:download:failed', ...
+error('sitetwin:fetchFile:failed', ...
     'Could not download %s after %d attempts. Last error: %s\nCheck the internet connection, or place the file at %s to work offline.', ...
     url, opts.MaxAttempts, lastMsg, dest);
 end

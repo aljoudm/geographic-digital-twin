@@ -61,8 +61,8 @@ far = site;  far.terrain.bbox = far.terrain.bbox + [10 10 10 10];  far.terrain.l
 try, sitetwin.addBathymetry(far, File=nc, Attribution=att); catch e, ids(3) = e.identifier; end
 try, sitetwin.addBathymetry(site, File=nc, Attribution=att, Variable="nothere"); catch e, ids(4) = e.identifier; end
 rows(end+1) = mkrow('bathymetry: no attribution, no file, site outside the file, bad variable', 'attribution, file, outside, variable', strjoin(extractAfter(ids, ":"), ', '), ...
-    isequal(ids, ["sitetwin:bathymetry:attribution" "sitetwin:bathymetry:file" "sitetwin:addLayer:outside" "sitetwin:bathymetry:variable"]));
+    isequal(ids, ["sitetwin:addBathymetry:attribution" "sitetwin:addBathymetry:file" "sitetwin:addLayer:outside" "sitetwin:addBathymetry:variable"]));
 half = site;  half.terrain.bbox(4) = 50.30;  half.terrain.lon = linspace(50.00, 50.30, 101);  half.terrain.Z = single(zeros(101, 101));
 lastwarn('');  sitetwin.addBathymetry(half, File=nc, Attribution=att);  [~, wid] = lastwarn;
-rows(end+1) = mkrow('bathymetry: partial coverage gives a warning', 'sitetwin:bathymetry:coverage', wid, strcmp(wid, 'sitetwin:bathymetry:coverage'));
+rows(end+1) = mkrow('bathymetry: partial coverage gives a warning', 'sitetwin:addBathymetry:coverage', wid, strcmp(wid, 'sitetwin:addBathymetry:coverage'));
 end

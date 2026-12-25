@@ -33,15 +33,15 @@ for k = 1:numel(place)
         end
     end
     if ~isfield(site, 'imagery') || isempty(site.imagery), site = sitetwin.addImagery(site, 'Provider', "eox", 'CacheDir', cacheDir); end
-    site = sitetwin.streams(site);
-    site = sitetwin.buildings(site, 'Margin', 800, 'CacheDir', cacheDir);
+    site = sitetwin.addStreams(site);
+    site = sitetwin.addBuildings(site, 'MarginM', 800, 'CacheDir', cacheDir);
     fprintf('\n== %s ==\n%s\n%s\n', p.tag, site.streams.note, site.buildings.note);
-    fprintf('streams: %d lines, %d channel cells, %.1f km, threshold %.2f km2\n', numel(site.streams.lines), site.streams.n_channel_cells, site.streams.length_km, site.streams.threshold_km2);
+    fprintf('streams: %d lines, %d channel cells, %.1f km, threshold %.2f km2\n', numel(site.streams.lines), site.streams.nChannelCells, site.streams.length_km, site.streams.threshold_km2);
     useLC = false;
     tiles = sitetwin.internal.worldcoverTiles(site.terrain.bbox);
     have = all(arrayfun(@(t) isfile(fullfile(cacheDir, "ESA_WorldCover_10m_2021_v200_" + t + "_Map.tif")), tiles));
     if have || allowWorldCoverDownload
-        site = sitetwin.landcover(site, 'CacheDir', cacheDir);  useLC = true;
+        site = sitetwin.addLandcover(site, 'CacheDir', cacheDir);  useLC = true;
         disp(site.landcover.classes(site.landcover.classes.percent_in_grid > 0, {'code', 'name', 'percent_in_grid', 'percent_in_boundary'}));
     else
         fprintf('land cover: WorldCover tile(s) %s not in the cache and downloads are not allowed here: skipped\n', strjoin(tiles, ', '));
