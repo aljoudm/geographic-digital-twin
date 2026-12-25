@@ -45,9 +45,9 @@ seg = 2 * 6371008.8 * asin(sqrt(sind(diff(ring(:,1))/2).^2 + cosd(ring(1:end-1,1
 rows(end+1) = mkrow('route: last s_m = haversine length', '< 1e-6 m', sprintf('%.2e m', abs(T.s_m(end) - sum(seg))), abs(T.s_m(end) - sum(seg)) < 1e-6);
 rows(end+1) = mkrow('route: s_m increasing, step <= 20 m', 'all diff > 0, max <= 20', sprintf('max %.3f m', max(diff(T.s_m))), all(diff(T.s_m) > 0) && max(diff(T.s_m)) <= 20 + 1e-9);
 rows(end+1) = mkrow('route: closed', 'first = last point', sprintf('%g %g', T.lat(end) - T.lat(1), T.lon(end) - T.lon(1)), T.lat(end) == T.lat(1) && T.lon(end) == T.lon(1));
-rows(end+1) = mkrow('route: columns', 's_m,lat,lon,elev_m,slope_deg,road_dist_m,road_dist_upper_bound', strjoin(T.Properties.VariableNames, ','), ...
-    isequal(T.Properties.VariableNames, {'s_m','lat','lon','elev_m','slope_deg','road_dist_m','road_dist_upper_bound'}));
-rows(end+1) = mkrow('route: units stored', 'm,deg,deg,m,deg,m,1', strjoin(T.Properties.VariableUnits, ','), isequal(T.Properties.VariableUnits, {'m','deg','deg','m','deg','m','1'}));
+rows(end+1) = mkrow('route: columns', 's_m,lat,lon,elev_m,slope_deg,road_dist_m,road_dist_upper_bound,s3d_m', strjoin(T.Properties.VariableNames, ','), ...
+    isequal(T.Properties.VariableNames, {'s_m','lat','lon','elev_m','slope_deg','road_dist_m','road_dist_upper_bound','s3d_m'}));
+rows(end+1) = mkrow('route: units stored', 'm,deg,deg,m,deg,m,1,m', strjoin(T.Properties.VariableUnits, ','), isequal(T.Properties.VariableUnits, {'m','deg','deg','m','deg','m','1','m'}));
 % upper bound: the searched road area is [29.99 49.98 30.03 50.04]; the road is at 29.995 (inside it)
 ubm = L.road_dist_m.upper_bound;
 ky0 = 111195;  kx0 = ky0 * cosd(mean(lat([1 end])));

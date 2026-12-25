@@ -41,7 +41,7 @@ sitetwin.save(site, "mysite.mat");                          % later: site = site
 ## What you get
 
 `site` is a struct: `boundary`, `terrain`, `roads`, `layers` (each with a name, a unit and values), `route`
-(a table along the boundary: `s_m, lat, lon, elev_m, slope_deg, road_dist_m, road_dist_upper_bound`),
+(a table along the boundary: `s_m, lat, lon, elev_m, slope_deg, road_dist_m, road_dist_upper_bound, s3d_m`; `s_m` is the map distance, `s3d_m` the distance over the terrain surface),
 `attribution`, and `imagery` if added.
 
 | Function | Purpose |
@@ -118,6 +118,16 @@ fences, poles, small rocks and relief narrower than about 30 m are not seen, and
 in the DEM are counted twice; on flat ground a few metres of DEM noise make the result speckled at low eye heights. Checked against a
 wall with an analytic shadow edge, the horizon formula, reciprocity, and MATLAB's `viewshed` (about 99 % of the cells agree on
 a made-up hilly terrain). Example: `examples/ex_viewshed.m` (invented observer points only).
+
+## Length over the ground
+```matlab
+r = sitetwin.length3d(site, "boundary");        % or "route", or any [lat lon] polyline
+r.map_length_m, r.length3d_m, r.ratio            % map length next to the length over the terrain
+```
+The line is cut into pieces of at most 5 m (plus the places where it crosses a grid line, where the bilinear surface bends),
+and the length is the sum of `sqrt(piece^2 + dz^2)` on the 30 m DEM. The route table has the same number in the new last column
+`s3d_m` (`s_m` unchanged). **Limit:** the DEM smooths relief smaller than 30 m, so the true ground length is at least this large.
+Example: `examples/ex_length3d.m` (fence of Notional Site C: 11.591 km on the map, 11.625 km over the ground).
 
 ## Example: Notional Site C (fictional facility on real terrain)
 
