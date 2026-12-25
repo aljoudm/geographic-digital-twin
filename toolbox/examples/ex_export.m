@@ -1,9 +1,10 @@
 %EX_EXPORT  Write the boundary, route, invented points and zones of the Tuwaiq circle and of Notional Site C (a fictional facility on
 %   real terrain) to GeoJSON and KML, read the files back, and draw a figure FROM THE GEOJSON FILE (not from the site) on open
 %   imagery (Sentinel-2 cloudless by EOX). The points are invented; the zone numbers carry no meaning.
-%   Needs the sites saved by ex_tuwaiq.m and ex_site_c.m (figures/*.mat). Files go to the "figures" folder (ignored by git).
+%   Needs the sites saved by ex_tuwaiq.m and ex_site_c.m (figDir/*.mat). Files go to the folder figDir (default: sitetwin_figures in the current folder) (ignored by git).
 here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(root);
-outDir = fullfile(root, 'figures');
+if ~exist('figDir', 'var'), figDir = fullfile(pwd, 'sitetwin_figures'); end   % where the files go (set figDir before running to change it)
+outDir = figDir;
 noteC = "fictional facility on real terrain";
 ky = 111195;
 P = struct('tag', {'tuwaiq', 'siteC'}, 'file', {'tuwaiq_site.mat', 'siteC_outline5_s2_site.mat'}, 'off', {[800 300; -1500 -500; 0 2000], [-2300 200; 100 -2200; 1900 1600]}, ...

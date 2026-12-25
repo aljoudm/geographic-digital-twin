@@ -1,11 +1,12 @@
 %EX_VIEWSHED  What is visible from invented observer points: Tuwaiq escarpment, Notional Site C (a fictional facility on real
 %   terrain) and a public town with buildings (Diriyah, Riyadh). The observer points are INVENTED (offsets in metres from the
 %   middle of each site); they stand for nothing. Eye height 5 m, targets on the ground.
-%   Writes realistic 300 dpi figures (open imagery, EOX) into the "figures" folder (ignored by git).
-%   Needs the sites saved by ex_tuwaiq.m, ex_site_c.m and ex_surface.m (figures/*.mat), else builds them (downloads DEM tiles).
+%   Writes realistic 300 dpi figures (open imagery, EOX) into the folder figDir (default: sitetwin_figures in the current folder) (ignored by git).
+%   Needs the sites saved by ex_tuwaiq.m, ex_site_c.m and ex_surface.m (figDir/*.mat), else builds them (downloads DEM tiles).
 %   LIMIT: the DEM has a 30 m grid; on flat ground a few metres of DEM noise make the result speckled at a 5 m eye height.
 here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(root);
-outDir = fullfile(root, 'figures');  if ~isfolder(outDir), mkdir(outDir); end
+if ~exist('figDir', 'var'), figDir = fullfile(pwd, 'sitetwin_figures'); end   % where the files go (set figDir before running to change it)
+outDir = figDir;  if ~isfolder(outDir), mkdir(outDir); end
 if ~exist('cacheDir', 'var'), cacheDir = sitetwin.internal.defaultCache(); end
 noteC = "Notional Site C: fictional facility on real terrain";
 ky = 111195;

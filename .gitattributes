@@ -1,0 +1,12 @@
+# Binary files: no text diff, no line-ending change
+*.mlx binary
+*.mltbx binary
+*.mat binary
+*.slx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tif binary
+*.tiff binary
+*.mlapp binary
+*.prj text

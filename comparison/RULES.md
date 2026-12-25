@@ -16,7 +16,7 @@ folders `config`, `src` and `third_party/dasmap` in a working folder. The local 
 The original as shipped makes Sudair zones with K = 2 and a forced class near a substation, so it does not give output 3 by itself.
 Output 3 is made by calling its own functions `intrinsic_risk_grid` and `zone_classify` from a driver. Output 2 is made by the DEM
 part of `prepare_terrain_sudair.m`, copied into the driver (the Esri imagery of that function is not needed for these outputs and is
-not run). The original boundary comes from the live OpenStreetMap way in its config; the sitetwin boundary from `examples/sites/sudair.csv`
+not run). The original boundary comes from the live OpenStreetMap way in its config; the sitetwin boundary from `studies/sites/sudair.csv`
 (a polygon derived from the same OpenStreetMap data).
 
 ## Measures
@@ -24,7 +24,7 @@ not run). The original boundary comes from the live OpenStreetMap way in its con
 **M1. Lines of code the user must write or edit** to get outputs 1 to 3 from an empty working folder.
 A counted line is a line that is not empty and does not start with `%` (after blanks). Lines are counted by `comparison/count_lines.m`,
 not by hand. Counted files: the driver of each side, and every helper file that the user must also copy (original: none beyond the
-driver; sitetwin: `examples/sudair_road_dist_grid.m`, needed for the same score). Only code needed for the SAME outputs is counted.
+driver; sitetwin: `studies/sudair_road_dist_grid.m`, needed for the same score). Only code needed for the SAME outputs is counted.
 The code of the libraries is NOT counted as zero: it is reported in a separate row (M1b): the code lines of every file the driver
 runs, found with `matlab.codetools.requiredFilesAndProducts`, for each side.
 
@@ -62,7 +62,7 @@ see the note on the Sudair times in `RESULTS.md`.
 
 ## What is compared
 
-The site is the hand-drawn outline `examples/site_c/outline_1.csv` (a polygon, not an OpenStreetMap object). The outputs are the same for both sides:
+The site is the hand-drawn outline `studies/site_c/outline_1.csv` (a polygon, not an OpenStreetMap object). The outputs are the same for both sides:
 
 1. boundary length [km] and area [km2];
 2. terrain: the height grid over the site (Copernicus DEM GLO-30, same margin);

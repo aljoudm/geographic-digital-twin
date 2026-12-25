@@ -1,6 +1,6 @@
 %EX_RAILWAY  A public railway in Saudi Arabia (Haramain high-speed line, OpenStreetMap) as the route of a site.
 %   Needs the internet (terrain tile, OpenStreetMap). Optional variable before running: cacheDir.
-%   Joins the ways into one line, reports gaps, samples terrain along it and saves a map and a profile in figures/.
+%   Joins the ways into one line, reports gaps, samples terrain along it and saves a map and a profile in figDir.
 here = fileparts(mfilename('fullpath'));
 addpath(fileparts(here));
 if ~exist('cacheDir', 'var'), cacheDir = fullfile(tempdir, 'railway_cache'); end
@@ -9,7 +9,8 @@ site = sitetwin.addLines(site, Type="railway", CacheDir=cacheDir, AsRoute=true);
 Ln = site.lines.railway;  T = site.route;
 fprintf('%d ways, %d chain(s): %s km; line %.3f km; %d gap(s); route %d points, %.3f km, max slope %.1f deg\n', height(Ln.ways), numel(Ln.chains), ...
     mat2str(round([Ln.chains.length_m] / 1e3, 2)), Ln.line.length_m / 1e3, height(Ln.gaps), height(T), T.s_m(end) / 1e3, max(T.slope_deg));
-figdir = fullfile(fileparts(here), 'figures');  if ~isfolder(figdir), mkdir(figdir); end
+if ~exist('figDir', 'var'), figDir = fullfile(pwd, 'sitetwin_figures'); end   % where the files go (set figDir before running to change it)
+figdir = figDir;  if ~isfolder(figdir), mkdir(figdir); end
 t = site.terrain;
 f = figure('Visible', 'off', 'Position', [50 50 1100 900]);
 ax = axes(f);  imagesc(ax, t.lon, flipud(t.lat), flipud(double(t.Z)));  set(ax, 'YDir', 'normal');  axis(ax, 'image');  colormap(ax, gray(256));

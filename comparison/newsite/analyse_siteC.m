@@ -26,7 +26,7 @@ fprintf('same positions (original route points): elev diff max %.3g, slope diff 
 d = abs(O.roadDist - S.roadDist);  fprintf('road distance: original max %.0f m, sitetwin max %.0f m; sitetwin minus original: median %.1f m, 95%% %.1f m\n', max(O.roadDist(:)), max(S.roadDist(:)), median(S.roadDist(:) - O.roadDist(:)), prctile(S.roadDist(:) - O.roadDist(:), 95));
 fprintf('cells where sitetwin differs by more than 100 m: %d of %d\n', nnz(d > 100), numel(d));
 % lines
-repoRoot = fileparts(fileparts(here));  addpath(here);  addpath(fileparts(here));
+repoRoot = fileparts(fileparts(here));  addpath(here);  addpath(fullfile(fileparts(here), 'toolbox'));
 fo = string(fullfile(here, 'driver_original_siteC.m'));  fs = string(fullfile(here, 'driver_sitetwin_siteC.m'));
 nO = count_lines(fo);  nS = count_lines(fs);
 harn = @(f) nnz(startsWith(strtrim(splitlines(string(fileread(f)))), ["res = " "save(" "t = site.terrain"]));
@@ -35,6 +35,6 @@ cur = pwd;  cd([W '/edited']);  addpath('config');  addpath(genpath('src'));  ad
 fl = string(matlab.codetools.requiredFilesAndProducts(fo));  cd(cur);
 fl = fl(startsWith(fl, [strrep(W, '/', filesep) filesep 'edited']) & ~endsWith(fl, 'driver_original_siteC.m'));
 fprintf('original: library files run %d, code lines %d (the 2 edited files %d)\n', numel(fl), sum(count_lines(fl)), sum(count_lines(fl(contains(fl, ["fetch_boundary_sudair" "prepare_terrain_sudair"])))));
-addpath(repoRoot);
+addpath(fullfile(repoRoot, 'toolbox'));
 gl = string(matlab.codetools.requiredFilesAndProducts(fs));  gl = gl(startsWith(gl, repoRoot) & ~contains(gl, [filesep 'comparison' filesep]));
 fprintf('sitetwin: library files run %d, code lines %d\n', numel(gl), sum(count_lines(gl)));

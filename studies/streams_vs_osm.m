@@ -9,7 +9,7 @@
 %     null       the same A and B with the computed lines moved 1 km east and 1 km north (what chance gives)
 %   OpenStreetMap is NOT complete: in a desert the dry valleys (wadis) are mostly not mapped, so a low A does not mean the computed lines are wrong, and a high B
 %   only says that the waterways that exist were found. Neither number is a measure of truth. Output: figures/streams_vs_osm.png (300 dpi), numbers printed.
-here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(root);
+here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(fullfile(root, 'toolbox'));
 figDir = fullfile(root, 'figures');
 site = sitetwin.load(fullfile(figDir, 'tuwaiq_s2_site.mat'));
 site = sitetwin.addStreams(site);

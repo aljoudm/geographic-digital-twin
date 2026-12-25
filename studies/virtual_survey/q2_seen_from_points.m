@@ -1,7 +1,7 @@
 % QUESTION: What share of the fence of the Notional Site (Layout B, fictional facility on real terrain) is seen from three invented points?
 here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));
 args = {};  if exist('cacheDir', 'var'), args = {'CacheDir', cacheDir}; end
-site = sitetwin.build('Boundary', fullfile(root, 'examples', 'site_c', 'outline_5.csv'), 'RoadClasses', "all", 'Verbose', false, args{:});
+site = sitetwin.build('Boundary', fullfile(root, 'studies', 'site_c', 'outline_5.csv'), 'RoadClasses', "all", 'Verbose', false, args{:});
 c = mean(site.boundary.ring);  ky = 111195;  kx = ky * cosd(c(1));
 P = [c(1) + [900 -700 -300] / ky; c(2) + [-1300 -1500 1500] / kx]';        % three invented points, metres from the middle: (-1300, 900) (-1500, -700) (1500, -300)
 v = sitetwin.viewshed(site, P, 2, 3000);                                 % eye 2 m above the ground, range 3 km

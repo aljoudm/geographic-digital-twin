@@ -5,7 +5,7 @@
 %   Credits: "Imagery: USDA National Agriculture Imagery Program (NAIP), via the USGS National Map. Terrain: USGS 3D Elevation Program (3DEP), lidar DEM."
 %   Both datasets are US Government works in the public domain (USGS asks for credit). A satellite or aerial picture looks straight down: the cliff FACE itself is
 %   not in it (the texture on a near-vertical wall is stretched ground colour), and the lidar DEM resolves the wall only as far as its 1 m grid allows.
-here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(root);  addpath(here);
+here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(fullfile(root, 'toolbox'));  addpath(here);
 fig = fullfile(root, 'figures');  if ~isfolder(fig), mkdir(fig); end
 if ~exist('proofDir', 'var'), proofDir = fullfile(tempdir, 'sitetwin_proof'); end
 cacheDir = fullfile(tempdir, 'sitetwin_cache');

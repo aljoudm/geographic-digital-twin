@@ -2,7 +2,7 @@ function info = viewer_colour_page(file)
 %VIEWER_COLOUR_PAGE  Write a viewer page of a FLAT made-up site whose image is a grid of known colour patches.
 %   Used to check the colours the viewer really shows (open the page in a browser with WebGL, see tests/viewer_colour_check.js).
 %   The image is shown unprocessed (Process=false), so each patch must come out as it is.
-here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));
+here = fileparts(mfilename('fullpath'));  addpath(fullfile(fileparts(here), 'toolbox'));
 site = mkSynthSite();
 t = site.terrain;  t.Z = single(500 * ones(size(t.Z)));  site.terrain = t;
 site.layers = sitetwin.layers(t);

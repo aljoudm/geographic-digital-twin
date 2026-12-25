@@ -1,9 +1,9 @@
 %EX_PROOF_FIGURE_MITCHELL  Option 1 beside option 2 on the same place, with the same camera and the same size (Mount Mitchell, North Carolina, a natural mountain with trees).
 %   Option 1 = free global data: Sentinel-2 10 m, Copernicus DEM 30 m. Option 2 = your own files: NAIP aerial image + USGS 3DEP 1 m lidar terrain (both US Government, public domain).
-%   Needs figures/mitchell_option1_site.mat and mitchell_option2_site.mat (built from examples/proof/proof_candidates.m data and sitetwin.build, see the first lines of numbers in the report: sitetwin.build with TerrainFile for option 2, Center [35.76 -82.265], Radius 500, Margin 0.0035).
+%   Needs figures/mitchell_option1_site.mat and mitchell_option2_site.mat (built from studies/proof/proof_candidates.m data and sitetwin.build, see the first lines of numbers in the report: sitetwin.build with TerrainFile for option 2, Center [35.76 -82.265], Radius 500, Margin 0.0035).
 %   Dates: Sentinel-2 from the scene that was read; NAIP 2022-09-21 (USGS National Map NAIP service catalogue, the four quarter-quad images that cover the box, all 2022-09-21);
 %   3DEP project NC_Phase5_2018_A18, lidar collected 2017-02-11 to 2017-04-11 (service catalogue). Nothing is guessed; the two pictures are from different seasons.
-here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(root);
+here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(fullfile(root, 'toolbox'));
 fig = fullfile(root, 'figures');
 if ~exist('outFile', 'var'), outFile = fullfile(fig, 'mitchell_option1_vs_option2.png'); end
 s1 = sitetwin.load(fullfile(fig, 'mitchell_option1_site.mat'));  s2 = sitetwin.load(fullfile(fig, 'mitchell_option2_site.mat'));

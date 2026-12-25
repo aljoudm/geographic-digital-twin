@@ -1,5 +1,5 @@
 function D = sudair_road_dist_grid(terrain, ways, clampOutside)
-%SUDAIR_ROAD_DIST_GRID  Distance to the nearest road by the GRID method of the original Sudair code (examples only).
+%SUDAIR_ROAD_DIST_GRID  Distance to the nearest road by the GRID method of the original Sudair code (studies only).
 %   Road points (every 20 m) are put on the nearest grid cell, the distance is bwdist times the mean cell size.
 %   Road points outside the grid are dropped (the original clamped them to the edge, which makes false roads there);
 %   clampOutside=true reproduces the original on purpose (used only to compare with it).

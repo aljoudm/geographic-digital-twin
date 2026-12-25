@@ -1,7 +1,7 @@
 %EX_NOTIONAL_LAYOUTS  "Notional Site": Layout A (outline 4) and Layout B (outline 5), same numbers for both, no judgement of which is better.
 %   Fictional facility on real terrain: nothing is built, nothing is copied from any real facility. Gate, fence, roads and blocks are invented.
 %   Output (figures/, ignored by git): notional_layout_A_top.png, _A_3d.png, same for B, notional_layouts_side_by_side.png (300 dpi),
-%   notional_layouts_comparison.csv; the table is printed and also kept in examples/site_c/layouts_comparison.md.
+%   notional_layouts_comparison.csv; the table is printed and also kept in studies/site_c/layouts_comparison.md.
 %   Rules (the same for both):
 %     observation points: 8 invented points on a circle of radius 1500 m around the middle of the fence, at bearings 0,45,...,315 degrees,
 %       eye 2 m above the ground, range 3000 m; a point of the fence counts as seen if it is visible from at least one point (sitetwin.viewshed).
@@ -9,7 +9,7 @@
 %     land cover along the fence: the WorldCover class of the 10 m pixel at every 20 m route point.
 %     access road: ends on the first public road or track it meets (layout_contents.m).
 %   Terrain: Copernicus DEM GLO-30. Roads: OpenStreetMap contributors, ODbL. Imagery: Sentinel-2. Land cover: ESA WorldCover 2021 (CC BY 4.0).
-here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(root);  addpath(here);  addpath(fullfile(root, 'examples', 'virtual_survey'));
+here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(fullfile(root, 'toolbox'));  addpath(here);  addpath(fullfile(root, 'studies', 'virtual_survey'));
 figDir = fullfile(root, 'figures');  if ~isfolder(figDir), mkdir(figDir); end
 args = {};  if exist('cacheDir', 'var'), args = {'CacheDir', cacheDir}; end
 ky = 111195;  names = ["A" "B"];  files = [4 5];

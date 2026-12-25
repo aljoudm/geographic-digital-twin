@@ -1,10 +1,11 @@
 %EX_LENGTH3D  Length along the ground next to the map length, for the fence of Notional Site C (a fictional facility on real
 %   terrain), the 3 km circle at the Tuwaiq escarpment and a public town (Diriyah). Also checks that the route made with the
 %   new column s3d_m equals the saved route (made before the column existed) in every old column.
-%   Needs the sites saved by ex_tuwaiq.m, ex_site_c.m and ex_surface.m (figures/*.mat). Writes a 300 dpi figure per site and the
-%   route csv files (with s3d_m) into the "figures" folder (ignored by git).
+%   Needs the sites saved by ex_tuwaiq.m, ex_site_c.m and ex_surface.m (figDir/*.mat). Writes a 300 dpi figure per site and the
+%   route csv files (with s3d_m) into the folder figDir (default: sitetwin_figures in the current folder) (ignored by git).
 here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(root);
-outDir = fullfile(root, 'figures');
+if ~exist('figDir', 'var'), figDir = fullfile(pwd, 'sitetwin_figures'); end   % where the files go (set figDir before running to change it)
+outDir = figDir;
 noteC = "Notional Site C: fictional facility on real terrain";
 P = struct('tag', {'tuwaiq', 'siteC', 'diriyah'}, 'file', {'tuwaiq_site.mat', 'siteC_outline1_site.mat', 'diriyah_site.mat'}, ...
     'view', {[-75 24], [-115 24], [-30 28]}, 'window', {3800, 4500, 1500}, 've', {1.5, 1.5, 1}, 'name', {"Tuwaiq escarpment (3 km circle)", noteC, "Diriyah (3 km circle)"});

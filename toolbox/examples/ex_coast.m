@@ -51,7 +51,8 @@ fprintf('terrain coast cells to the OSM shoreline: median %.0f m, 90%% %.0f m, m
 fprintf('bathymetry 0 m cells to the OSM shoreline (includes islands and reef flats): median %.0f m, 90%% %.0f m, max %.0f m (%d cells)\n', median(dBat), prctile(dBat, 90), max(dBat), numel(dBat));
 fprintf('share of the OSM shoreline that lies inside the cells flagged coast_join_approx: %.1f%%\n', 100 * mean(inFlag == 1));
 % ---- figure: terrain with the sea floor, imagery draped, sources credited
-figdir = fullfile(fileparts(here), 'figures');  if ~isfolder(figdir), mkdir(figdir); end
+if ~exist('figDir', 'var'), figDir = fullfile(pwd, 'sitetwin_figures'); end   % where the files go (set figDir before running to change it)
+figdir = figDir;  if ~isfolder(figdir), mkdir(figdir); end
 s2 = sitetwin.addImagery(site, CacheDir=cacheDir, Verbose=false);
 s2.terrain.Z = single(s2.layers.elevation_with_sea_m.values);
 s2.attribution = [s2.attribution(:); string(site.attribution(end))];

@@ -131,7 +131,7 @@ fig = sitetwin.view3d(site, ColorBy="slope_deg", BoundaryColorBy="elevation_m", 
 rows(end+1) = mkrow('view3d: draws with colour by layer', 'a figure', class(fig), isa(fig, 'matlab.ui.Figure'));
 close(fig);
 root = fileparts(fileparts(mfilename('fullpath')));
-files = [dir(fullfile(root, '+sitetwin', '*.m')); dir(fullfile(root, '+sitetwin', '+internal', '*.m'))];
+files = [dir(fullfile(root, 'toolbox', '+sitetwin', '*.m')); dir(fullfile(root, 'toolbox', '+sitetwin', '+internal', '*.m'))];
 bad = strings(0, 1);
 for k = 1:numel(files)
     s = lower(fileread(fullfile(files(k).folder, files(k).name)));

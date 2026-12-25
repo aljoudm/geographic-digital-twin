@@ -1,17 +1,17 @@
 %ANALYSE  Numbers for RESULTS.md: M1, M1b, M2, M5 and the time table (needs results/ from measure_all.m).
 here = fileparts(mfilename('fullpath'));  repoRoot = fileparts(here);  outDir = fullfile(here, 'results');
 fprintf('--- M1: lines of code the user writes or edits\n');
-fo = string(fullfile(here, 'driver_original.m'));  fs = [string(fullfile(here, 'driver_sitetwin.m')), string(fullfile(repoRoot, 'examples', 'sudair_road_dist_grid.m'))];
+fo = string(fullfile(here, 'driver_original.m'));  fs = [string(fullfile(here, 'driver_sitetwin.m')), string(fullfile(repoRoot, 'studies', 'sudair_road_dist_grid.m'))];
 nO = count_lines(fo);  nS = count_lines(fs);
 fprintf('original: driver_original.m = %d\n', nO);
 fprintf('sitetwin: driver_sitetwin.m = %d, sudair_road_dist_grid.m = %d, total %d\n', nS(1), nS(2), sum(nS));
 fprintf('--- M1b: library code that the driver runs (all code lines of the files used)\n');
-addpath(repoRoot);  addpath(fullfile(repoRoot, 'examples'));
+addpath(fullfile(repoRoot, 'toolbox'));  addpath(fullfile(repoRoot, 'studies'));
 if ~exist('workRoot', 'var'), error('Set workRoot (the folder used by measure_all) before running analyse.'); end
 w = fullfile(workRoot, 'original');
 fl = matlab.codetools.requiredFilesAndProducts(fullfile(repoRoot, 'comparison', 'driver_sitetwin.m'));
 fl = string(fl(:));  fl = fl(startsWith(fl, repoRoot) & ~contains(fl, [filesep 'comparison' filesep]));
-fprintf('sitetwin: %d files, %d lines (of which examples/ helper %d)\n', numel(fl), sum(count_lines(fl)), sum(count_lines(fl(contains(fl, 'examples')))));
+fprintf('sitetwin: %d files, %d lines (of which studies/ helper %d)\n', numel(fl), sum(count_lines(fl)), sum(count_lines(fl(contains(fl, 'studies')))));
 cur = pwd;  cd(w);  addpath('config');  c = sasg_config();
 fo2 = matlab.codetools.requiredFilesAndProducts(fullfile(here, 'driver_original.m'));
 cd(cur);
@@ -46,7 +46,7 @@ if height(CO) == height(CS)
     fprintf('cells with a different zone: %d; max score difference %.3e; cells per zone original %s, sitetwin %s\n', nnz(CO.zone ~= CS.zone), max(abs(CO.score - CS.score)), mat2str(accumarray(CO.zone, 1)'), mat2str(accumarray(CS.zone, 1)'));
 end
 fprintf('--- M5b: where the 145 vs 142 cells come from\n');
-ringO = readmatrix(fullfile(w, 'data', 'boundary_perimeter.csv'));  ringS = sitetwin.boundary(Boundary=fullfile(repoRoot, 'examples', 'sites', 'sudair.csv')).ring;
+ringO = readmatrix(fullfile(w, 'data', 'boundary_perimeter.csv'));  ringS = sitetwin.boundary(Boundary=fullfile(repoRoot, 'studies', 'sites', 'sudair.csv')).ring;
 fprintf('boundary ring: original %d vertices, sitetwin %d vertices\n', size(ringO, 1), size(ringS, 1));
 if isequal(size(ringO), size(ringS)), fprintf('max |vertex difference| same order: %.2e deg; reversed order: %.2e deg\n', max(abs(ringO(:) - ringS(:))), max(abs(ringO(:) - flipud(ringS(:)))) ); end
 cur = pwd;  cd(w);  addpath('config');  c = sasg_config();  m = zone_params();  m.zone_k = 3;

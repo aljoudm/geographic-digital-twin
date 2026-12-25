@@ -3,7 +3,7 @@
 %   Files go to outDir (default figures/review, ignored by git). Open data only: Copernicus DEM, OpenStreetMap, Sentinel-2, ESA WorldCover; for the proof site NAIP and 3DEP.
 %   Diriyah: footprints larger than 50 000 m2 are left out (a walled compound drawn as one polygon is not one building; see the note on the picture).
 %   "Notional Site" is a fictional facility on real terrain.
-here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(root);
+here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(fullfile(root, 'toolbox'));
 if ~exist('outDir', 'var'), outDir = fullfile(root, 'figures', 'review'); end
 if ~isfolder(outDir), mkdir(outDir); end
 fig = fullfile(root, 'figures');  sz = [1024 768];

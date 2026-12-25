@@ -9,8 +9,8 @@ Run time was not measured for any number. All sites that are not Sudair are made
 
 ## 1. Notional Site, Layout A and Layout B
 
-Script: `examples/site_c/ex_notional_layouts.m` (uses `examples/site_c/layout_contents.m`, `examples/virtual_survey/stream_crossings.m`).
-Result files: `numbers/layouts_comparison.csv` (full precision), `examples/site_c/layouts_comparison.md` (the table below).
+Script: `studies/site_c/ex_notional_layouts.m` (uses `studies/site_c/layout_contents.m`, `studies/virtual_survey/stream_crossings.m`).
+Result files: `numbers/layouts_comparison.csv` (full precision), `studies/site_c/layouts_comparison.md` (the table below).
 Data: Copernicus DEM GLO-30 (30 m); roads OpenStreetMap contributors (ODbL), Overpass answers of December 2026 (cached); imagery Sentinel-2 L2A scene 2026-12-23 (10 m);
 land cover ESA WorldCover 2021 (10 m, about 77 % accurate overall). Streams are computed from the DEM, not observed.
 Seen share: 8 invented observation points on a circle of 1500 m radius around the middle of the fence, bearings 0, 45, ... 315 degrees, eye 2 m, range 3 km, 30 m DEM,
@@ -37,7 +37,7 @@ The earlier outline 1 numbers (the old "second site") are replaced by Layout B (
 
 ## 2. Computed streams against OpenStreetMap waterways (Tuwaiq box)
 
-Script: `examples/streams_vs_osm.m`. Result file: `numbers/streams_vs_osm.csv`.
+Script: `studies/streams_vs_osm.m`. Result file: `numbers/streams_vs_osm.csv`.
 Box: the terrain box of the Tuwaiq site (24.8631 to 25.0169 N, 45.9103 to 46.0697 E). Computed streams: `sitetwin.addStreams` with its default threshold (0.5 km2 upstream area, 30 m DEM),
 169 lines, 323.2 km. OSM: all ways with a `waterway` tag in the box (272 ways, river and stream), 585.8 km, Overpass snapshot of 2026-12-25 14:11 UTC. Both sampled every 10 m, tolerance **100 m**.
 The rule was written before the first run and nothing was tuned.
@@ -52,8 +52,8 @@ Null: **one** shift, 1 km east and 1 km north together (one diagonal shift, no a
 
 ## 3. Sudair: sitetwin against the original code
 
-Scripts: `examples/ex_sudair_zones.m` and the comparison in `comparison/` (`comparison/analyse.m`, text output in `numbers/sudair_comparison.txt`, tables in `comparison/RESULTS.md`).
-Boundary: `examples/sites/sudair.csv` (26 vertices, identical in both programs). Terrain: Copernicus DEM GLO-30 (587 x 652 cells, identical in both, largest height difference 0.0000 m).
+Scripts: `studies/ex_sudair_zones.m` and the comparison in `comparison/` (`comparison/analyse.m`, text output in `numbers/sudair_comparison.txt`, tables in `comparison/RESULTS.md`).
+Boundary: `studies/sites/sudair.csv` (26 vertices, identical in both programs). Terrain: Copernicus DEM GLO-30 (587 x 652 cells, identical in both, largest height difference 0.0000 m).
 
 | Measure | Unit | Original code | sitetwin | Note |
 |---|---|---|---|---|

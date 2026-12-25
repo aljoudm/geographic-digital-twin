@@ -14,7 +14,7 @@ src = getenv('SITETWIN_SOURCES');
 d = 1/3600;
 
 %% 1. Sudair: empty cache -> one tile; second run -> from cache; crop equals the stored crop
-b = sitetwin.boundary(Boundary=fullfile(root, 'examples', 'sites', 'sudair.csv'));
+b = sitetwin.boundary(Boundary=fullfile(root, 'studies', 'sites', 'sudair.csv'));
 tic;  t1 = sitetwin.terrain(b, CacheDir=cache);  s1 = toc;
 rows(end+1) = mkrow('terrain: empty cache downloads the tile', '1 tile, 1 downloaded', sprintf('%d tile (%s), %d downloaded, %.0f s', numel(t1.tiles), t1.tiles(1), t1.nDownloaded, s1), ...
     numel(t1.tiles) == 1 && t1.nDownloaded == 1);

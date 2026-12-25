@@ -10,7 +10,7 @@ Scripts: `driver_original.m`, `driver_sitetwin.m` (the code each side needs), `m
 | | original | sitetwin |
 |---|---|---|
 | driver | 39 | 8 |
-| helper file that must be copied (`examples/sudair_road_dist_grid.m`, needed for the same score) | 0 | 22 |
+| helper file that must be copied (`studies/sudair_road_dist_grid.m`, needed for the same score) | 0 | 22 |
 | **total** | **39** | **30** |
 
 M1b, code of the libraries that the driver runs (not counted as zero):
@@ -106,7 +106,7 @@ here); a second site; memory use; the zones of the original as shipped (K = 2 wi
 > **REPLACED.** Every number in this section belongs to the old outline 1 (11.59 km). The reference outline is now Layout B (outline 5); its numbers, from a rerun with the same rules, are in the section "Notional Site, Layout B" below. The outline 1 numbers are kept only as history.
 
 Rules: addendum of `RULES.md` (written before the measurements). **Run times were not measured** (another MATLAB session was running).
-Outline: `examples/site_c/outline_1.csv` (hand-drawn polygon, not an OpenStreetMap object). Original = `sasg26` at `0ea9dc0`, a copy edited
+Outline: `studies/site_c/outline_1.csv` (hand-drawn polygon, not an OpenStreetMap object). Original = `sasg26` at `0ea9dc0`, a copy edited
 (pristine copy kept; the edits are in `newsite/original_edits.diff`). Drivers: `newsite/driver_original_siteC.m`, `newsite/driver_sitetwin_siteC.m`;
 full output of every run: `newsite/attempts/`; numbers: `newsite/analyse_siteC.m`.
 
@@ -168,7 +168,7 @@ Run times (repeat later, nothing else running); plotting; more than one outline;
 
 # Notional Site, Layout B (outline 5): the new-site comparison rerun with the same rules
 
-Same rules as the addendum of `RULES.md` (nothing changed in the rules or in the counting); only the outline file differs: `examples/site_c/outline_5.csv`
+Same rules as the addendum of `RULES.md` (nothing changed in the rules or in the counting); only the outline file differs: `studies/site_c/outline_5.csv`
 (fictional facility on real terrain). Original = `sasg26` at `0ea9dc0`, a fresh copy of the same edited copy with the one path changed and an empty data folder
 (so no cached terrain or roads from outline 1). Drivers: `newsite/driver_original_siteC_B.m`, `newsite/driver_sitetwin_siteC_B.m`, started by `newsite/run_attempt_B.sh`;
 full output: `newsite/attemptsB/`. **Run times were not measured.**

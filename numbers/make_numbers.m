@@ -1,14 +1,14 @@
 %MAKE_NUMBERS  Re-runs the scripts behind NUMBERS.md and saves the results as small text files in numbers/ (no imagery, no terrain).
-%   Needs the saved sites of the examples (figures/*.mat, see examples/ex_review_pictures.m), the work copy of the comparison (workRoot), and the sources (SITETWIN_SOURCES).
+%   Needs the saved sites of the examples (figures/*.mat, see studies/ex_review_pictures.m), the work copy of the comparison (workRoot), and the sources (SITETWIN_SOURCES).
 %   Nothing is adjusted: whatever comes out is written.
-outHere = fileparts(mfilename('fullpath'));  root = fileparts(outHere);  addpath(root);  addpath(fullfile(root, 'tests'));   % (the scripts that are run set their own variable here)
+outHere = fileparts(mfilename('fullpath'));  root = fileparts(outHere);  addpath(fullfile(root, 'toolbox'));  addpath(fullfile(root, 'tests'));   % (the scripts that are run set their own variable here)
 if ~exist('workRoot', 'var'), workRoot = getenv('SITETWIN_COMPARE_WORK'); end          % the folder used by comparison/measure_all.m
-% 1. layouts (writes examples/site_c/layouts_comparison.md and figures/notional_layouts_comparison.csv)
+% 1. layouts (writes studies/site_c/layouts_comparison.md and figures/notional_layouts_comparison.csv)
 if ~exist('cacheDir', 'var'), cacheDir = fullfile(tempdir, 'sitetwin_cache_siteC_B'); end
-run(fullfile(root, 'examples', 'site_c', 'ex_notional_layouts.m'));
+run(fullfile(root, 'studies', 'site_c', 'ex_notional_layouts.m'));
 copyfile(fullfile(root, 'figures', 'notional_layouts_comparison.csv'), fullfile(outHere, 'layouts_comparison.csv'));
 % 2. streams against OpenStreetMap (writes numbers/streams_vs_osm.csv)
-run(fullfile(root, 'examples', 'streams_vs_osm.m'));
+run(fullfile(root, 'studies', 'streams_vs_osm.m'));
 % 3. Sudair: the two programs, 145 and 142 cells (output text of comparison/analyse.m)
 sf = fullfile(outHere, 'sudair_comparison.txt');  if isfile(sf), delete(sf); end            % the file is written new each time (diary would append)
 diary(sf);  run(fullfile(root, 'comparison', 'analyse.m'));  diary off;

@@ -41,7 +41,7 @@ rows(end+1) = mkrow('roads: Classes=["track" "path"] only those', 'available, cl
 if isempty(src)
     rows(end+1) = mkrow('roads: Sudair equals stored roads_osm.mat (counts per class)', 'equal counts', 'SITETWIN_SOURCES not set', false, true);
 else
-    ring = readmatrix(fullfile(root, 'examples', 'sites', 'sudair.csv'));
+    ring = readmatrix(fullfile(root, 'studies', 'sites', 'sudair.csv'));
     rb = round([min(ring(:,1))-0.08, min(ring(:,2))-0.08, max(ring(:,1))+0.08, max(ring(:,2))+0.08], 4);   % the box the original used
     rs = sitetwin.roads(rb, CacheDir=cache);
     if ~rs.available

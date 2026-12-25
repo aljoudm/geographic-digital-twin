@@ -1,6 +1,6 @@
 %EX_PROOF_FIGURE  Same camera, option 1 (Sentinel-2 10 m + Copernicus 30 m) against option 2 (NAIP 0.54 m + 3DEP 1 m), El Capitan, Yosemite (CA).
 %   Run ex_proof_option2 first. Saves figures/proof_el_capitan_opt1.png, _opt2.png, and the side-by-side figures/proof_option1_vs_option2.png (300 dpi).
-here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(root);
+here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(fullfile(root, 'toolbox'));
 fig = fullfile(root, 'figures');
 s1 = sitetwin.load(fullfile(fig, 'proof_option1_site.mat'));  s2 = sitetwin.load(fullfile(fig, 'proof_option2_site.mat'));
 if ~exist('cams', 'var'), cams = {[-45 14 1500 900]; [-20 30 2600 1300]}; end

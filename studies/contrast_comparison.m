@@ -1,7 +1,7 @@
 %CONTRAST_COMPARISON  "natural" beside "strong" picture contrast for four places (display only, no number changes).
 %   Needs the sites saved by the example scripts in figures/ (notional site, Tuwaiq, Jebel Shams) and, for the coast, the terrain
 %   and EOX image in the cache of ex_coast. Writes figures/contrast_comparison.png (300 dpi) and figures/contrast_stats.csv.
-outHere = fileparts(mfilename('fullpath'));  addpath(fileparts(outHere));
+outHere = fileparts(mfilename('fullpath'));  addpath(fullfile(fileparts(outHere), 'toolbox'));
 fig = fullfile(fileparts(outHere), 'figures');  if ~isfolder(fig), mkdir(fig); end
 P = struct('name', {"Notional site (fictional facility on real terrain)", "Tuwaiq escarpment", "Jebel Shams", "Red Sea coast"}, ...
     'file', {"notional_B_s2_site.mat", "tuwaiq_s2_site.mat", "jebel_shams_s2_site.mat", ""}, ...

@@ -1,7 +1,7 @@
 function rows = test_site_c_new_outlines()
-%TEST_SITE_C_NEW_OUTLINES  Offline geometry checks of the new fence outlines 4 to 6 and their fictional contents (examples/site_c); old outlines 1 to 3 must still exist.
+%TEST_SITE_C_NEW_OUTLINES  Offline geometry checks of the new fence outlines 4 to 6 and their fictional contents (studies/site_c); old outlines 1 to 3 must still exist.
 rows = struct('name', {}, 'required', {}, 'actual', {}, 'pass', {}, 'skipped', {});
-root = fileparts(fileparts(mfilename('fullpath')));  dir_ = fullfile(root, 'examples', 'site_c');
+root = fileparts(fileparts(mfilename('fullpath')));  dir_ = fullfile(root, 'studies', 'site_c');
 ok = all(arrayfun(@(k) isfile(fullfile(dir_, sprintf('outline_%d.csv', k))), 1:3));
 rows(end+1) = mkrow("old outlines 1 to 3 kept", "3 files present", sprintf('%d', ok), ok);
 for k = 4:6

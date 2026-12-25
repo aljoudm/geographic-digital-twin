@@ -2,7 +2,7 @@
 %   colours with the open EOX mosaic of the same ground, as a sanity check. Classes come from the Sentinel-2 picture (vegetation = G/R > 0.96 and G >= 1.12 B,
 %   rock = darkest quarter of the rest, sand = brightest 40 % of the rest); the EOX colour is read at the same ground pixels. The two pictures are different dates and different processing, so the check is on
 %   chromaticity (r = R/(R+G+B), b = B/(R+G+B)) and on the order of the classes, not on exact values. Also prints: share of zero blue/green with red > 0.
-here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(root);  addpath(here);
+here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(fullfile(root, 'toolbox'));  addpath(here);
 fig = fullfile(root, 'figures');  cacheDir = fullfile(tempdir, 'sitetwin_cache');
 tags = {'tuwaiq', 'siteC', 'sudair', 'jebel_shams', 'diriyah'};
 src = {'tuwaiq_site.mat', 'siteC_outline1_site.mat', 'sudair_site.mat', 'jebel_shams_site.mat', 'diriyah_site.mat'};

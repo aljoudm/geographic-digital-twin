@@ -4,7 +4,7 @@
 %   SIZE: each box is 0.018 deg x 0.018 deg, about 2.0 km x 2.0 km (3DEP about 20 MB, NAIP about 42 MB per place); the slope and relief are measured on the whole terrain
 %   cut from that box (about 2.0 km x 2.0 km at 1 m), not only on the 500 m circle around the centre.
 %   A steep wall is stretched in any picture taken from above by 1/cos(slope): 1.4 at 45 deg, 3.9 at 75 deg, 11.5 at 85 deg; the candidates are chosen to stay away from that.
-here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(root);  addpath(here);
+here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(fullfile(root, 'toolbox'));  addpath(here);
 fig = fullfile(root, 'figures');  if ~isfolder(fig), mkdir(fig); end
 if ~exist('proofDir', 'var'), proofDir = fullfile(tempdir, 'sitetwin_proof'); end
 cacheDir = fullfile(tempdir, 'sitetwin_cache');

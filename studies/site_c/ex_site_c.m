@@ -24,7 +24,7 @@ fprintf('%s\nlength %.3f km, area %.3f km2, terrain %dx%d cells, %.0f..%.0f m, r
 
 % route.csv: one comment line first (lines starting with # are skipped by readtable(..., 'CommentStyle', '#'))
 f = fullfile(outDir, [tag '_route.csv']);
-fid = fopen(f, 'w');  fprintf(fid, '# %s. Row 1 = main gate, clockwise seen from above, closed (last row = first). See examples/site_c/ROUTE_CSV.md\n', note);  fclose(fid);
+fid = fopen(f, 'w');  fprintf(fid, '# %s. Row 1 = main gate, clockwise seen from above, closed (last row = first). See studies/site_c/ROUTE_CSV.md\n', note);  fclose(fid);
 writetable(T, f, 'WriteMode', 'append', 'WriteVariableNames', true);
 
 % elevation profile along the fence

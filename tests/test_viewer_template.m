@@ -2,7 +2,7 @@ function rows = test_viewer_template()
 %TEST_VIEWER_TEMPLATE  Static checks of the viewer page template: colour management and light budget (no browser needed).
 %   The pixel check (known colour patches on flat ground) needs WebGL: tests/viewer_colour_page.m + tests/viewer_colour_check.js.
 rows = struct('name', {}, 'required', {}, 'actual', {}, 'pass', {}, 'skipped', {});
-res = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'viewer', 'viewer_template.html');
+res = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'toolbox', 'resources', 'viewer', 'viewer_template.html');
 h = fileread(res);
 rows(end+1) = mkrow('viewer: output encoding is sRGB', 'renderer.outputEncoding = THREE.sRGBEncoding', string(contains(h, 'renderer.outputEncoding = THREE.sRGBEncoding')), contains(h, 'renderer.outputEncoding = THREE.sRGBEncoding'));
 hemi = str2double(regexp(h, 'LIGHT_HEMI=PH\?[0-9.]+:([0-9.]+)', 'tokens', 'once'));

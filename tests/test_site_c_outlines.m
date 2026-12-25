@@ -1,9 +1,9 @@
 function rows = test_site_c_outlines()
-%TEST_SITE_C_OUTLINES  Offline checks of the three drawn fence outlines of the fictional example site (examples/site_c).
+%TEST_SITE_C_OUTLINES  Offline checks of the three drawn fence outlines of the fictional example site (studies/site_c).
 rows = struct('name', {}, 'required', {}, 'actual', {}, 'pass', {}, 'skipped', {});
 root = fileparts(fileparts(mfilename('fullpath')));
 for k = 1:3
-    b = sitetwin.boundary(Boundary=fullfile(root, 'examples', 'site_c', sprintf('outline_%d.csv', k)));
+    b = sitetwin.boundary(Boundary=fullfile(root, 'studies', 'site_c', sprintf('outline_%d.csv', k)));
     ring = b.ring(1:end-1, :);  C = mean(ring);  ky = 111195;  kx = ky * cosd(C(1));
     V = [(ring(2:end,2) - C(2)) * kx, (ring(2:end,1) - C(1)) * ky];       % corners; row 1 of the file is the gate
     g = [(ring(1,2) - C(2)) * kx, (ring(1,1) - C(1)) * ky];

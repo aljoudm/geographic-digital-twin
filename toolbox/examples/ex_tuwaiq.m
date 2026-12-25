@@ -1,6 +1,6 @@
 %EX_TUWAIQ  A site with a cliff: the Tuwaiq escarpment west of Riyadh (the exact location is to be confirmed).
 %   The 3 km circle sits across the 46 E and 25 N DEM tile borders (four tiles are downloaded, about 155 MB,
-%   the first time). Writes figures, an interactive page, the site file and route.csv into the "figures" folder of
+%   the first time). Writes figures, an interactive page, the site file and route.csv into the folder figDir (default: sitetwin_figures in the current folder) of
 %   this repository (ignored by git). A different cache folder can be used by defining cacheDir before running;
 %
 %   Terrain: Copernicus DEM GLO-30. Roads: OpenStreetMap contributors, ODbL. Imagery: see the figure text.
@@ -10,7 +10,8 @@
 
 center = [24.94 45.99];                      % the escarpment crosses the circle (checked on the terrain)
 radius = 3000;                               % metres
-outDir = fullfile(fileparts(mfilename('fullpath')), '..', 'figures');
+if ~exist('figDir', 'var'), figDir = fullfile(pwd, 'sitetwin_figures'); end   % where the files go (set figDir before running to change it)
+outDir = figDir;
 if ~isfolder(outDir), mkdir(outDir); end
 args = {};
 if exist('cacheDir', 'var'), args = {'CacheDir', cacheDir}; end

@@ -1,6 +1,6 @@
 %EX_SURFACE  Streams, buildings and land cover on three places: the Tuwaiq escarpment, Notional Site C (a fictional
 %   facility on real terrain) and a public town (Diriyah, Riyadh) that does have buildings in OpenStreetMap.
-%   Writes realistic 300 dpi figures (open imagery: Sentinel-2 cloudless by EOX) and viewer pages into the "figures" folder
+%   Writes realistic 300 dpi figures (open imagery: Sentinel-2 cloudless by EOX) and viewer pages into the folder figDir (default: sitetwin_figures in the current folder)
 %   of this repository (ignored by git). It uses the sites saved by ex_tuwaiq.m and ex_site_c.m (figures/tuwaiq_site.mat,
 %   figures/siteC_outline1_site.mat) if they exist, else builds them (this downloads DEM tiles). The town is built with
 %   sitetwin.build (one DEM tile) and buildings come from OpenStreetMap (Overpass).
@@ -11,7 +11,8 @@
 %   Streams are COMPUTED from the 30 m DEM, not observed. Heights of buildings without a height tag are ASSUMED (6 m).
 here = fileparts(mfilename('fullpath'));  root = fileparts(here);
 addpath(root);
-outDir = fullfile(root, 'figures');  if ~isfolder(outDir), mkdir(outDir); end
+if ~exist('figDir', 'var'), figDir = fullfile(pwd, 'sitetwin_figures'); end   % where the files go (set figDir before running to change it)
+outDir = figDir;  if ~isfolder(outDir), mkdir(outDir); end
 if ~exist('allowWorldCoverDownload', 'var'), allowWorldCoverDownload = false; end
 if ~exist('cacheDir', 'var'), cacheDir = sitetwin.internal.defaultCache(); end
 noteC = "Notional Site C: fictional facility on real terrain";

@@ -20,7 +20,7 @@ rows(end+1) = mkrow('save: writes format 2', '2', sprintf('%d', q.sitetwin_forma
 names = ["Endpoints" "MaxAttempts" "RetryPause" "Timeout" "UseCurl" "CacheDir" "Verbose"];
 defs = strings(0, numel(names));  fn = ["roads" "addBuildings" "addLines"];
 for k = 1:numel(fn)
-    txt = string(splitlines(fileread(fullfile(root, '+sitetwin', fn(k) + ".m"))));
+    txt = string(splitlines(fileread(fullfile(root, 'toolbox', '+sitetwin', fn(k) + ".m"))));
     for j = 1:numel(names)
         l = txt(startsWith(strtrim(txt), "opts." + names(j) + " "));
         if isscalar(l), defs(k, j) = regexprep(strtrim(extractBefore(l + "%", "%")), '\s+', ' '); else, defs(k, j) = "MISSING or several"; end

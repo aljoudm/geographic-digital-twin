@@ -9,7 +9,7 @@ if isempty(src) || ~isfolder(fullfile(src, 'DAS-map-')) || ~isfolder(fullfile(sr
     rows(end+1) = mkrow('Sudair zones vs original zone_classify', 'equal', 'SITETWIN_SOURCES not set', false, true);
     return
 end
-b = sitetwin.boundary(Boundary=fullfile(root, 'examples', 'sites', 'sudair.csv'));
+b = sitetwin.boundary(Boundary=fullfile(root, 'studies', 'sites', 'sudair.csv'));
 rows(end+1) = mkrow('Sudair boundary length and area', '32.3044 km and 29.0824 km2', sprintf('%.4f km, %.4f km2', b.length_km, b.area_km2), ...
     round(b.length_km, 4) == 32.3044 && round(b.area_km2, 4) == 29.0824);
 ring = b.ring;  lat0 = mean(ring(:, 1));  lon0 = mean(ring(:, 2));
@@ -21,8 +21,8 @@ rd = struct('ways', ways, 'bbox', [min(t.lat) min(t.lon) max(t.lat) max(t.lon)],
 % ---- the library
 L = sitetwin.layers(t, rd);
 site = struct('boundary', b, 'terrain', t, 'roads', rd, 'layers', L, 'zones', [], 'route', sitetwin.route(b, t, L, Step=20));
-Dg = addpath(fullfile(root, 'examples'));  %#ok<NASGU>
-cu = onCleanup(@() rmpath(fullfile(root, 'examples')));
+Dg = addpath(fullfile(root, 'studies'));  %#ok<NASGU>
+cu = onCleanup(@() rmpath(fullfile(root, 'studies')));
 site = sitetwin.addLayer(site, "road_dist_grid_m", Source=struct('Z', sudair_road_dist_grid(t, ways), 'lat', t.lat, 'lon', t.lon), Unit="m", ...
     Description="Road distance by the grid method of the original code (bwdist x mean cell size).");
 s0 = rng;

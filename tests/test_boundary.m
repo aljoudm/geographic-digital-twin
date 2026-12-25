@@ -2,7 +2,7 @@ function rows = test_boundary()
 %TEST_BOUNDARY  Offline tests of sitetwin.boundary.
 rows = struct('name', {}, 'required', {}, 'actual', {}, 'pass', {}, 'skipped', {});
 root = fileparts(fileparts(mfilename('fullpath')));
-csv = fullfile(root, 'examples', 'sites', 'sudair.csv');
+csv = fullfile(root, 'studies', 'sites', 'sudair.csv');
 
 b = sitetwin.boundary(Boundary=csv);
 rows(end+1) = mkrow('boundary: haversine length of the example polygon', '32.304 km +-0.5 %', sprintf('%.4f km (%+.3f %%)', b.length_km, 100*(b.length_km/32.304-1)), abs(b.length_km/32.304-1) <= 0.005);

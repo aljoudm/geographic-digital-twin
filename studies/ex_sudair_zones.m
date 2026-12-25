@@ -1,9 +1,9 @@
 %EX_SUDAIR_ZONES  The original Sudair score (0.4 slope + 0.25 road distance, smoothed, K = 3, 250 m cells) as an example.
 %   Needs the internet (terrain tiles, OpenStreetMap roads). Optional variables before running: cacheDir.
 %   The zone numbers carry no meaning; this example only shows how optional zones work.
-%   The boundary is examples/sites/sudair.csv: length 32.3044 km, area 29.0824 km2.
+%   The boundary is studies/sites/sudair.csv: length 32.3044 km, area 29.0824 km2.
 here = fileparts(mfilename('fullpath'));
-addpath(fileparts(here));  addpath(here);
+addpath(fullfile(fileparts(here), 'toolbox'));  addpath(here);
 if ~exist('cacheDir', 'var'), cacheDir = fullfile(tempdir, 'sudair_cache'); end
 site = sitetwin.build(Boundary=fullfile(here, 'sites', 'sudair.csv'), RoadClasses="major", CacheDir=cacheDir);
 fprintf('boundary: %.4f km, %.4f km2\n', site.boundary.length_km, site.boundary.area_km2);

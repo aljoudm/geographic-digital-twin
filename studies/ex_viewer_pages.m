@@ -1,7 +1,7 @@
 %EX_VIEWER_PAGES  Rebuild the offline viewer pages of the example sites (figures/viewer_<tag>.html), the photo-style pages for Tuwaiq and the proof site,
 %   and copy the Tuwaiq, Notional Site and proof-site pages into outDir (default figures/review). Every page is made with the current code, so none is an old build.
 %   Needs the saved sites (see ex_review_pictures.m). Open the pages in a normal browser (WebGL); they work offline.
-here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(root);
+here = fileparts(mfilename('fullpath'));  root = fileparts(here);  addpath(fullfile(root, 'toolbox'));
 fig = fullfile(root, 'figures');
 if ~exist('outDir', 'var'), outDir = fullfile(fig, 'review'); end
 if ~isfolder(outDir), mkdir(outDir); end

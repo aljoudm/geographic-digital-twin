@@ -36,7 +36,7 @@ sitetwin.viewer(site);                                      % interactive page (
 sitetwin.save(site, "mysite.mat");                          % later: site = sitetwin.load("mysite.mat")
 ```
 
-`examples/ex_tuwaiq.m` does this for a cliff and writes figures, a page and `route.csv` into `figures/`.
+`toolbox/examples/ex_tuwaiq.m` does this for a cliff and writes figures, a page and `route.csv` into `figures/`.
 
 ## What you get
 
@@ -67,7 +67,7 @@ site = sitetwin.addLayer(site, "soil_moisture", Source="moisture.tif", Unit="m3/
 site = sitetwin.addZones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K=3);    % optional; numbers 1..K carry no meaning
 ```
 
-`examples/ex_sudair_zones.m` reproduces the original Sudair score (boundary 32.3044 km, 29.0824 km2).
+`studies/ex_sudair_zones.m` reproduces the original Sudair score (boundary 32.3044 km, 29.0824 km2).
 
 ## Lines from OpenStreetMap (railway, road, power line)
 
@@ -77,7 +77,7 @@ site = sitetwin.addLines(site, Type="railway", AsRoute=true);   % joins the ways
 
 Ways whose ends are within 3 m are joined. A place where the data has no way is reported as a gap (never hidden); the
 second track of a double line is listed as unlinked, not joined. The route then carries the distance along the line
-(`s_m`) and a column `on_gap`. `examples/ex_railway.m` runs it on the Haramain high-speed railway in Saudi Arabia.
+(`s_m`) and a column `on_gap`. `toolbox/examples/ex_railway.m` runs it on the Haramain high-speed railway in Saudi Arabia.
 
 ## Sea floor (optional)
 
@@ -88,7 +88,7 @@ site = sitetwin.addBathymetry(site, File="gebco_subset.nc", Attribution="<credit
 Bathymetry is not shipped or downloaded: you give a GEBCO or ETOPO file (NetCDF or GeoTIFF) and its credit text. The layers
 `seabed_depth_m`, `elevation_with_sea_m` and `coast_join_approx` are added; the join at the coast is approximate (30 m
 terrain against a coarser file, and possibly different vertical datums), the resolution and datum are stored in
-`site.bathymetry`. Tried on an open part of the Saudi Red Sea coast with ETOPO 2022 (`examples/ex_coast.m`): 463 m x 428 m cells, heights relative to EGM2008 (as written in the file), the file's 0 m line is a median 320 m (90%: 1.5 km, maximum 2.1 km) from the OpenStreetMap shoreline, the 30 m terrain coast a median 20 m.
+`site.bathymetry`. Tried on an open part of the Saudi Red Sea coast with ETOPO 2022 (`toolbox/examples/ex_coast.m`): 463 m x 428 m cells, heights relative to EGM2008 (as written in the file), the file's 0 m line is a median 320 m (90%: 1.5 km, maximum 2.1 km) from the OpenStreetMap shoreline, the 30 m terrain coast a median 20 m.
 
 ## Land cover, buildings, streams (all optional)
 ```matlab
@@ -103,7 +103,7 @@ cover is a 2021 classification (about 77 % overall accuracy). A site without bui
 added unless you call these functions; the default results do not change.
 Land cover: (c) ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover
 consortium, CC BY 4.0 (DOI 10.5281/zenodo.7254221; licence read from the Zenodo record of the dataset).
-Example: `examples/ex_surface.m`.
+Example: `toolbox/examples/ex_surface.m`.
 
 ## Viewshed (what is visible from a point)
 ```matlab
@@ -117,7 +117,7 @@ building footprints (5 m raster; the building an observer stands in is ignored).
 fences, poles, small rocks and relief narrower than about 30 m are not seen, and with `Buildings=true` buildings that are already
 in the DEM are counted twice; on flat ground a few metres of DEM noise make the result speckled at low eye heights. Checked against a
 wall with an analytic shadow edge, the horizon formula, reciprocity, and MATLAB's `viewshed` (about 99 % of the cells agree on
-a made-up hilly terrain). Example: `examples/ex_viewshed.m` (invented observer points only).
+a made-up hilly terrain). Example: `toolbox/examples/ex_viewshed.m` (invented observer points only).
 
 ## Length over the ground
 ```matlab
@@ -127,7 +127,7 @@ r.map_length_m, r.length3d_m, r.ratio            % map length next to the length
 The line is cut into pieces of at most 5 m (plus the places where it crosses a grid line, where the bilinear surface bends),
 and the length is the sum of `sqrt(piece^2 + dz^2)` on the 30 m DEM. The route table has the same number in the new last column
 `s3d_m` (`s_m` unchanged). **Limit:** the DEM smooths relief smaller than 30 m, so the true ground length is at least this large.
-Example: `examples/ex_length3d.m` (fence of Notional Site C: 11.591 km on the map, 11.625 km over the ground).
+Example: `toolbox/examples/ex_length3d.m` (fence of Notional Site C: 11.591 km on the map, 11.625 km over the ground).
 
 ## Imagery at 10 m and how it is processed
 `site = sitetwin.addImagery(site, Provider="sentinel2")` takes the newest scene of the last year that covers the whole box, has no no-data
@@ -156,22 +156,22 @@ GeoJSON (RFC 7946, lon,lat,height; the boundary polygon is written counter-clock
 boundary (Polygon with length and area), route (LineString with the DEM heights, map and ground length), your points, zones
 (the squares as Polygons and the boundary runs as LineStrings; zone numbers carry no meaning). The attribution of the data is stored
 in the file; imagery is never exported. The tests write both formats and read them back with `jsondecode`, an XML parser, MATLAB's
-`readgeotable` and Python's standard library. Example: `examples/ex_export.m`.
+`readgeotable` and Python's standard library. Example: `toolbox/examples/ex_export.m`.
 
 ## Example: Notional Site C (fictional facility on real terrain)
 
-`examples/site_c/` holds a made-up fenced facility on real terrain (fictional facility on real terrain; nothing is built): three hand-drawn fence outlines, the pictures, `ex_site_c.m` for the outputs (length, area, terrain, slope, road distance, route file, elevation profile, 300 dpi figure, offline viewer) and `ROUTE_CSV.md`, which says what a reader of the route file needs. Comparison with the original code: `comparison/`.
+`studies/site_c/` holds a made-up fenced facility on real terrain (fictional facility on real terrain; nothing is built): three hand-drawn fence outlines, the pictures, `ex_site_c.m` for the outputs (length, area, terrain, slope, road distance, route file, elevation profile, 300 dpi figure, offline viewer) and `ROUTE_CSV.md`, which says what a reader of the route file needs. Comparison with the original code: `comparison/`.
 
 ## Photo look, proof of your own files, virtual survey
 
 - `sitetwin.view3d(site, Style="photo")` and `sitetwin.viewer(site, Style="photo")`: a photograph look of the same data (very weak shading, because the picture already holds real shadows; sky, light haze, a 33 degree lens, a
   low aerial view, no lines or labels at the start, vertical scale 1). The camera stays far enough that one image pixel covers at most 2 screen pixels; closer than that the picture says on screen that the data ends there.
   For less sharpening of Sentinel-2 use `addImagery(site, Provider="sentinel2", SharpenAmount=0.15)`.
-- `examples/proof/`: option 2 proven on Mount Mitchell, North Carolina (a natural mountain with trees) with free NAIP 0.6 m aerial imagery (taken 2022-09-21) and the USGS 3DEP 1 m lidar terrain
+- `studies/proof/`: option 2 proven on Mount Mitchell, North Carolina (a natural mountain with trees) with free NAIP 0.6 m aerial imagery (taken 2022-09-21) and the USGS 3DEP 1 m lidar terrain
   (collected 2017); both are US Government data in the public domain (USGS asks for credit). About 63 MB for the 2 km x 2 km box are downloaded once outside the repository; nothing is committed.
   The figure (`ex_proof_figure_mitchell.m`) shows the same camera with option 1 and option 2. `ex_proof_option2.m` (El Capitan, California) is kept only as the example of the steep-wall limit;
   `proof_candidates.m` measured the slope of the candidate places (rule: no military, radar or security site).
-- `examples/virtual_survey/`: five short scripts (question at the top, answer at the end, one 300 dpi figure each). `examples/streams_vs_osm.m`: computed streams against OpenStreetMap waterways, both directions.
+- `studies/virtual_survey/`: five short scripts (question at the top, answer at the end, one 300 dpi figure each). `studies/streams_vs_osm.m`: computed streams against OpenStreetMap waterways, both directions.
 - `sitetwin.viewshed`: cells with no elevation are "unknown", never "visible", and are left out of the percentages. `sitetwin.export(..., Note=...)` keeps a label such as "fictional facility on real terrain" in the file;
   GeoJSON heights are metres above the EGM2008 geoid (Copernicus DEM), KML has no heights (clampToGround). `sitetwin.addBuildings(..., MaxAreaM2=...)` leaves out compounds drawn as one huge polygon.
 

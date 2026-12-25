@@ -1,7 +1,7 @@
 % QUESTION: Where do computed streams cross the boundary of the Notional Site (Layout B, fictional facility on real terrain)?
 here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));
 args = {};  if exist('cacheDir', 'var'), args = {'CacheDir', cacheDir}; end
-site = sitetwin.build('Boundary', fullfile(root, 'examples', 'site_c', 'outline_5.csv'), 'RoadClasses', "all", 'Verbose', false, args{:});
+site = sitetwin.build('Boundary', fullfile(root, 'studies', 'site_c', 'outline_5.csv'), 'RoadClasses', "all", 'Verbose', false, args{:});
 site = sitetwin.addStreams(site);                                           % COMPUTED from the 30 m terrain (default: at least 0.5 km2 upstream)
 addpath(here);  [X, Y, U] = stream_crossings(site);                    % crossings less than 60 m apart count once (a computed line zigzags over the boundary)
 ring = site.boundary.ring;
