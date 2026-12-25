@@ -90,6 +90,21 @@ Bathymetry is not shipped or downloaded: you give a GEBCO or ETOPO file (NetCDF 
 terrain against a coarser file, and possibly different vertical datums), the resolution and datum are stored in
 `site.bathymetry`. Tried on an open part of the Saudi Red Sea coast with ETOPO 2022 (`examples/ex_coast.m`): 463 m x 428 m cells, heights relative to EGM2008 (as written in the file), the file's 0 m line is a median 320 m (90%: 1.5 km, maximum 2.1 km) from the OpenStreetMap shoreline, the 30 m terrain coast a median 20 m.
 
+## Land cover, buildings, streams (all optional)
+```matlab
+site = sitetwin.streams(site);                 % drainage lines COMPUTED from the DEM (not observed)
+site = sitetwin.buildings(site);               % OpenStreetMap footprints; height tag, else an ASSUMED default (6 m)
+site = sitetwin.landcover(site);               % ESA WorldCover 10 m (downloads the 3 x 3 degree tile, 3 to 15 MB)
+sitetwin.view3d(site, Landcover=true);         % streams and buildings are drawn when present; land cover on request
+```
+`view3d` and the offline viewer show them and print what they are: streams are computed (D8 on the 30 m DEM, unreliable on flat
+ground and at the grid edge), buildings without a height tag have an ASSUMED height (warm colour, counted on the figure), land
+cover is a 2021 classification (about 77 % overall accuracy). A site without buildings in OpenStreetMap says so. Nothing is
+added unless you call these functions; the default results do not change.
+Land cover: (c) ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover
+consortium, CC BY 4.0 (DOI 10.5281/zenodo.7254221; licence read from the Zenodo record of the dataset).
+Example: `examples/ex_surface.m`.
+
 ## Example: Notional Site C (fictional facility on real terrain)
 
 `examples/site_c/` holds a made-up fenced facility on real terrain (fictional facility on real terrain; nothing is built): three hand-drawn fence outlines, the pictures, `ex_site_c.m` for the outputs (length, area, terrain, slope, road distance, route file, elevation profile, 300 dpi figure, offline viewer) and `ROUTE_CSV.md`, which says what a reader of the route file needs. Comparison with the original code: `comparison/`.
@@ -110,6 +125,8 @@ terrain against a coarser file, and possibly different vertical datums), the res
 
 ## Data sources and licences
 
+- Land cover (optional): ESA WorldCover 2021 v200, CC BY 4.0, credit printed on figures and in the viewer.
+- Buildings (optional): OpenStreetMap contributors, ODbL.
 | Data | Source | Licence / condition |
 |---|---|---|
 | Terrain | Copernicus DEM GLO-30, AWS Open Data | free, keep the Copernicus attribution (printed on every figure) |

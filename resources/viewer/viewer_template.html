@@ -36,6 +36,10 @@ select,input[type=range]{font:inherit;width:100%;color:var(--fg);background:tran
   <label><input type="checkbox" id="cImg" checked> <span id="lImg">Satellite image</span></label>
   <label><input type="checkbox" id="cBnd" checked> Boundary</label>
   <label><input type="checkbox" id="cRoad" checked> Roads</label>
+  <label id="rStr" style="display:none"><input type="checkbox" id="cStr" checked> <span>Streams (computed from the DEM, not observed)</span></label>
+  <label id="rBld" style="display:none"><input type="checkbox" id="cBld" checked> <span id="lBld">Buildings</span></label>
+  <label id="rLc" style="display:none"><input type="checkbox" id="cLc"> <span>Land cover (ESA WorldCover)</span></label>
+  <div id="lcLeg" class="lg"></div>
   <div style="margin-top:4px">Layer overlay</div>
   <select id="sLay"><option value="">none</option></select>
   <div id="legend" class="lg"></div>
@@ -57,7 +61,8 @@ function setup(htmlComponent){ window.__hc = htmlComponent; if (window.__ready) 
 var D = JSON.parse(document.getElementById('sitedata').textContent);
 if (D.theme === 'dark') document.body.classList.add('dark');
 document.getElementById('ttl').textContent = D.title;
-document.getElementById('foot').innerHTML = D.attribution.map(function(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}).join('<br>') +
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+document.getElementById('foot').innerHTML = D.attribution.map(esc).join('<br>') + (D.notes&&D.notes.length ? '<br>'+D.notes.map(esc).join('<br>') : '') +
   '<br>Terrain resolution: ' + D.resolution_m + ' m (Copernicus GLO-30): steep cliffs are smoothed.';
 function fail(t){ var m=document.getElementById('msg'); m.style.display='flex'; m.textContent=t; }
 var canvas = document.getElementById('c'), renderer;
@@ -236,9 +241,65 @@ function placeLines(){
   var d=camDist(), mpp=2*d*Math.tan(camera.fov*Math.PI/360)/window.innerHeight, lift=Math.max(1.5,0.0015*d)+VE;
   fillRibbon(bndHalo,5,lift-0.25*lift,mpp); fillRibbon(bnd,2.4,lift,mpp);
   fillRibbon(rdsHalo,3.2,0.6*lift-0.15*lift,mpp); fillRibbon(rds,1.4,0.6*lift,mpp);
+  if (strL){ fillRibbon(strH,2.6,0.5*lift-0.12*lift,mpp); fillRibbon(strL,1.2,0.5*lift,mpp); }
   lastLiftDist=d;
 }
 var lineB={set visible(v){ mB.visible=mBH.visible=v; }}, lineR={set visible(v){ mR.visible=mRH.visible=v; }};
+// computed streams (blue ribbons)
+var haveStr = D.streams && D.streams.length>0, strL=null, strH=null, mS=null, mSH=null;
+if (haveStr){ strL=makeLines(D.streams,30); strH=makeLines(D.streams,30); mSH=ribbon(strH,0x000000,2); mS=ribbon(strL,0x3fa0ff,3);
+  document.getElementById('rStr').style.display='flex'; }
+var lineS={set visible(v){ if (mS) mS.visible=mSH.visible=v; }};
+// buildings: extruded footprints, flat shaded; a warm colour marks an ASSUMED height
+var bldMesh=null, bldBase=null;
+(function(){
+  if (!D.buildings || !D.buildings.length) return;
+  var P=[], Cc=[], B=[], sunV=[Math.sin(300*Math.PI/180), -Math.cos(300*Math.PI/180)];   // east, south(+z) components of the direction to the sun
+  var cT=[0.93,0.93,0.90], cA=[0.88,0.76,0.58], nAss=0;
+  D.buildings.forEach(function(b){
+    var n=b.p.length/2, xs=[], zs=[], gs=[], i;
+    for (i=0;i<n;i++){ xs.push((b.p[2*i+1]-D.lon0)*kx); zs.push(-((b.p[2*i]-D.lat0)*ky)); var g=hAt(xs[i],zs[i]); gs.push(isFinite(g)?g:NaN); }
+    var gok=gs.filter(isFinite); if (!gok.length) return;
+    var gmin=Math.min.apply(null,gok); for (i=0;i<n;i++) if (!isFinite(gs[i])) gs[i]=gmin;
+    var top=Math.max.apply(null,gs)+b.h, col=b.a?cA:cT, cx=0, cz=0, ar=0;
+    for (i=0;i<n;i++){ cx+=xs[i]/n; cz+=zs[i]/n; var j=(i+1)%n; ar+=xs[i]*zs[j]-xs[j]*zs[i]; }
+    var sg=ar>=0?1:-1;
+    function v(x,g,z,sh){ P.push(x,g,z); B.push(g); Cc.push(col[0]*sh,col[1]*sh,col[2]*sh); }
+    for (i=0;i<n;i++){
+      var j=(i+1)%n, ex=xs[j]-xs[i], ez=zs[j]-zs[i], L=Math.hypot(ex,ez)||1;
+      var nxw=sg*ez/L, nzw=-sg*ex/L, lam=Math.max(0,nxw*sunV[0]+nzw*sunV[1]), sh=0.55+0.45*lam;
+      v(xs[i],gs[i],zs[i],sh); v(xs[j],gs[j],zs[j],sh); v(xs[j],top,zs[j],sh);
+      v(xs[i],gs[i],zs[i],sh); v(xs[j],top,zs[j],sh); v(xs[i],top,zs[i],sh);
+      v(xs[i],top,zs[i],1); v(xs[j],top,zs[j],1); v(cx,top,cz,1);
+    }
+  });
+  if (!P.length) return;
+  // B holds the unexaggerated height of every vertex; roofs/walls at "top" use top for B too, so scaling by VE keeps them attached
+  var g=new THREE.BufferGeometry();
+  var pos=new THREE.BufferAttribute(new Float32Array(P),3); pos.setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('position',pos); g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(Cc),3));
+  g.computeVertexNormals();
+  bldMesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
+  bldMesh.frustumCulled=false; scene.add(bldMesh); bldBase=new Float32Array(B);
+  var nA=D.buildings.filter(function(b){return b.a;}).length;
+  document.getElementById('rBld').style.display='flex';
+  document.getElementById('lBld').textContent='Buildings ('+D.buildings.length+'; '+nA+' with an ASSUMED height, warm colour)';
+})();
+function placeBuildings(){
+  if (!bldMesh) return;
+  var p=bldMesh.geometry.attributes.position.array;
+  for (var i=0;i<bldBase.length;i++) p[3*i+1]=bldBase[i]*VE+0.3;
+  bldMesh.geometry.attributes.position.needsUpdate=true; bldMesh.geometry.computeVertexNormals();
+}
+// land cover swaps the base image
+var texLC=null;
+(function(){
+  if (!D.landcover || !D.landcover.png) return;
+  texLC=new THREE.TextureLoader().load('data:image/png;base64,'+D.landcover.png, function(){ dirty=true; });
+  texLC.encoding=THREE.sRGBEncoding; texLC.minFilter=THREE.LinearFilter; texLC.magFilter=THREE.NearestFilter;
+  document.getElementById('rLc').style.display='flex';
+  document.getElementById('lcLeg').innerHTML=D.landcover.legend.map(function(l){ return '<div><span style="display:inline-block;width:10px;height:10px;margin-right:5px;background:rgb('+l.rgb.join(',')+');border:1px solid var(--line)"></span>'+esc(l.label)+'</div>'; }).join('');
+})();
 
 // ---------- controls and camera
 var controls=new THREE.OrbitControls(camera,canvas);
@@ -258,13 +319,16 @@ function flyTo(pose){ tween={t0:performance.now(), dur:700, p0:camera.position.c
 var h0=homePose(); camera.position.copy(h0.p); controls.target.copy(h0.t);
 document.getElementById('bReset').onclick=function(){ flyTo(homePose()); };
 document.getElementById('bTop').onclick=function(){ flyTo(topPose()); };
-document.getElementById('cImg').onchange=function(e){ matBase.map=e.target.checked?texImg:null; matBase.color.set(e.target.checked?0xffffff:0xb9b2a4); matBase.needsUpdate=true; dirty=true; };
+document.getElementById('cImg').onchange=function(e){ if (texLC && document.getElementById('cLc').checked) return; matBase.map=e.target.checked?texImg:null; matBase.color.set(e.target.checked?0xffffff:0xb9b2a4); matBase.needsUpdate=true; dirty=true; };
 document.getElementById('cBnd').onchange=function(e){ lineB.visible=e.target.checked; dirty=true; };
 document.getElementById('cRoad').onchange=function(e){ lineR.visible=e.target.checked; dirty=true; };
+document.getElementById('cStr').onchange=function(e){ lineS.visible=e.target.checked; dirty=true; };
+document.getElementById('cBld').onchange=function(e){ if (bldMesh) bldMesh.visible=e.target.checked; dirty=true; };
+document.getElementById('cLc').onchange=function(e){ if (!texLC) return; matBase.map=e.target.checked?texLC:(document.getElementById('cImg').checked?texImg:null); matBase.color.set(0xffffff); matBase.needsUpdate=true; dirty=true; };
 var rVE=document.getElementById('rVE');
 function setVE(v){
   var tg=controls.target, g=hAt(tg.x,tg.z); var rel=camera.position.y-tg.y;
-  VE=v; meshes.forEach(function(m){ m.update(); }); placeLines();
+  VE=v; meshes.forEach(function(m){ m.update(); }); placeLines(); placeBuildings();
   if (isFinite(g)) { var ny_=g*VE; camera.position.y+=ny_-tg.y; tg.y=ny_; }
   document.getElementById('veV').textContent='x'+VE.toFixed(1);
   if (marker.visible) placeMarker(markerXZ.x,markerXZ.z);
@@ -328,7 +392,7 @@ function frame(now){
     sTxt.textContent=L>=1000?(L/1000)+' km':L+' m'; bar.style.width=(L/mpp)+'px';
   }
 }
-meshes.forEach(function(m){ m.update(); }); placeLines();
+meshes.forEach(function(m){ m.update(); }); placeLines(); placeBuildings();
 requestAnimationFrame(frame);
 window.__ready={webgl:true, vertices:fine.hb.length+coarse.hb.length, triangles:(fine.g.index.count+coarse.g.index.count)/3};
 if (window.__hc) { try{ window.__hc.sendEventToMATLAB('ready',window.__ready); }catch(e){} }

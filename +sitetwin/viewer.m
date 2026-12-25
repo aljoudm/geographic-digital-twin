@@ -11,6 +11,9 @@ function out = viewer(site, opts)
 %   Click or tap a point to read latitude, longitude, height and slope. Buttons: reset view, top view, image,
 %   boundary and roads on/off, a layer overlay, and the vertical scale (shown as xN). The camera cannot go under the ground.
 %   More detail near the site (30 m grid) and less far away (every CoarseStride-th grid point).
+%   If the site has them, the page also shows streams (sitetwin.streams: COMPUTED from the DEM, not observed; a note says so),
+%   buildings (sitetwin.buildings; extruded footprints, warm colour = ASSUMED height) and land cover (sitetwin.landcover;
+%   a button swaps the image for the classes, with a legend). Each has a switch in the panel.
 %   Real limit: the terrain is the 30 m Copernicus DEM; cliffs steeper than the grid are smoothed.
 %
 %   Options: Mode ("window" | "browser" | "none"), File (default: sitetwin_viewer.html in the temporary folder),
@@ -111,7 +114,44 @@ if isfield(site, 'roads') && ~isempty(site.roads.ways)
         end
     end
 end
+% ---- optional: computed streams, buildings, land cover (each only if it is in the site)
+streams = {};  notes = {};
+if isfield(site, 'streams') && isstruct(site.streams) && ~isempty(site.streams.lines)
+    for q = 1:numel(site.streams.lines)
+        ln = site.streams.lines(q);  m = inside(ln.lat(:), ln.lon(:));
+        if nnz(m) >= 2, streams{end+1} = round([ln.lat(m) ln.lon(m)] * 1e5) / 1e5; end %#ok<AGROW>
+    end
+    notes{end+1} = char(site.streams.note);
+end
+bld = {};  nbAssumed = 0;
+if isfield(site, 'buildings') && isstruct(site.buildings) && site.buildings.count > 0
+    fp = site.buildings.footprints;
+    cen = [arrayfun(@(b) mean(b.lat), fp(:)), arrayfun(@(b) mean(b.lon), fp(:))];
+    keepB = inside(cen(:,1), cen(:,2));  fp = fp(keepB);  cen = cen(keepB, :);
+    maxB = 30000;
+    if numel(fp) > maxB
+        [~, ord] = sort(hypot((cen(:,1) - lat0) * ky, (cen(:,2) - lon0) * kx));  fp = fp(ord(1:maxB));
+        warning('sitetwin:viewer:manyBuildings', 'Only the %d buildings nearest to the middle of the boundary are put in the page (of %d).', maxB, numel(ord));
+    end
+    for q = 1:numel(fp)
+        p = round([fp(q).lat(:) fp(q).lon(:)] * 1e5) / 1e5;
+        isA = fp(q).height_source ~= "tag";  nbAssumed = nbAssumed + isA;
+        bld{end+1} = struct('h', round(fp(q).height_m * 10) / 10, 'a', double(isA), 'p', reshape(p.', 1, [])); %#ok<AGROW>
+    end
+    notes{end+1} = char(site.buildings.note);
+end
+lcS = [];
+if isfield(site, 'landcover') && isstruct(site.landcover) && ~isempty(site.landcover)
+    nlr = min(2048, round(8 * ny));  nlc = max(2, round(nlr * (ib(4) - ib(2)) / (ib(3) - ib(1)) * cosd(lat0)));
+    [rgbLC, leg] = sitetwin.internal.landcoverImage(site.landcover, [ib(3) ib(1)], [ib(2) ib(4)], nlr, nlc);
+    tmpP = [tempname '.png'];  imwrite(uint8(255 * rgbLC), tmpP);
+    fid = fopen(tmpP, 'r');  pb = fread(fid, Inf, '*uint8');  fclose(fid);  delete(tmpP);
+    lcS = struct('png', b64(pb), 'legend', {arrayfun(@(l) struct('label', char(l.label), 'rgb', round(255 * l.rgb)), leg, 'UniformOutput', false)});
+    notes{end+1} = char(site.landcover.note);
+end
 att = cellstr(string(site.attribution(:)));
+if isempty(lcS), att = att(~startsWith(att, 'Land cover:')); end
+if isempty(bld), att = att(~startsWith(att, 'Buildings:')); end
 if kind == "imagery" && isfield(im, 'attribution'), att = unique([att; cellstr(string(im.attribution))], 'stable'); end
 
 S = struct();
@@ -126,6 +166,7 @@ S.texture = b64(jb);  S.textureKind = char(kind);
 S.img = struct('w', ib(2), 'e', ib(4), 's', ib(1), 'n', ib(3));
 S.boundary = round(ring * 1e5) / 1e5;
 S.roads = roads;  if isempty(roads), S.roads = {}; end
+S.streams = streams;  S.buildings = bld;  S.landcover = lcS;  S.notes = notes;
 S.attribution = att;
 S.resolution_m = 5 * round(0.5 * (dxm + dym) / 5);
 
