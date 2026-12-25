@@ -41,7 +41,7 @@ sitetwin.save(site, "mysite.mat");                          % later: site = site
 ## What you get
 
 `site` is a struct: `boundary`, `terrain`, `roads`, `layers` (each with a name, a unit and values), `route`
-(a table along the boundary: `s_m, lat, lon, elev_m, slope_deg, road_dist_m, road_dist_upper_bound`),
+(a table along the boundary: `s_m, lat, lon, elev_m, slope_deg, road_dist_m, road_dist_upper_bound, s3d_m`; `s_m` is the map distance, `s3d_m` the distance over the terrain surface),
 `attribution`, and `imagery` if added.
 
 | Function | Purpose |
@@ -60,11 +60,97 @@ sitetwin.save(site, "mysite.mat");                          % later: site = site
 click with no internet. Left drag rotates, wheel or pinch zooms, right drag or two fingers move. Near the site the
 full 30 m grid is used, further away a coarser grid. The camera cannot go under the ground.
 
+## Your own layers and optional zones
+
+```matlab
+site = sitetwin.addLayer(site, "soil_moisture", Source="moisture.tif", Unit="m3/m3");   % grid, GeoTIFF, points or polygons CSV, or @(lat,lon)
+site = sitetwin.zones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K=3);    % optional; numbers 1..K carry no meaning
+```
+
+`examples/ex_sudair_zones.m` reproduces the original Sudair score (boundary 32.3044 km, 29.0824 km2).
+
+## Lines from OpenStreetMap (railway, road, power line)
+
+```matlab
+site = sitetwin.lines(site, Type="railway", AsRoute=true);   % joins the ways, reports gaps, uses the line as the route
+```
+
+Ways whose ends are within 3 m are joined. A place where the data has no way is reported as a gap (never hidden); the
+second track of a double line is listed as unlinked, not joined. The route then carries the distance along the line
+(`s_m`) and a column `on_gap`. `examples/ex_railway.m` runs it on the Haramain high-speed railway in Saudi Arabia.
+
+## Sea floor (optional)
+
+```matlab
+site = sitetwin.addBathymetry(site, File="gebco_subset.nc", Attribution="<credit text of your file>");
+```
+
+Bathymetry is not shipped or downloaded: you give a GEBCO or ETOPO file (NetCDF or GeoTIFF) and its credit text. The layers
+`seabed_depth_m`, `elevation_with_sea_m` and `coast_join_approx` are added; the join at the coast is approximate (30 m
+terrain against a coarser file, and possibly different vertical datums), the resolution and datum are stored in
+`site.bathymetry`. Tried on an open part of the Saudi Red Sea coast with ETOPO 2022 (`examples/ex_coast.m`): 463 m x 428 m cells, heights relative to EGM2008 (as written in the file), the file's 0 m line is a median 320 m (90%: 1.5 km, maximum 2.1 km) from the OpenStreetMap shoreline, the 30 m terrain coast a median 20 m.
+
+## Land cover, buildings, streams (all optional)
+```matlab
+site = sitetwin.streams(site);                 % drainage lines COMPUTED from the DEM (not observed)
+site = sitetwin.buildings(site);               % OpenStreetMap footprints; height tag, else an ASSUMED default (6 m)
+site = sitetwin.landcover(site);               % ESA WorldCover 10 m (downloads the 3 x 3 degree tile, 3 to 15 MB)
+sitetwin.view3d(site, Landcover=true);         % streams and buildings are drawn when present; land cover on request
+```
+`view3d` and the offline viewer show them and print what they are: streams are computed (D8 on the 30 m DEM, unreliable on flat
+ground and at the grid edge), buildings without a height tag have an ASSUMED height (warm colour, counted on the figure), land
+cover is a 2021 classification (about 77 % overall accuracy). A site without buildings in OpenStreetMap says so. Nothing is
+added unless you call these functions; the default results do not change.
+Land cover: (c) ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover
+consortium, CC BY 4.0 (DOI 10.5281/zenodo.7254221; licence read from the Zenodo record of the dataset).
+Example: `examples/ex_surface.m`.
+
+## Viewshed (what is visible from a point)
+```matlab
+v = sitetwin.viewshed(site, [lat1 lon1; lat2 lon2], 5, 3000);   % eye 5 m above ground, range 3 km, two points
+v.area_pct, v.route_pct                                          % % of the area inside the boundary / of the route length
+[v, site2] = sitetwin.viewshed(site, obs, 5, 3000, Buildings=true);   % site2 has the layer visible_count
+sitetwin.view3d(site2, ColorBy="visible_count", Points=obs, Note=v.note);
+```
+Line of sight over the 30 m Copernicus DEM (bilinear, every 15 m, curvature and refraction 0.13 optional), optionally blocked by
+building footprints (5 m raster; the building an observer stands in is ignored). **Limit:** the DEM is a 30 m surface model, so
+fences, poles, small rocks and relief narrower than about 30 m are not seen, and with `Buildings=true` buildings that are already
+in the DEM are counted twice; on flat ground a few metres of DEM noise make the result speckled at low eye heights. Checked against a
+wall with an analytic shadow edge, the horizon formula, reciprocity, and MATLAB's `viewshed` (about 99 % of the cells agree on
+a made-up hilly terrain). Example: `examples/ex_viewshed.m` (invented observer points only).
+
+## Length over the ground
+```matlab
+r = sitetwin.length3d(site, "boundary");        % or "route", or any [lat lon] polyline
+r.map_length_m, r.length3d_m, r.ratio            % map length next to the length over the terrain
+```
+The line is cut into pieces of at most 5 m (plus the places where it crosses a grid line, where the bilinear surface bends),
+and the length is the sum of `sqrt(piece^2 + dz^2)` on the 30 m DEM. The route table has the same number in the new last column
+`s3d_m` (`s_m` unchanged). **Limit:** the DEM smooths relief smaller than 30 m, so the true ground length is at least this large.
+Example: `examples/ex_length3d.m` (fence of Notional Site C: 11.591 km on the map, 11.625 km over the ground).
+
+## Export to KML and GeoJSON
+```matlab
+sitetwin.export(site, "site.geojson");                              % boundary + route (+ zones if computed)
+sitetwin.export(site, "site.kml", Points=T, Name="my site");        % T: table with lat, lon (+ name, other columns)
+```
+GeoJSON (RFC 7946, lon,lat,height; the boundary polygon is written counter-clockwise) or KML 2.2, chosen by the extension. Items:
+boundary (Polygon with length and area), route (LineString with the DEM heights, map and ground length), your points, zones
+(the squares as Polygons and the boundary runs as LineStrings; zone numbers carry no meaning). The attribution of the data is stored
+in the file; imagery is never exported. The tests write both formats and read them back with `jsondecode`, an XML parser, MATLAB's
+`readgeotable` and Python's standard library. Example: `examples/ex_export.m`.
+
+## Example: Notional Site C (fictional facility on real terrain)
+
+`examples/site_c/` holds a made-up fenced facility on real terrain (fictional facility on real terrain; nothing is built): three hand-drawn fence outlines, the pictures, `ex_site_c.m` for the outputs (length, area, terrain, slope, road distance, route file, elevation profile, 300 dpi figure, offline viewer) and `ROUTE_CSV.md`, which says what a reader of the route file needs. Comparison with the original code: `comparison/`.
+
 ## Limits
 
 - **The terrain grid is 30 m** (Copernicus DEM GLO-30, a surface model). Zooming in shows the same data larger:
   no new detail appears. A vertical cliff becomes a steep slope over one or two cells, so its height and
   steepness are smoothed. Buildings and trees are part of the surface.
+  For finer terrain, pass your own GeoTIFF (geographic CRS, north-up, no gaps) with
+  `sitetwin.terrain(..., TerrainFile="file.tif", TerrainAttribution="...")`.
 - Imagery is a picture draped on that terrain. The open imagery (Sentinel-2 cloudless 2016) has about 10 m per pixel.
 - Road distance is exact for the roads that were downloaded. A road beyond the searched area is not seen, so
   such cells are flagged as upper bounds (`upper_bound`).
@@ -74,6 +160,8 @@ full 30 m grid is used, further away a coarser grid. The camera cannot go under 
 
 ## Data sources and licences
 
+- Land cover (optional): ESA WorldCover 2021 v200, CC BY 4.0, credit printed on figures and in the viewer.
+- Buildings (optional): OpenStreetMap contributors, ODbL.
 | Data | Source | Licence / condition |
 |---|---|---|
 | Terrain | Copernicus DEM GLO-30, AWS Open Data | free, keep the Copernicus attribution (printed on every figure) |

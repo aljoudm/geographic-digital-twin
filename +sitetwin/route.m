@@ -7,20 +7,26 @@ function T = route(boundary, terrain, layers, opts)
 %   The closed boundary ring is cut into points a fixed distance apart (default 20 m, linear in lat/lon),
 %   the first and last point are the same place. s_m is the distance along the line [m], measured with the
 %   haversine formula (sphere of radius 6371008.8 m); there is no slack factor, so the last s_m is the
-%   boundary length. Layer values are bilinear samples of the layer grids.
+%   boundary length. Closed=false treats the line as open (used for lines such as a railway). Layer values are bilinear samples of the layer grids.
 %
 %   Columns: s_m [m], lat [deg], lon [deg], elev_m [m], slope_deg [deg], road_dist_m [m] and
 %   road_dist_upper_bound (logical; true where road_dist_m is only an upper bound because a closer road may lie
 %   outside the searched road area). The last two exist only if the road layer exists.
+%   s3d_m [m] (last of these columns): the distance along the same line measured over the terrain surface (the map length
+%   s_m plus the height changes, sqrt(piece^2 + dz^2) summed over pieces of at most 5 m on the bilinear DEM), at the same
+%   points. s_m is NOT changed. s3d_m >= s_m. It is the length on the 30 m DEM surface: real ground has more relief than
+%   the DEM, so the true ground length is at least this large. Length3D=false leaves the column out.
 %   Units are in T.Properties.VariableUnits.
 arguments
     boundary (1,1) struct
     terrain (1,1) struct
     layers (1,1) struct
     opts.Step (1,1) double {mustBePositive} = 20
+    opts.Closed (1,1) logical = true      % false: the ring is an open line (not closed back to its first point)
+    opts.Length3D (1,1) logical = true    % add the column s3d_m (length over the terrain surface)
 end
 ring = boundary.ring;
-if norm(ring(1,:) - ring(end,:)) > 1e-9, ring(end+1, :) = ring(1, :); end
+if opts.Closed && norm(ring(1,:) - ring(end,:)) > 1e-9, ring(end+1, :) = ring(1, :); end
 R = 6371008.8;
 seg = hav(ring(1:end-1, :), ring(2:end, :), R);
 s0 = [0; cumsum(seg)];
@@ -48,6 +54,14 @@ for k = 1:size(map, 1)
             names(end+1) = "road_dist_upper_bound"; units(end+1) = "1"; cols{end+1} = ub; %#ok<AGROW>
         end
     end
+end
+if opts.Length3D && isfield(layers, 'elevation_m')
+    [sH, s3, ~, nBad] = sitetwin.internal.profile3d(terrain, layers.elevation_m.values, ring, min(5, opts.Step));
+    if nBad > 0
+        warning('sitetwin:route:length3d', '%d points of the fine line used for s3d_m are outside the terrain grid; those pieces count as flat, so s3d_m is too small.', nBad);
+    end
+    names(end+1) = "s3d_m";  units(end+1) = "m";
+    cols{end+1} = interp1(sH * (Lgeo / sH(end)), s3, s, 'linear'); %#ok<AGROW>
 end
 T = table(cols{:}, 'VariableNames', cellstr(names));
 T.Properties.VariableUnits = cellstr(units);

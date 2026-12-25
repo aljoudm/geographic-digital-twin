@@ -1,0 +1,1140 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.6",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-24T18:51:02Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 295549623,
+  "bounds": {
+    "minlat": 23.6293108,
+    "minlon": 39.8123918,
+    "maxlat": 23.6641265,
+    "maxlon": 39.8168062
+  },
+  "geometry": [
+    { "lat": 23.6293108, "lon": 39.8123918 },
+    { "lat": 23.6406110, "lon": 39.8150149 },
+    { "lat": 23.6434722, "lon": 39.8155401 },
+    { "lat": 23.6454059, "lon": 39.8158452 },
+    { "lat": 23.6485805, "lon": 39.8162710 },
+    { "lat": 23.6522023, "lon": 39.8166034 },
+    { "lat": 23.6563747, "lon": 39.8167991 },
+    { "lat": 23.6577961, "lon": 39.8168062 },
+    { "lat": 23.6641265, "lon": 39.8167838 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 295549624,
+  "bounds": {
+    "minlat": 23.6273860,
+    "minlon": 39.8119473,
+    "maxlat": 23.6293108,
+    "maxlon": 39.8123918
+  },
+  "geometry": [
+    { "lat": 23.6273860, "lon": 39.8119473 },
+    { "lat": 23.6293108, "lon": 39.8123918 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 629481207,
+  "bounds": {
+    "minlat": 23.6273981,
+    "minlon": 39.8119065,
+    "maxlat": 23.6293151,
+    "maxlon": 39.8123447
+  },
+  "geometry": [
+    { "lat": 23.6273981, "lon": 39.8119065 },
+    { "lat": 23.6293151, "lon": 39.8123447 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 629481215,
+  "bounds": {
+    "minlat": 23.7640792,
+    "minlon": 39.8138623,
+    "maxlat": 23.8448720,
+    "maxlon": 39.8163768
+  },
+  "geometry": [
+    { "lat": 23.7640792, "lon": 39.8163768 },
+    { "lat": 23.8251870, "lon": 39.8161567 },
+    { "lat": 23.8274796, "lon": 39.8161232 },
+    { "lat": 23.8300761, "lon": 39.8160162 },
+    { "lat": 23.8326986, "lon": 39.8158296 },
+    { "lat": 23.8360114, "lon": 39.8154762 },
+    { "lat": 23.8390305, "lon": 39.8150286 },
+    { "lat": 23.8427970, "lon": 39.8143216 },
+    { "lat": 23.8448720, "lon": 39.8138623 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 632756477,
+  "bounds": {
+    "minlat": 23.8448742,
+    "minlon": 39.8137474,
+    "maxlat": 23.8455644,
+    "maxlon": 39.8139085
+  },
+  "geometry": [
+    { "lat": 23.8448742, "lon": 39.8139085 },
+    { "lat": 23.8455644, "lon": 39.8137474 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 632756478,
+  "bounds": {
+    "minlat": 23.8688180,
+    "minlon": 39.7882755,
+    "maxlat": 23.8967383,
+    "maxlon": 39.8041767
+  },
+  "geometry": [
+    { "lat": 23.8688180, "lon": 39.8041767 },
+    { "lat": 23.8706819, "lon": 39.8031154 },
+    { "lat": 23.8967383, "lon": 39.7882755 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 632756479,
+  "bounds": {
+    "minlat": 23.8448720,
+    "minlon": 39.8137001,
+    "maxlat": 23.8455612,
+    "maxlon": 39.8138623
+  },
+  "geometry": [
+    { "lat": 23.8448720, "lon": 39.8138623 },
+    { "lat": 23.8455612, "lon": 39.8137001 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 632756480,
+  "bounds": {
+    "minlat": 23.8687984,
+    "minlon": 39.7882151,
+    "maxlat": 23.8967211,
+    "maxlon": 39.8041319
+  },
+  "geometry": [
+    { "lat": 23.8687984, "lon": 39.8041319 },
+    { "lat": 23.8706635, "lon": 39.8030661 },
+    { "lat": 23.8967211, "lon": 39.7882151 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 635438776,
+  "bounds": {
+    "minlat": 23.5971564,
+    "minlon": 39.8049080,
+    "maxlat": 23.6273860,
+    "maxlon": 39.8119473
+  },
+  "geometry": [
+    { "lat": 23.5971564, "lon": 39.8049080 },
+    { "lat": 23.6273860, "lon": 39.8119473 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 635438779,
+  "bounds": {
+    "minlat": 23.5964928,
+    "minlon": 39.8047515,
+    "maxlat": 23.5971564,
+    "maxlon": 39.8049080
+  },
+  "geometry": [
+    { "lat": 23.5964928, "lon": 39.8047515 },
+    { "lat": 23.5971564, "lon": 39.8049080 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 635438785,
+  "bounds": {
+    "minlat": 23.5971787,
+    "minlon": 39.8048749,
+    "maxlat": 23.6273981,
+    "maxlon": 39.8119065
+  },
+  "geometry": [
+    { "lat": 23.5971787, "lon": 39.8048749 },
+    { "lat": 23.6273981, "lon": 39.8119065 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 635438787,
+  "bounds": {
+    "minlat": 23.4762442,
+    "minlon": 39.7848734,
+    "maxlat": 23.5964799,
+    "maxlon": 39.8047106
+  },
+  "geometry": [
+    { "lat": 23.4762442, "lon": 39.7859303 },
+    { "lat": 23.4771205, "lon": 39.7861030 },
+    { "lat": 23.4794369, "lon": 39.7864708 },
+    { "lat": 23.4817273, "lon": 39.7867216 },
+    { "lat": 23.4832664, "lon": 39.7868435 },
+    { "lat": 23.4846417, "lon": 39.7869033 },
+    { "lat": 23.4876586, "lon": 39.7869182 },
+    { "lat": 23.4897947, "lon": 39.7868219 },
+    { "lat": 23.5105033, "lon": 39.7851914 },
+    { "lat": 23.5143435, "lon": 39.7849480 },
+    { "lat": 23.5165320, "lon": 39.7848734 },
+    { "lat": 23.5189327, "lon": 39.7849032 },
+    { "lat": 23.5212031, "lon": 39.7849943 },
+    { "lat": 23.5229870, "lon": 39.7851414 },
+    { "lat": 23.5253130, "lon": 39.7853950 },
+    { "lat": 23.5271758, "lon": 39.7856448 },
+    { "lat": 23.5295602, "lon": 39.7860696 },
+    { "lat": 23.5315110, "lon": 39.7864640 },
+    { "lat": 23.5339184, "lon": 39.7870363 },
+    { "lat": 23.5351806, "lon": 39.7873650 },
+    { "lat": 23.5367174, "lon": 39.7878130 },
+    { "lat": 23.5714911, "lon": 39.7986086 },
+    { "lat": 23.5732365, "lon": 39.7991194 },
+    { "lat": 23.5753536, "lon": 39.7996987 },
+    { "lat": 23.5786173, "lon": 39.8005608 },
+    { "lat": 23.5964799, "lon": 39.8047106 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 635438790,
+  "bounds": {
+    "minlat": 23.5964799,
+    "minlon": 39.8047106,
+    "maxlat": 23.5971787,
+    "maxlon": 39.8048749
+  },
+  "geometry": [
+    { "lat": 23.5964799, "lon": 39.8047106 },
+    { "lat": 23.5971787, "lon": 39.8048749 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 635438792,
+  "bounds": {
+    "minlat": 23.4762468,
+    "minlon": 39.7849339,
+    "maxlat": 23.5964928,
+    "maxlon": 39.8047515
+  },
+  "geometry": [
+    { "lat": 23.4762468, "lon": 39.7859707 },
+    { "lat": 23.4771123, "lon": 39.7861474 },
+    { "lat": 23.4794319, "lon": 39.7865126 },
+    { "lat": 23.4817338, "lon": 39.7867708 },
+    { "lat": 23.4832919, "lon": 39.7868813 },
+    { "lat": 23.4846586, "lon": 39.7869425 },
+    { "lat": 23.4876709, "lon": 39.7869595 },
+    { "lat": 23.4897976, "lon": 39.7868792 },
+    { "lat": 23.5106503, "lon": 39.7852279 },
+    { "lat": 23.5144030, "lon": 39.7849952 },
+    { "lat": 23.5165250, "lon": 39.7849339 },
+    { "lat": 23.5188884, "lon": 39.7849548 },
+    { "lat": 23.5211885, "lon": 39.7850535 },
+    { "lat": 23.5230083, "lon": 39.7851924 },
+    { "lat": 23.5254023, "lon": 39.7854498 },
+    { "lat": 23.5271897, "lon": 39.7857037 },
+    { "lat": 23.5295975, "lon": 39.7861323 },
+    { "lat": 23.5315121, "lon": 39.7865045 },
+    { "lat": 23.5339701, "lon": 39.7870924 },
+    { "lat": 23.5352218, "lon": 39.7874293 },
+    { "lat": 23.5366028, "lon": 39.7878296 },
+    { "lat": 23.5714980, "lon": 39.7986702 },
+    { "lat": 23.5731997, "lon": 39.7991539 },
+    { "lat": 23.5753031, "lon": 39.7997342 },
+    { "lat": 23.5786539, "lon": 39.8006095 },
+    { "lat": 23.5964928, "lon": 39.8047515 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 785623694,
+  "bounds": {
+    "minlat": 23.6641215,
+    "minlon": 39.8167345,
+    "maxlat": 23.6647311,
+    "maxlon": 39.8167367
+  },
+  "geometry": [
+    { "lat": 23.6641215, "lon": 39.8167367 },
+    { "lat": 23.6647311, "lon": 39.8167345 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 785623695,
+  "bounds": {
+    "minlat": 23.6293151,
+    "minlon": 39.8123447,
+    "maxlat": 23.6641215,
+    "maxlon": 39.8167595
+  },
+  "geometry": [
+    { "lat": 23.6293151, "lon": 39.8123447 },
+    { "lat": 23.6405881, "lon": 39.8149659 },
+    { "lat": 23.6434333, "lon": 39.8154838 },
+    { "lat": 23.6454508, "lon": 39.8158030 },
+    { "lat": 23.6486688, "lon": 39.8162293 },
+    { "lat": 23.6521743, "lon": 39.8165475 },
+    { "lat": 23.6563014, "lon": 39.8167515 },
+    { "lat": 23.6577867, "lon": 39.8167595 },
+    { "lat": 23.6641215, "lon": 39.8167367 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 785623696,
+  "bounds": {
+    "minlat": 23.7640829,
+    "minlon": 39.8139085,
+    "maxlat": 23.8448742,
+    "maxlon": 39.8164303
+  },
+  "geometry": [
+    { "lat": 23.7640829, "lon": 39.8164303 },
+    { "lat": 23.8251829, "lon": 39.8162140 },
+    { "lat": 23.8275228, "lon": 39.8161831 },
+    { "lat": 23.8301406, "lon": 39.8160828 },
+    { "lat": 23.8326532, "lon": 39.8158873 },
+    { "lat": 23.8360059, "lon": 39.8155363 },
+    { "lat": 23.8391017, "lon": 39.8150850 },
+    { "lat": 23.8427968, "lon": 39.8143821 },
+    { "lat": 23.8448742, "lon": 39.8139085 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 785623697,
+  "bounds": {
+    "minlat": 23.6641265,
+    "minlon": 39.8167817,
+    "maxlat": 23.6647311,
+    "maxlon": 39.8167838
+  },
+  "geometry": [
+    { "lat": 23.6641265, "lon": 39.8167838 },
+    { "lat": 23.6647311, "lon": 39.8167817 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351805073,
+  "bounds": {
+    "minlat": 23.8455612,
+    "minlon": 39.8042331,
+    "maxlat": 23.8686212,
+    "maxlon": 39.8137001
+  },
+  "geometry": [
+    { "lat": 23.8455612, "lon": 39.8137001 },
+    { "lat": 23.8457884, "lon": 39.8136405 },
+    { "lat": 23.8479173, "lon": 39.8130819 },
+    { "lat": 23.8509095, "lon": 39.8121770 },
+    { "lat": 23.8536594, "lon": 39.8112445 },
+    { "lat": 23.8561865, "lon": 39.8102878 },
+    { "lat": 23.8584671, "lon": 39.8093439 },
+    { "lat": 23.8611969, "lon": 39.8081530 },
+    { "lat": 23.8646355, "lon": 39.8064386 },
+    { "lat": 23.8670575, "lon": 39.8051267 },
+    { "lat": 23.8686212, "lon": 39.8042331 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351805074,
+  "bounds": {
+    "minlat": 23.8686212,
+    "minlon": 39.8041319,
+    "maxlat": 23.8687984,
+    "maxlon": 39.8042331
+  },
+  "geometry": [
+    { "lat": 23.8686212, "lon": 39.8042331 },
+    { "lat": 23.8687984, "lon": 39.8041319 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351805075,
+  "bounds": {
+    "minlat": 23.8455644,
+    "minlon": 39.8042777,
+    "maxlat": 23.8686406,
+    "maxlon": 39.8137474
+  },
+  "geometry": [
+    { "lat": 23.8455644, "lon": 39.8137474 },
+    { "lat": 23.8479704, "lon": 39.8131031 },
+    { "lat": 23.8510253, "lon": 39.8121812 },
+    { "lat": 23.8537384, "lon": 39.8112783 },
+    { "lat": 23.8562251, "lon": 39.8103310 },
+    { "lat": 23.8584911, "lon": 39.8093898 },
+    { "lat": 23.8612038, "lon": 39.8082005 },
+    { "lat": 23.8646553, "lon": 39.8064845 },
+    { "lat": 23.8670770, "lon": 39.8051679 },
+    { "lat": 23.8686406, "lon": 39.8042777 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351805076,
+  "bounds": {
+    "minlat": 23.8686406,
+    "minlon": 39.8041767,
+    "maxlat": 23.8688180,
+    "maxlon": 39.8042777
+  },
+  "geometry": [
+    { "lat": 23.8686406, "lon": 39.8042777 },
+    { "lat": 23.8688180, "lon": 39.8041767 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351812772,
+  "bounds": {
+    "minlat": 23.6647311,
+    "minlon": 39.8166956,
+    "maxlat": 23.6890847,
+    "maxlon": 39.8167817
+  },
+  "geometry": [
+    { "lat": 23.6647311, "lon": 39.8167817 },
+    { "lat": 23.6890847, "lon": 39.8166956 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351812773,
+  "bounds": {
+    "minlat": 23.6890847,
+    "minlon": 39.8166903,
+    "maxlat": 23.6905639,
+    "maxlon": 39.8166956
+  },
+  "geometry": [
+    { "lat": 23.6890847, "lon": 39.8166956 },
+    { "lat": 23.6905639, "lon": 39.8166903 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351812774,
+  "bounds": {
+    "minlat": 23.6647311,
+    "minlon": 39.8166469,
+    "maxlat": 23.6890875,
+    "maxlon": 39.8167345
+  },
+  "geometry": [
+    { "lat": 23.6647311, "lon": 39.8167345 },
+    { "lat": 23.6834349, "lon": 39.8166672 },
+    { "lat": 23.6890875, "lon": 39.8166469 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351812775,
+  "bounds": {
+    "minlat": 23.6890875,
+    "minlon": 39.8166415,
+    "maxlat": 23.6905612,
+    "maxlon": 39.8166469
+  },
+  "geometry": [
+    { "lat": 23.6890875, "lon": 39.8166469 },
+    { "lat": 23.6905612, "lon": 39.8166415 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "layer": "1",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351812783,
+  "bounds": {
+    "minlat": 23.6905639,
+    "minlon": 39.8164858,
+    "maxlat": 23.7483830,
+    "maxlon": 39.8166903
+  },
+  "geometry": [
+    { "lat": 23.6905639, "lon": 39.8166903 },
+    { "lat": 23.7483830, "lon": 39.8164858 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351812784,
+  "bounds": {
+    "minlat": 23.6905612,
+    "minlon": 39.8164334,
+    "maxlat": 23.7483792,
+    "maxlon": 39.8166415
+  },
+  "geometry": [
+    { "lat": 23.6905612, "lon": 39.8166415 },
+    { "lat": 23.7483792, "lon": 39.8164334 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351812785,
+  "bounds": {
+    "minlat": 23.7483830,
+    "minlon": 39.8164303,
+    "maxlat": 23.7640829,
+    "maxlon": 39.8164858
+  },
+  "geometry": [
+    { "lat": 23.7483830, "lon": 39.8164858 },
+    { "lat": 23.7640829, "lon": 39.8164303 }
+  ],
+  "tags": {
+    "cutting": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+},
+{
+  "type": "way",
+  "id": 1351812786,
+  "bounds": {
+    "minlat": 23.7483792,
+    "minlon": 39.8163768,
+    "maxlat": 23.7640792,
+    "maxlon": 39.8164334
+  },
+  "geometry": [
+    { "lat": 23.7483792, "lon": 39.8164334 },
+    { "lat": 23.7640792, "lon": 39.8163768 }
+  ],
+  "tags": {
+    "cutting": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1435",
+    "highspeed": "yes",
+    "maxspeed": "300",
+    "name": "قطار الحرمين السريع",
+    "name:en": "Haramain High-Speed Railway",
+    "name:zh": "哈拉曼高速鐵路",
+    "operator": "Saudi Arabia Railways",
+    "railway": "rail",
+    "railway:etcs": "2",
+    "railway:traffic_mode": "passenger",
+    "start_date": "2018-10-11",
+    "usage": "main",
+    "voltage": "25000",
+    "wikidata": "Q737791",
+    "wikipedia": "en:Haramain High Speed Railway"
+  }
+}
+
+  ]
+}
