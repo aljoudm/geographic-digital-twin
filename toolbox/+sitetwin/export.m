@@ -1,10 +1,13 @@
 function info = export(site, file, opts)
 %EXPORT  Write the boundary, route, your own points and the zones of a site to KML or GeoJSON.
+%
+%   Syntax:
 %   sitetwin.export(site, "site.geojson")                      boundary + route (+ zones if they exist)
 %   sitetwin.export(site, "site.kml", Points=T)                 T: table with lat, lon (and name, any other columns)
 %   sitetwin.export(site, "site.geojson", Include=["boundary" "points"], Points=[lat lon; lat lon])
 %   info = sitetwin.export(...)                                 file, format, bytes, feature counts
 %
+%   Description:
 %   The format follows the extension: .geojson or .json (GeoJSON, RFC 7946, WGS84, order lon,lat[,height]) or .kml (KML 2.2).
 %   Include (default: boundary, route, and zones if site.zones exists, points if Points is given):
 %     "boundary"  one Polygon (exterior ring, counter-clockwise as RFC 7946 asks; the vertices of the boundary) with
@@ -22,9 +25,25 @@ function info = export(site, file, opts)
 %   description. Note="text" is written into the name, the description and every feature of both formats (for example "fictional facility on real terrain"). The attribution of the data is stored in the file
 %   (GeoJSON member "attribution", KML document description). Not exported: imagery (never), layers and grids.
 %
+%   Inputs:
+%     site  site structure.
+%     file  text: output file; .geojson, .json or .kml.
+%     Include  list of "boundary", "route", "zones", "points": default boundary, route and, if present, zones and points.
+%     Points  table with lat, lon or a matrix [lat lon]: your own points.
+%     Name, Description, Note  text: kept in the file.
+%     RoutePoints  true or false, default false: also write the route points.
+%     Overwrite  true or false, default false.
+%     Precision  decimals, 1 to 10, default 7 (7 decimals of a degree is about 1 cm).
+%
+%   Outputs:
+%     info  structure: file, format, bytes, feature counts.
+%
 %   Example:
 %       sitetwin.export(site, fullfile(tempdir, "site.geojson"), Overwrite=true);
 %       sitetwin.export(site, fullfile(tempdir, "site.kml"), Overwrite=true);
+%
+%   Limits:
+%     GeoJSON uses WGS84 with longitude first (RFC 7946). KML is version 2.2. Heights are written where the site has them.
 %
 %   See also: sitetwin.save, sitetwin.length3d, sitetwin.addZones
 arguments

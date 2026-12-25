@@ -1,8 +1,11 @@
 function site = addZones(site, opts)
 %ADDZONES  Optional: split the boundary into square cells and give every cell a number 1..K. Off by default.
+%
+%   Syntax:
 %   site = sitetwin.addZones(site, Layers=["slope_deg" "road_dist_m"], Weights=[1 1], K=3)
 %   site = sitetwin.addZones(site, Labels="my_label_layer")
 %
+%   Description:
 %   The zone numbers have NO meaning attached. With a score, zone 1 simply has the smallest cell scores.
 %   Cells (as in the method this is generalised from): squares of side CellSize [m] that the boundary crosses;
 %   a cell whose boundary length is under MergeFrac*CellSize is merged into the neighbour that continues the boundary.
@@ -20,9 +23,30 @@ function site = addZones(site, opts)
 %   site.zones: cells (table: id, lat, lon, length_m, score, zone), k, centres, thresholds, params, pieces (struct with
 %   the cell id of every boundary piece), squares. If a route exists, it gets a column "zone" (nearest boundary piece).
 %
+%   Inputs:
+%     site  site structure.
+%     Layers  list of layer names, default none: layers that make the score.
+%     Weights  numbers, default equal weights.
+%     Scale  scaling of each layer before the score, default none.
+%     Smooth  cells, default 0: Gaussian smoothing of the score.
+%     Percentile  0 to 100, default 90: percentile of the score in each square.
+%     K  integer of 2 or more, default 3: number of zones.
+%     Seed  number, default 20261123: seed of the k-means start (the global random stream is not touched).
+%     Replicates  integer, default 50: k-means restarts.
+%     CellSize  metres, default 250: side of the squares.
+%     MergeFrac  default 0.25: small boundary pieces are merged into a neighbour.
+%     Step  metres, default 5.
+%     Labels  text, default "": use an existing layer of labels instead of a score.
+%
+%   Outputs:
+%     site  the site with site.zones (cells, k, centres, thresholds, params, squares, length_km, note) and a zone column in site.route.
+%
 %   Example:
 %       site = sitetwin.addZones(site, Layers="slope_deg", K=3);
 %       disp(site.zones.k)
+%
+%   Limits:
+%     Zone numbers carry no meaning. Needs the Statistics and Machine Learning Toolbox (k-means). The squares depend on the origin of the local frame.
 %
 %   See also: sitetwin.addLayer, sitetwin.layers, sitetwin.export
 arguments

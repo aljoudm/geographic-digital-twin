@@ -1,10 +1,13 @@
 function r = length3d(site, line, opts)
 %LENGTH3D  True length along the ground of any line: the map length and the length over the terrain surface, side by side.
+%
+%   Syntax:
 %   r = sitetwin.length3d(site)                         the boundary of the site (closed)
 %   r = sitetwin.length3d(site, "route")                 the route of the site
 %   r = sitetwin.length3d(site, [lat lon; lat lon; ...]) any polyline (open); Closed=true closes it
 %   r = sitetwin.length3d(site, T)                       a table with columns lat and lon
 %
+%   Description:
 %   The line is cut into pieces of at most Step metres (default 5), the height of each point is the bilinear sample of the
 %   DEM, and the length is the sum of sqrt(piece^2 + dz^2). The map length uses the same pieces without dz (haversine, sphere of
 %   radius 6371008.8 m, as s_m of the route).
@@ -14,9 +17,21 @@ function r = length3d(site, line, opts)
 %   LIMIT: the DEM is a 30 m grid (a surface model): relief smaller than the grid is smoothed, so the true length over the
 %   real ground is at least length3d_m (a lower bound). A steep cliff face is a gentle slope in the grid.
 %
+%   Inputs:
+%     site  site structure.
+%     line  "boundary" (default), "route", a matrix [lat lon] or a table with lat and lon.
+%     Step  metres, default 5: length of the pieces the line is cut into.
+%     Closed  true or false, default false: close an open line.
+%
+%   Outputs:
+%     r  structure: map_length_m [m], length3d_m [m], excess_m [m], ratio, mean_abs_slope_deg [deg], s_m, s3d_m, elev_m (profile), step_m, pointsOutsideGrid, limit.
+%
 %   Example:
 %       r = sitetwin.length3d(site);
 %       fprintf("map %.1f m, over the ground %.1f m\n", r.map_length_m, r.length3d_m);
+%
+%   Limits:
+%     The 30 m surface smooths relief: the true length over the ground is at least length3d_m. A line entirely outside the site is refused; points partly outside count as flat and are counted.
 %
 %   See also: sitetwin.route, sitetwin.boundary, sitetwin.viewshed
 arguments

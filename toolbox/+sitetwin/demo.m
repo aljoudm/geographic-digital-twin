@@ -1,22 +1,31 @@
 function site = demo()
 %DEMO  An artificial site made by code: no internet, no key, no download. It is NOT a real place.
+%
+%   Syntax:
 %   site = sitetwin.demo()
 %
+%   Description:
 %   The terrain is a made-up surface (a valley with a ridge and two hills, heights 0 to about 190 m, 301 x 301 cells of about 15 m) at
 %   latitude 0, longitude 0. The boundary is a circle of 1500 m radius, with two made-up roads. The site has the same fields as a site from
 %   sitetwin.build, so every function of the toolbox accepts it. Use it to learn the toolbox before you build a real place, and in tests.
 %   Everything in it is the same on every call and on every computer.
 %
-%   Output: site, a structure with boundary, terrain, roads, layers, zones (empty), route, attribution and options.
 %   The attribution says that the data are artificial; it is printed on the figures.
 %
-%   Limits: the terrain has no meaning. Do not draw conclusions about any real place from it.
+%   Inputs:
+%     (none)
+%
+%   Outputs:
+%     site  structure with boundary, terrain, roads, layers, zones (empty), route, attribution, options.
 %
 %   Example:
 %       site = sitetwin.demo();
 %       f = sitetwin.view3d(site);
 %       r = sitetwin.length3d(site);
 %       fprintf("map %.1f m, over the ground %.1f m\n", r.map_length_m, r.length3d_m);
+%
+%   Limits:
+%     Artificial: not a real place. 301 x 301 cells of about 15 m, heights 0 to about 190 m.
 %
 %   See also: sitetwin.build, sitetwin.view3d, sitetwin.viewer, sitetwin.length3d, sitetwin.viewshed, sitetwin.export.
 lat = linspace(0.0405, -0.0405, 301)';  lon = linspace(-0.0405, 0.0405, 301);      % about 15 m cells

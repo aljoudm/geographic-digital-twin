@@ -1,11 +1,23 @@
 function info = about()
 %ABOUT  Name and version of the Geographic Digital Twin Toolbox.
+%
+%   Syntax:
 %   info = sitetwin.about() returns a structure with the fields name, version and release. Without an output argument it prints one line.
 %
+%   Description:
 %   The version number is kept in one place only: the line "% Version X.Y.Z" in toolbox/Contents.m (semantic versioning).
+%
+%   Inputs:
+%     (none)
+%
+%   Outputs:
+%     info  structure: name (text), version (text X.Y.Z), release (text); printed as one line when no output is requested.
 %
 %   Example:
 %       sitetwin.about
+%
+%   Limits:
+%     Reads the version from toolbox/Contents.m.
 %
 %   See also: sitetwin.build, sitetwin.save.
 f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'Contents.m');

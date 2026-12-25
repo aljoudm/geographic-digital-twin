@@ -1,5 +1,7 @@
 function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %VIEWSHED  What is visible from one or several points, blocked by the terrain and, if you ask, by buildings.
+%
+%   Syntax:
 %   v = sitetwin.viewshed(site, [lat lon], 10, 3000)                    one observer, eye 10 m above ground, range 3 km
 %   v = sitetwin.viewshed(site, [lat1 lon1; lat2 lon2], 10, 5000)       several observers (the union is reported)
 %   v = sitetwin.viewshed(site, T, [10; 15], 5000)                      T: table with lat, lon; one height per observer
@@ -7,6 +9,7 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %   [v, site2] = sitetwin.viewshed(...)                                 site2 also has the layer visible_count
 %   v = sitetwin.viewshed(..., TargetHeight=2, Buildings=true, Curvature=false)
 %
+%   Description:
 %   A terrain cell (or route point) is visible from an observer if the straight line from the eye (ground + height) to the
 %   point (ground + TargetHeight) stays above the terrain, sampled every Step metres (default 15, half a DEM cell) with
 %   bilinear heights. With Buildings=true (needs site.buildings) it must also stay above ground + building height, on a
@@ -32,10 +35,26 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %    - Targets are points at TargetHeight above the ground at cell centres (30 m cells); a cell is a yes or no.
 %    - Building heights without a height tag are ASSUMED (see sitetwin.addBuildings); the result changes with them.
 %
+%   Inputs:
+%     site  site structure.
+%     observers  [lat lon] rows or a table with lat and lon.
+%     EyeHeightM  metres above ground, one value or one per observer (or the third positional argument).
+%     RangeM  metres, positive scalar: farthest distance looked at (or the fourth positional argument).
+%     TargetHeight  metres, default 0.
+%     Buildings  true or false, default false.
+%     Curvature  true (default); Refraction  0 to 0.5, default 0.13.
+%     Step  metres, default 15; BuildingStep  metres, default 5.
+%
+%   Outputs:
+%     v  structure: visible (logical grid), count, area_pct [%], area_in_range_pct [%], route_pct [%], route_in_range_pct [%], routeVisible, observers (table), unknown_pct, options, limits, note. [v, site2] also returns the site with the layer visible_count.
+%
 %   Example:
 %       c = [mean(site.terrain.lat) mean(site.terrain.lon)];
 %       v = sitetwin.viewshed(site, c, EyeHeightM=10, RangeM=1500);
 %       disp(v)
+%
+%   Limits:
+%     The terrain is a 30 m surface model: walls, fences, poles and small relief are not in it. Cells without height are unknown, never visible.
 %
 %   See also: sitetwin.view3d, sitetwin.addBuildings, sitetwin.length3d
 arguments

@@ -1,8 +1,11 @@
 function site = addStreams(site, opts)
 %ADDSTREAMS  Drainage lines COMPUTED from the terrain grid (not observed): where the water would run if it ran over the DEM.
+%
+%   Syntax:
 %   site = sitetwin.addStreams(site)                        channels draining at least 0.5 km2
 %   site = sitetwin.addStreams(site, Threshold=0.1)         Threshold: upstream area [km2] from which a cell is a channel
 %
+%   Description:
 %   Method (D8): depressions of the DEM are filled (imfill), every cell sends its water to the lowest of its 8 neighbours
 %   (steepest descent; flat ground is resolved by walking towards the cells that can drain), and the upstream area of
 %   every cell is the number of cells that drain through it times the cell area (flat local frame of sitetwin.layers).
@@ -25,9 +28,19 @@ function site = addStreams(site, opts)
 %      grid edge cuts the catchments). Small catchments next to the edge may be missing.
 %    - Nothing is known about whether the channel holds water.
 %
+%   Inputs:
+%     site  site structure.
+%     Threshold  square kilometres, default 0.5: upstream area above which a cell is a channel.
+%
+%   Outputs:
+%     site  the site with site.streams (lines, threshold_km2, cell_km2, nChannelCells, length_km, computed, method, note) and the layer upstream_area_km2 [km2].
+%
 %   Example:
 %       site = sitetwin.addStreams(site);
 %       disp(site.streams.nChannelCells)
+%
+%   Limits:
+%     Streams are computed from the 30 m terrain, not observed. Small and man-made channels can be missing or wrong. The threshold is not tuned to any place.
 %
 %   See also: sitetwin.addLandcover, sitetwin.view3d, sitetwin.layers
 arguments

@@ -1,5 +1,7 @@
 function site = addImagery(site, opts)
 %ADDIMAGERY  Download satellite imagery for a site and store it in site.imagery (so that save/load keep it).
+%
+%   Syntax:
 %   site = sitetwin.addImagery(site)                    open imagery (Sentinel-2 cloudless, CC BY 4.0)
 %   site = sitetwin.addImagery(site, Provider="sentinel2")   one recent cloud-free Sentinel-2 scene at 10 m (falls back to EOX)
 %   site = sitetwin.addImagery(site, File="ortho.tif", Attribution="Imagery: ...")   your own georeferenced image (option 2);
@@ -9,9 +11,26 @@ function site = addImagery(site, opts)
 %        (default "natural" = the picture as it is). ContrastLimits=[lo hi] fixes the limits for pictures that are compared. Picture only, no number changes.
 %   If the download fails a warning is given and site.imagery stays empty.
 %
+%   Inputs:
+%     site  site structure.
+%     Provider  "eox" (default), "sentinel2", "file" or "none".
+%     File  text, default "": your own georeferenced image (then Provider is "file").
+%     Attribution, Licence  text: credit and licence of your own file; printed on figures.
+%     MetresPerPixel  metres, default: 10 for the open providers.
+%     SharpenAmount  0 to 1, default 0.5: strength of the Sentinel-2 sharpening.
+%     Contrast  "natural" (default) or "strong": display contrast only, no number changes.
+%     ContrastLimits  [lo hi] luminance (0 to 1), default [] : fixed limits for "strong", so that pictures can be compared.
+%     CacheDir, Verbose: as for the other download functions.
+%
+%   Outputs:
+%     site  the site with site.imagery (rgb, bbox, provider, attribution, licence, mPerPixel, contrast, scene, ...). If the download fails, a warning is given and site.imagery stays empty.
+%
 %   Example:
 %       site = sitetwin.addImagery(site, Provider="eox");   % needs: internet
 %       f = sitetwin.view3d(site);
+%
+%   Limits:
+%     10 m per pixel for the open providers: no detail below that. Pictures from above are stretched on steep walls. Your own file must have a coordinate system and cover the site.
 %
 %   See also: sitetwin.imagery, sitetwin.view3d, sitetwin.viewer
 arguments

@@ -1,7 +1,10 @@
 function site = addLayer(site, name, opts)
 %ADDLAYER  Add your own layer (a measured or derived fact with a unit) on the terrain grid of a site.
+%
+%   Syntax:
 %   site = sitetwin.addLayer(site, "soil_moisture", Source=S, Unit="m3/m3")
 %
+%   Description:
 %   Source is one of
 %     struct(Z, lat, lon)      a regular grid (lat and lon vectors, either direction); resampled bilinearly to the
 %                              terrain grid; NaN outside the grid.
@@ -17,11 +20,27 @@ function site = addLayer(site, name, opts)
 %   The layer is stored as site.layers.(name) with fields name, unit, values, origin ("user"), description.
 %   Distances for points use the flat local frame of sitetwin.layers (111195 m per degree of latitude).
 %
+%   Inputs:
+%     site  site structure.
+%     name  text: name of the layer (letters, digits, underscores, starting with a letter).
+%     Source  a grid structure (Z, lat, lon), a GeoTIFF file name, or a CSV file name with columns lat, lon, value. Required.
+%     Unit  text, default "": unit of the values.
+%     Description  text, default "".
+%     MaxDistance  metres, default 1000: for point files, the farthest a cell may be from a point.
+%     Method  "nearest" (default) or "linear" for point files.
+%     Replace  true or false, default false: allow replacing a layer of the same name.
+%
+%   Outputs:
+%     site  the site with site.layers.<name>: name, unit, values (on the terrain grid, NaN where there is no value), origin, description.
+%
 %   Example:
 %       t = site.terrain;
 %       S = struct('Z', magic(3), 'lat', linspace(min(t.lat), max(t.lat), 3), 'lon', linspace(min(t.lon), max(t.lon), 3));
 %       site = sitetwin.addLayer(site, "my_value", Source=S, Unit="1");
 %       disp(site.layers.my_value.unit)
+%
+%   Limits:
+%     Grids are resampled bilinearly; the values outside your data are NaN. A GeoTIFF in a projected coordinate system is refused.
 %
 %   See also: sitetwin.layers, sitetwin.addZones, sitetwin.view3d
 arguments

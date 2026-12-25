@@ -1,8 +1,11 @@
 function t = terrain(region, opts)
 %TERRAIN  Height grid from Copernicus DEM GLO-30 tiles for a bounding box plus margin.
+%
+%   Syntax:
 %   t = sitetwin.terrain(b)                     b from sitetwin.boundary, or a vector [S W N E]
 %   t = sitetwin.terrain(b, MarginDeg=0.05, CacheDir="...")
 %
+%   Description:
 %   Any number of 1x1 degree tiles is downloaded (once; cached) and joined into one grid.
 %   N/S and E/W tile names are handled. Between 50 N and 50 S only, because beyond that the
 %   tiles have fewer columns; the function stops with a message there.
@@ -19,10 +22,24 @@ function t = terrain(region, opts)
 %   bbox of the grid [S W N E], aoi (requested area), margin [dLat dLon], tiles (names),
 %   nDownloaded, spacing_deg, cacheDir, attribution.
 %
+%   Inputs:
+%     region  boundary structure or [S W N E] in degrees.
+%     MarginDeg  degrees, default 0.05.
+%     RoadSearchM  metres, default 3000: the margin is at least this wide.
+%     CacheDir, BaseUrl, Timeout, Verbose: download settings.
+%     TerrainFile  text, default "": your own height grid (GeoTIFF, geographic coordinates, north up).
+%     TerrainAttribution  text: credit of your own file.
+%
+%   Outputs:
+%     t  structure: Z (single, metres, rows north to south), lat (column, descending), lon (row, ascending), bbox [S W N E], aoi, margin, tiles, nDownloaded, spacing_deg, cacheDir, attribution.
+%
 %   Example:
 %       b = sitetwin.boundary(Center=[24.94 45.99], Radius=3000);
 %       t = sitetwin.terrain(b);   % needs: internet
 %       surf(t.lon, t.lat, double(t.Z), EdgeColor="none")
+%
+%   Limits:
+%     Copernicus DEM GLO-30 is a surface model with 30 m cells and covers 50 degrees north to 50 degrees south here. Your own file must cover the area.
 %
 %   See also: sitetwin.boundary, sitetwin.layers, sitetwin.build
 arguments

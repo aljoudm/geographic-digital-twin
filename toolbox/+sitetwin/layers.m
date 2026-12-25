@@ -1,8 +1,11 @@
 function L = layers(terrain, roads, opts)
 %LAYERS  Built-in layers on the terrain grid: elevation, slope and distance to the nearest road.
+%
+%   Syntax:
 %   L = sitetwin.layers(terrain, roads)
 %   L = sitetwin.layers(terrain, roads, MaxRoadDistM=3000, Step=5)
 %
+%   Description:
 %   L is a struct; each field is one layer with the fields
 %     name, unit, values (same size as terrain.Z), origin ("derived"), description.
 %   Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only if there are roads).
@@ -21,9 +24,21 @@ function L = layers(terrain, roads, opts)
 %                road may exist outside, the value is an upper bound). MaxRoadDistM (default Inf = no cap) limits the value.
 %                If roads is empty or missing, the layer is not made (a warning is given if roads was passed).
 %
+%   Inputs:
+%     terrain  terrain structure (from sitetwin.terrain).
+%     roads  road structure from sitetwin.roads, default none.
+%     MaxRoadDistM  metres, default Inf: cap of the road distance.
+%     Step  default 5.
+%
+%   Outputs:
+%     L  structure with one field per layer: name, unit, values (same size as terrain.Z), origin, description. Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only with roads).
+%
 %   Example:
 %       L = sitetwin.layers(site.terrain, site.roads);
 %       disp(fieldnames(L))
+%
+%   Limits:
+%     Facts about the place: no weights, no scaling, no smoothing. The road distance is the distance to the nearest mapped road; a road that is not mapped is not counted.
 %
 %   See also: sitetwin.addLayer, sitetwin.route, sitetwin.roads
 arguments

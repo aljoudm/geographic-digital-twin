@@ -16,6 +16,7 @@ Versions and release dates are added by the owners when a release is made.
 - `sitetwin.load` reads site files of the earlier format (format 1) and renames the fields listed below. `sitetwin.save` writes format 2.
 
 ### Documentation
+- Help layout of every public function: Syntax, Description, Inputs, Outputs, Example, Limits, See also (tested by `tests/check_help.m`).
 - `README.md` is a short front page. The former long README is `docs/guide.md`. New: `docs/` how-to pages, concepts, data sources, validation, gallery, function reference (generated), `toolbox/doc/GettingStarted.mlx`.
 - Every public function has an Example and a See also line. `tests/check_help.m` runs every example that needs no internet.
 - Local `cogRead` reads `file:///` URLs directly (no curl).

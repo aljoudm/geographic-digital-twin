@@ -1,8 +1,11 @@
 function img = imagery(region, opts)
 %IMAGERY  Satellite image of a box, downloaded in tiles, stitched and cached. Never committed to the repository.
+%
+%   Syntax:
 %   img = sitetwin.imagery([S W N E])
 %   img = sitetwin.imagery(site.terrain, Provider="eox")
 %
+%   Description:
 %   Providers
 %     "eox"   Sentinel-2 cloudless by EOX IT Services GmbH, the 2016 mosaic (layer "s2cloudless"), 10 m per pixel,
 %             licence CC BY 4.0 (free to use, also commercially, with attribution). DEFAULT: it is the open choice.
@@ -33,9 +36,25 @@ function img = imagery(region, opts)
 %   Output: rgb (uint8, rows run north to south), bbox [S W N E], provider, attribution (string),
 %   licence (string), mPerPixel (nominal), available, fromCache.
 %
+%   Inputs:
+%     region  [S W N E] in degrees, or a terrain structure, or a boundary structure.
+%     Provider  "eox" (default), "sentinel2" or "file".
+%     File, Attribution, Licence  your own georeferenced image and its credit.
+%     MetresPerPixel  metres, default 10.
+%     MaxPixels  default 4096: largest side in pixels.
+%     MarginDeg  degrees, default 0.
+%     Contrast, ContrastLimits  display contrast, see addImagery.
+%     SceneDays, MaxWindowCloud, SharpenAmount, TileSize, Timeout, CacheDir, Verbose: settings of the Sentinel-2 chain and the download.
+%
+%   Outputs:
+%     img  structure: rgb (uint8, rows run north to south), bbox [S W N E], provider, attribution, licence, mPerPixel, available, fromCache, contrast, scene.
+%
 %   Example:
 %       img = sitetwin.imagery(site.terrain, Provider="eox");   % needs: internet
 %       imshow(img.rgb)
+%
+%   Limits:
+%     Pictures are cached and never stored in the repository. 10 m per pixel for the open providers.
 %
 %   See also: sitetwin.addImagery, sitetwin.terrain, sitetwin.view3d
 arguments

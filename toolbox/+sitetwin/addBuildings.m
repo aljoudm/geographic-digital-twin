@@ -1,9 +1,12 @@
 function site = addBuildings(site, opts)
 %ADDBUILDINGS  Building footprints from OpenStreetMap (Overpass), with a height for each: the height tag if there is one.
+%
+%   Syntax:
 %   site = sitetwin.addBuildings(site)                    footprints in the boundary box plus 500 m
 %   site = sitetwin.addBuildings(site, MarginM=1000, DefaultHeight=8)
 %   site = sitetwin.addBuildings(site, BuildingsFile="saved.json")    a saved Overpass answer instead of the internet
 %
+%   Description:
 %   Height of each building, in this order:
 %     "tag"                       the OSM height tag (a number, metres; "12", "12.5", "12 m" are read)
 %     "levels [ASSUMED 3 m/level]"   building:levels x LevelHeight (default 3 m): an ASSUMPTION
@@ -19,9 +22,24 @@ function site = addBuildings(site, opts)
 %   are not read. OpenStreetMap is incomplete in many places (in a desert it may hold no building at all).
 %   If the server cannot be reached a warning is given and the list is empty (available=false).
 %
+%   Inputs:
+%     site  site structure.
+%     MarginM  metres, default 500: how far beyond the boundary box buildings are read.
+%     DefaultHeight  metres, default 6: height used when a building has no height and no levels (assumed).
+%     LevelHeight  metres per level, default 3 (assumed).
+%     BuildingsFile  text, default "": a saved Overpass answer, so that nothing is downloaded.
+%     MaxAreaM2  square metres, default Inf: larger footprints are left out.
+%     CacheDir [text, default: sitetwin_cache in the temporary folder], Endpoints, MaxAttempts [count, 2], RetryPause [s, 3], Timeout [s, 60], UseCurl [true], Verbose [true]: download settings and messages.
+%
+%   Outputs:
+%     site  the site with site.buildings: footprints (id, lat, lon, height_m, height_source, kind), count, nTag, nLevels, nDefault, leftOut, attribution, note.
+%
 %   Example:
 %       site = sitetwin.addBuildings(site, MarginM=500);   % needs: internet
 %       disp(site.buildings.nTag)
+%
+%   Limits:
+%     Buildings that are mapped as multipolygon relations are not read. Assumed heights are marked as such. OpenStreetMap is made by volunteers and is not complete.
 %
 %   See also: sitetwin.addLines, sitetwin.viewshed, sitetwin.view3d
 arguments

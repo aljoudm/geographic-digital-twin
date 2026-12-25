@@ -1,8 +1,11 @@
 function site = addLandcover(site, opts)
 %ADDLANDCOVER  Land cover of the site from ESA WorldCover (10 m, 11 classes, open data, CC BY 4.0).
+%
+%   Syntax:
 %   site = sitetwin.addLandcover(site)                       downloads the 3 x 3 degree tile(s) (about 3 to 15 MB each, cached)
 %   site = sitetwin.addLandcover(site, File="tile.tif")      a WorldCover GeoTIFF you already have (no download); a list of files is allowed
 %
+%   Description:
 %   Source: ESA WorldCover 2021 v200, https://esa-worldcover.org, DOI 10.5281/zenodo.7254221. Licence CC BY 4.0 (checked on the
 %   Zenodo record of the dataset); the credit "(c) ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
 %   (2021) processed by ESA WorldCover consortium" is added to site.attribution and printed on figures and in the viewer.
@@ -19,9 +22,20 @@ function site = addLandcover(site, opts)
 %   accurate for bare/sparse ground, shrubland and in arid regions. "Built-up" means the class of the map, not a
 %   building survey. The 10 m pixels are not aligned with the 30 m DEM cells.
 %
+%   Inputs:
+%     site  site structure.
+%     File  text or list of texts, default: none: WorldCover GeoTIFF files that you already have (then nothing is downloaded).
+%     CacheDir [text], Verbose [true]: as for the other download functions.
+%
+%   Outputs:
+%     site  the site with site.landcover (codes of 10 m pixels, lat, lon, classes table with areas in km2 and percent, source, year, version, attribution) and the layer landcover_class.
+%
 %   Example:
 %       site = sitetwin.addLandcover(site);   % needs: internet
 %       disp(site.landcover.classes(:, ["name" "percent_in_boundary"]))
+%
+%   Limits:
+%     A classification made by a model (overall accuracy about 77 %); weaker for bare ground, shrubland and arid regions. "Built-up" is a map class, not a building survey. The layer is a class code: do not interpolate it.
 %
 %   See also: sitetwin.addStreams, sitetwin.view3d, sitetwin.layers
 arguments

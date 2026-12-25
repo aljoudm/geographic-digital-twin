@@ -1,9 +1,12 @@
 function out = viewer(site, opts)
 %VIEWER  Interactive 3D viewer of a site: one HTML page that works offline (double click it).
+%
+%   Syntax:
 %   out = sitetwin.viewer(site)                         opens it in a MATLAB window (uifigure + uihtml)
 %   out = sitetwin.viewer(site, Mode="browser")         opens it in the default web browser
 %   out = sitetwin.viewer(site, Mode="none", File="site.html")   only writes the page
 %
+%   Description:
 %   The page contains the terrain, the boundary, the roads, the layers and the image (satellite image if it was added
 %   with sitetwin.addImagery, else natural colours), plus a local copy of Three.js (MIT licence, see
 %   resources/viewer/LICENSE_three.txt). No internet is needed to view it.
@@ -37,8 +40,21 @@ function out = viewer(site, opts)
 %   one image pixel would cover more than 2 screen pixels (the panel then says the data ends there). Use addImagery(..., SharpenAmount=0.15) for little sharpening.
 %   Output: struct with file, bytes, mode, figure (the uifigure or []), grid and mesh sizes.
 %
+%   Inputs:
+%     site  site structure.
+%     Mode  "window" (default), "browser" or "none".
+%     File  text: where the page is written.
+%     Title, Theme, VerticalExaggeration, Imagery, Style, Tiles, MaxTileMB, MaxTexture, CoarseStride, DetailRadius, MaxLayerCells, Process: see the help text.
+%     Online, TileProvider, TileUrl, TileAttribution, MaxTileZoom  default off: outside tile providers with your own key; nothing is stored.
+%
+%   Outputs:
+%     out  structure: file, bytes, mode, figure (the window or []), grid and mesh sizes.
+%
 %   Example:
 %       out = sitetwin.viewer(site, Mode="none", File=fullfile(tempdir, "site.html"));
+%
+%   Limits:
+%     The page works offline (Three.js is included). Outside tile providers need the internet and their own terms.
 %
 %   See also: sitetwin.view3d, sitetwin.addImagery, sitetwin.export
 arguments

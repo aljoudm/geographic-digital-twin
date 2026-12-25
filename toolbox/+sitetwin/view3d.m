@@ -1,11 +1,14 @@
 function f = view3d(site, opts)
 %VIEW3D  3D view of a site. Style "realistic" (default): satellite image or natural colours draped on the terrain with
+%
+%   Syntax:
 %   hillshade, perspective camera, thin boundary and roads on the ground. Style "data": terrain coloured by a layer.
 %   f = sitetwin.view3d(site)                                    realistic (imagery if site.imagery exists)
 %   f = sitetwin.view3d(site, Theme="dark", VerticalExaggeration=2)
 %   f = sitetwin.view3d(site, Style="data", ColorBy="slope_deg")
 %   exportgraphics(f, "site.png", Resolution=200)
 %
+%   Description:
 %   Options (both styles): VerticalExaggeration (1; written on the figure when not 1), ShowRoads (true), Colormap,
 %   CLim, Title, View ([azimuth elevation]; the camera is on the side given by azimuth: 0 south, 90 east, 180 north,
 %   -90 west), Window (half-width in metres of the area shown), Visible, BoundaryColorBy ("" = plain line).
@@ -25,9 +28,30 @@ function f = view3d(site, opts)
 %   Rotate with the left mouse button, zoom with the wheel, move with the right button or the pan tool.
 %   The attribution of the data (and of the imagery) is printed on the figure.
 %
+%   Inputs:
+%     site  site structure.
+%     Style  "realistic" (default), "photo" or "data".
+%     Theme  "light" (default) or "dark".
+%     Imagery  "auto" (default), or an imagery structure.
+%     ColorBy  text: layer name for Style="data".
+%     VerticalExaggeration  default 1 (written on the figure when not 1).
+%     ShowRoads, ShowBoundary, ShowStreams, ShowBuildings, Landcover  true or false.
+%     Points, PointLabels  your own points [lat lon] and their labels.
+%     Note, Title  text printed on the figure.
+%     View [azimuth elevation] degrees, Window metres, Distance metres, FieldOfView degrees: camera.
+%     SunAzimuth, SunAltitude  degrees, default 300 and 30.
+%     Size  [width height] pixels, default [1200 800].
+%     Colormap, CLim, Haze, Visible: see the help text.
+%
+%   Outputs:
+%     f  figure handle. Credits are printed on the figure.
+%
 %   Example:
 %       f = sitetwin.view3d(site, Style="data", ColorBy="slope_deg");
 %       exportgraphics(f, fullfile(tempdir, "site.png"), Resolution=100);
+%
+%   Limits:
+%     30 m terrain: cliffs are smoothed. Pictures are stretched on steep walls. Assumed building heights are marked.
 %
 %   See also: sitetwin.viewer, sitetwin.addImagery, sitetwin.viewshed
 arguments

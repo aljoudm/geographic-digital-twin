@@ -1,9 +1,12 @@
 function site = build(opts)
 %BUILD  Build the geographic model of a place from its location.
+%
+%   Syntax:
 %   site = sitetwin.build(Center=[lat lon], Radius=3000)     circle of Radius metres
 %   site = sitetwin.build(Boundary="my_site.csv")             columns lat, lon (header optional)
 %   site = sitetwin.build(Boundary=ringNx2)
 %
+%   Description:
 %   Steps: boundary -> terrain (Copernicus GLO-30) -> roads (OpenStreetMap) -> layers -> route.
 %   Everything downloaded is cached in CacheDir (default: a folder in tempdir).
 %
@@ -23,9 +26,27 @@ function site = build(opts)
 %   site fields: boundary, terrain, roads, layers, zones (empty: zones are optional and not computed here),
 %   route (table), attribution, options.
 %
+%   Inputs:
+%     Center, Radius, NPoints  as for sitetwin.boundary: a circle ...
+%     Boundary  ... or your own boundary (file or matrix).
+%     MarginDeg  degrees, default 0.05: margin of the terrain around the boundary.
+%     RoadSearchM  metres, default 3000: roads are read this far outside the terrain.
+%     RoadClasses  "major" (default), "all" or a list of OpenStreetMap highway classes.
+%     RoadsFile  text, default "": a saved Overpass answer (no download).
+%     MaxRoadDistM  metres, default Inf: upper limit of the road distance layer.
+%     RouteStep  metres, default 20: spacing of the route points.
+%     TerrainOptions, RoadsOptions  cell arrays of name-value pairs for sitetwin.terrain and sitetwin.roads (for example your own TerrainFile).
+%     CacheDir, Verbose: as for the other download functions.
+%
+%   Outputs:
+%     site  structure: boundary, terrain, roads, layers (elevation_m [m], slope_deg [deg], road_dist_m [m]), zones (empty), route (table), attribution, options, provenance.
+%
 %   Example:
 %       site = sitetwin.build(Center=[24.94 45.99], Radius=3000);   % needs: internet
 %       f = sitetwin.view3d(site);
+%
+%   Limits:
+%     Needs the internet the first time (terrain tiles, roads) unless you give TerrainOptions with a file and RoadsFile. The first build can take minutes. Terrain between 50 degrees north and south only for the Copernicus tiles.
 %
 %   See also: sitetwin.boundary, sitetwin.terrain, sitetwin.save, sitetwin.view3d
 arguments

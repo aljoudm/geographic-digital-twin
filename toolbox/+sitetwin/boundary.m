@@ -1,9 +1,12 @@
 function b = boundary(opts)
 %BOUNDARY  Site boundary as a closed ring, with length and area.
+%
+%   Syntax:
 %   b = sitetwin.boundary(Boundary="site.csv")          CSV with columns lat, lon (header optional)
 %   b = sitetwin.boundary(Boundary=ringNx2)              matrix, columns [lat lon] in degrees
 %   b = sitetwin.boundary(Center=[lat lon], Radius=3000) circle of Radius metres (NPoints vertices)
 %
+%   Description:
 %   A CSV with a header may use the column names lat/latitude and lon/lng/longitude in any order.
 %   Without a header the first two columns are taken as lat, lon.
 %
@@ -14,9 +17,21 @@ function b = boundary(opts)
 %   Length and area follow the original method: haversine on a sphere of radius 6371008.8 m,
 %   and a local planar frame (111195 m per degree of latitude) for the planar length and area.
 %
+%   Inputs:
+%     Boundary  a CSV file name (columns lat, lon), or a matrix [lat lon] in degrees.
+%     Center  [lat lon] in degrees; with Radius.
+%     Radius  metres, 200000 at most: radius of a circle around Center.
+%     NPoints  integer, default 72, at least 8: corners of the circle.
+%
+%   Outputs:
+%     b  structure: ring (closed, N x 2 [lat lon], degrees), lat, lon, bbox [S W N E], centre, length_km, planar_length_km, area_km2, nVertices, kind ("polygon" or "circle").
+%
 %   Example:
 %       b = sitetwin.boundary(Center=[10 10], Radius=3000);
 %       fprintf("%.3f km, %.3f km2\n", b.length_km, b.area_km2);
+%
+%   Limits:
+%     An open ring is closed for you. A ring that crosses itself, has fewer than 3 corners, a missing value or coordinates out of range is refused with a message. Swapped latitude and longitude can only be detected when a value is out of range.
 %
 %   See also: sitetwin.build, sitetwin.terrain, sitetwin.export
 arguments

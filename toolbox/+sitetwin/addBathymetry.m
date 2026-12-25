@@ -1,8 +1,11 @@
 function site = addBathymetry(site, opts)
 %ADDBATHYMETRY  Optional: sea-floor depth from a bathymetry file YOU provide (GEBCO or ETOPO, NetCDF or GeoTIFF).
+%
+%   Syntax:
 %   site = sitetwin.addBathymetry(site, File="gebco_2023_n24_s23_w37_e39.nc", Attribution="<text required by the provider>")
 %   site = sitetwin.addBathymetry(site, File="ETOPO_2022_v1_15s_N30E030_surface.tif", Attribution="...", Datum="mean sea level")
 %
+%   Description:
 %   Nothing is downloaded. The library does not ship bathymetry; the file is yours, and so is the attribution text
 %   (GEBCO and ETOPO ask for credit; give the wording from the product page).
 %
@@ -28,8 +31,22 @@ function site = addBathymetry(site, opts)
 %   differ slightly and the join is approximate by that amount as well as by the different resolutions
 %   (30 m terrain, hundreds of metres for the bathymetry).
 %
+%   Inputs:
+%     site  site structure.
+%     File  text: GEBCO or ETOPO file (NetCDF or GeoTIFF) that you provide. Required.
+%     Attribution  text, default "": the credit the provider asks for; printed on figures.
+%     Datum  text, default "": vertical datum of the file, kept as a note.
+%     Variable  text, default "": name of the height variable in a NetCDF file.
+%     CoastBand  metres, default: two cells of the file: width of the band where the coast join is marked approximate.
+%
+%   Outputs:
+%     site  the site with site.bathymetry (file, cell_m, grid, datum, coastBand_m, attribution, seaFraction and approxFraction [0 to 1], coverage) and the layers seabed_depth_m [m], elevation_with_sea_m [m], bathymetry_file_m [m] and coast_join_approx [1].
+%
 %   Example:
 %       site = sitetwin.addBathymetry(site, File="gebco_tile.nc", Attribution="GEBCO Compilation Group (2023) GEBCO 2023 Grid");   % needs: your own bathymetry file
+%
+%   Limits:
+%     The library ships no bathymetry. Coarse files (about 400 m or 15 arc seconds) give a coarse coast. The join of terrain and bathymetry is marked approximate within CoastBand.
 %
 %   See also: sitetwin.view3d, sitetwin.addImagery, sitetwin.build
 arguments

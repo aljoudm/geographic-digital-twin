@@ -1,11 +1,14 @@
 function r = roads(region, opts)
 %ROADS  Roads inside a bounding box from OpenStreetMap (Overpass API), with a download cache.
+%
+%   Syntax:
 %   r = sitetwin.roads([S W N E])                    main roads only (default)
 %   r = sitetwin.roads(b, MarginDeg=0.05)               b from sitetwin.boundary; MarginDeg [deg] widens the box
 %   r = sitetwin.roads(bb, Classes="all")            every highway=* way
 %   r = sitetwin.roads(bb, Classes=["primary" "track"])
 %   r = sitetwin.roads(bb, RoadsFile="saved.json")   read a saved Overpass JSON instead of the internet
 %
+%   Description:
 %   Classes="major" (default) means motorway, trunk, primary, secondary, tertiary and their *_link ways.
 %   Ways that cross the box edge are returned whole (they are not clipped).
 %
@@ -21,9 +24,22 @@ function r = roads(region, opts)
 %   Output: ways (struct array with id, class, name, lat, lon), bbox, classes, available,
 %   fromCache, endpoint, attribution.
 %
+%   Inputs:
+%     region  [S W N E] in degrees, or a boundary or terrain structure.
+%     Classes  "major" (default), "all" or a list of highway classes.
+%     MarginDeg  degrees, default 0.
+%     RoadsFile  text, default "": a saved Overpass answer.
+%     CacheDir [text, default: sitetwin_cache in the temporary folder], Endpoints, MaxAttempts [count, 2], RetryPause [s, 3], Timeout [s, 60], UseCurl [true], Verbose [true]: download settings and messages.
+%
+%   Outputs:
+%     r  structure: ways (id, class, name, lat, lon), bbox, classes, available, fromCache, endpoint, dataDate (date of the OpenStreetMap data), attribution.
+%
 %   Example:
 %       r = sitetwin.roads(site.terrain.bbox);   % needs: internet
 %       disp(height(r.ways))
+%
+%   Limits:
+%     If no server answers, a warning is given and the road list is empty (available = false). OpenStreetMap is not complete.
 %
 %   See also: sitetwin.layers, sitetwin.addLines, sitetwin.build
 arguments

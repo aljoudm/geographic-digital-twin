@@ -1,9 +1,12 @@
 function T = route(boundary, terrain, layers, opts)
 %ROUTE  A line along the boundary, with distance along it and the layer values at every point.
+%
+%   Syntax:
 %   T = sitetwin.route(b, terrain, layers)              step 20 m
 %   T = sitetwin.route(b, terrain, layers, Step=10)
 %   writetable(T, "route.csv")
 %
+%   Description:
 %   The closed boundary ring is cut into points a fixed distance apart (default 20 m, linear in lat/lon),
 %   the first and last point are the same place. s_m is the distance along the line [m], measured with the
 %   haversine formula (sphere of radius 6371008.8 m); there is no slack factor, so the last s_m is the
@@ -18,9 +21,23 @@ function T = route(boundary, terrain, layers, opts)
 %   the DEM, so the true ground length is at least this large. Length3D=false leaves the column out.
 %   Units are in T.Properties.VariableUnits.
 %
+%   Inputs:
+%     boundary  boundary structure.
+%     terrain  terrain structure.
+%     layers  layer structure from sitetwin.layers.
+%     Step  metres, default 20.
+%     Closed  true (default): the ring is closed.
+%     Length3D  true (default): add the column s3d_m.
+%
+%   Outputs:
+%     T  table: one row per point with s_m [m, distance along the line], lat, lon [degrees], elev_m [m], slope_deg [deg], road_dist_m [m] (if there are roads), s3d_m [m] if requested, and zone after addZones.
+%
 %   Example:
 %       T = sitetwin.route(site.boundary, site.terrain, site.layers, Step=50);
 %       disp(T(1:3, :))
+%
+%   Limits:
+%     Distances use a sphere of radius 6371008.8 m. Layer values are sampled from a 30 m grid.
 %
 %   See also: sitetwin.boundary, sitetwin.length3d, sitetwin.layers
 arguments

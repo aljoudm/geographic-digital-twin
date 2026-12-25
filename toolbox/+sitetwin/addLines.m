@@ -1,9 +1,12 @@
 function site = addLines(site, opts)
 %ADDLINES  Lines from OpenStreetMap (railway, road or power line) in the area of the site, joined into one line.
+%
+%   Syntax:
 %   site = sitetwin.addLines(site, Type="railway")
 %   site = sitetwin.addLines(site, Type="railway", Name="Haramain", AsRoute=true)
 %   site = sitetwin.addLines(site, Type="powerline", LinesFile="saved.json")
 %
+%   Description:
 %   Type: "railway" (railway=rail; sidings, yards and spurs left out unless Service=true), "road" (main roads: motorway
 %   to tertiary and their links) or "powerline" (power=line). Name keeps only ways whose name, name:en, ref or operator
 %   contains the text (case ignored). The ways come from the Overpass API (a cache is used; LinesFile reads a saved
@@ -28,8 +31,28 @@ function site = addLines(site, opts)
 %   on_gap). The route is the LONGEST CHAIN only, unless BridgeGaps=true, which crosses the gaps with straight lines
 %   (flagged with on_gap). Parts of the line outside the terrain grid are cut off, and the warning says how much.
 %
+%   Inputs:
+%     site  site structure.
+%     Type  "railway", "road" or "powerline". Required.
+%     Name  text, default "": keep only ways whose name, reference or operator contains this text.
+%     Service  true or false, default false: include sidings and yards (railway).
+%     JoinTol  metres, default 3: ends closer than this are joined.
+%     GapMax  metres, default 2000: the longest gap that is reported as a gap.
+%     ParallelM  metres, default 300: parallel lines closer than this are treated as one.
+%     LinesFile  text, default "": a saved Overpass answer.
+%     AsRoute  true or false, default false: use the joined line as the route of the site.
+%     BridgeGaps  true or false, default false: close gaps by straight pieces.
+%     Step  metres, default 20: spacing of the route points.
+%     CacheDir [text, default: sitetwin_cache in the temporary folder], Endpoints, MaxAttempts [count, 2], RetryPause [s, 3], Timeout [s, 60], UseCurl [true], Verbose [true]: download settings and messages.
+%
+%   Outputs:
+%     site  the site with site.lines.<type>: ways, chains, joined line with its length, gaps, attribution. With AsRoute=true also site.route.
+%
 %   Example:
 %       site = sitetwin.addLines(site, Type="railway");   % needs: internet
+%
+%   Limits:
+%     OpenStreetMap is not complete; gaps are reported, never hidden. A joined line is only as good as the ways.
 %
 %   See also: sitetwin.roads, sitetwin.length3d, sitetwin.route
 arguments
