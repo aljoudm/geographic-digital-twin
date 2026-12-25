@@ -72,10 +72,18 @@ tl.OuterPosition = [0 0.09 1 0.91];                                             
 annotation(F2, 'textbox', [0.005 0.003 0.99 0.085], 'String', [cellstr(credit(Sx{1})); {'Blue dots: the 8 invented observation points.'}], 'EdgeColor', 'none', 'FontSize', 9, 'Interpreter', 'none', 'VerticalAlignment', 'bottom', 'FitBoxToText', 'off');
 title(tl, note + ": Layout A and Layout B on the same ground, same scale, north up", 'FontSize', 15, 'FontWeight', 'bold');
 exportgraphics(F2, fullfile(figDir, 'notional_layouts_side_by_side.png'), 'Resolution', 300);  close(F2);
+% paper version: the same two top views, same scale, north up, no text labels on the maps (only the north arrow letter and the scale bar), 300 dpi
+paperDir = fullfile(figDir, 'paper');  if ~isfolder(paperDir), mkdir(paperDir); end
+F3 = figure('Visible', 'off', 'Position', [20 20 2400 1250], 'Color', 'w');  tl3 = tiledlayout(F3, 1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
+for q = 1:2, ax = nexttile(tl3);  topView(Sx{q}, Cx{q}, save_obs{q}, names(q), note, ax, 0, hf, false);  title(ax, "Layout " + names(q), 'FontSize', 15); end
+tl3.OuterPosition = [0 0.09 1 0.91];
+annotation(F3, 'textbox', [0.005 0.003 0.99 0.085], 'String', [cellstr(credit(Sx{1})); {'Blue dots: the 8 invented observation points. Fictional facility on real terrain.'}], 'EdgeColor', 'none', 'FontSize', 9, 'Interpreter', 'none', 'VerticalAlignment', 'bottom', 'FitBoxToText', 'off');
+exportgraphics(F3, fullfile(paperDir, 'layouts_A_B_top.png'), 'Resolution', 300);  close(F3);
 for q = 1:2, view3dPic(Sx{q}, Cx{q}, names(q), note, fullfile(figDir, sprintf('notional_layout_%s_3d.png', names(q)))); end
 fprintf('pictures in %s\n', figDir);
 
-function topView(site, c, obs, nm, note, target, dpi, halfFixed)
+function topView(site, c, obs, nm, note, target, dpi, halfFixed, labels)
+if nargin < 9, labels = true; end                                  % labels = false: no text labels on the map (paper version)
 ky = 111195;  ring = site.boundary.ring;  lat0 = mean(ring(:,1));  lon0 = mean(ring(:,2));  kx = ky * cosd(lat0);
 xy = @(la, lo) [(lo - lon0) * kx, (la - lat0) * ky];
 if isgraphics(target), ax = target;  fg = [];
@@ -100,7 +108,7 @@ am = mean(c.access);  im_ = mean(c.inner);  fp = F(1,:);
 items = {gate, 'main gate'; am, 'access road'; im_, 'inner road'};
 ia_ = c.inner(2,:) - c.inner(1,:);  ia_ = ia_ / norm(ia_);
 placed = zeros(0, 4);
-for i = 1:size(items, 1)
+for i = 1:size(items, 1) * labels
     p = items{i, 1};  best = [];
     for r = [90 150 220 300 400]
         for a = 0:30:330

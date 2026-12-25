@@ -127,7 +127,8 @@ var VE=1;
 var half = D.half;                       // half-size of the boundary [m]
 
 // ---------- meshes (a fine one near the site, a coarse one for the rest, skirts hide the seam)
-var SK = 60;
+var SK = 20, ZMIN = Infinity;  for (var zi=0; zi<Zm.length; zi++){ var zv=Zm[zi]; if (isFinite(zv) && zv<ZMIN) ZMIN=zv; }   // the side faces go down to one flat level (lowest ground - 20 m): a plain block, not a thin skirt
+if (!isFinite(ZMIN)) ZMIN=0;
 function Mesh(iList,jList,skip,withSkirt){
   var na=iList.length, nb=jList.length, nv=na*nb, pos=[], hb=[], off=[], uv=[], uvL=[], idx=[], self=this;
   var ib=D.img, nxL=D.layerGrid.nx, nyL=D.layerGrid.ny, sL=D.layerGrid.stride;
@@ -147,7 +148,7 @@ function Mesh(iList,jList,skip,withSkirt){
   var side=[];                                         // triangles of the outer side faces: one plain colour (the image would only be stretched down the wall)
   function skirt(path,into){
     var base=pos.length/3, tg=into||idx;
-    for (var p=0;p<path.length;p++){ var v=path[p]; pos.push(pos[3*v],0,pos[3*v+2]); hb.push(hb[v]); off.push(-SK); uv.push(uv[2*v],uv[2*v+1]); uvL.push(uvL[2*v],uvL[2*v+1]); }
+    for (var p=0;p<path.length;p++){ var v=path[p]; pos.push(pos[3*v],0,pos[3*v+2]); hb.push(into?ZMIN:hb[v]); off.push(into?-SK:-60); uv.push(uv[2*v],uv[2*v+1]); uvL.push(uvL[2*v],uvL[2*v+1]); }
     for (p=0;p<path.length-1;p++){ var a0=path[p], a1=path[p+1], s0=base+p, s1=base+p+1; tg.push(a0,s0,a1, a1,s0,s1); }
   }
   if (withSkirt){
@@ -193,7 +194,7 @@ var coarse=new Mesh(range(0,nx-1,cs), range(0,ny-1,cs), function(a,b,c,d){ retur
 var meshes=[fine,coarse];
 var matBase=new THREE.MeshLambertMaterial({color:0xffffff, side:THREE.DoubleSide});
 var groupT=new THREE.Group(); scene.add(groupT);
-var matSide=new THREE.MeshLambertMaterial({color:C(0x9a9890), side:THREE.DoubleSide});   // side faces of the terrain block: plain grey
+var matSide=new THREE.MeshBasicMaterial({color:C(0x8c8a84), side:THREE.DoubleSide});   // side faces of the terrain block: plain grey
 var tFine=new THREE.Mesh(fine.g,[matBase,matSide]), tCoarse=new THREE.Mesh(coarse.g,[matBase,matSide]);
 groupT.add(tFine,tCoarse);
 var texImg=new THREE.TextureLoader().load('data:image/jpeg;base64,'+D.texture, function(){ matBase.needsUpdate=true; dirty=true; });
@@ -269,10 +270,12 @@ function fillRibbon(L,wpx,lift,mpp){
   for (var i=0;i<L.segs.length;i++){ var s=L.segs[i], ax=s[0], az=s[1], bx=s[3], bz=s[4], dxs=bx-ax, dzs=bz-az, len=Math.hypot(dxs,dzs)||1, nxs=-dzs/len*w, nzs=dxs/len*w;
     var ya=s[2]*VE+lift, yb=s[5]*VE+lift, o=12*i;
     // on a steep wall a ribbon whose width is the horizontal normal is seen edge-on from the side: turn it by 90 degrees (along the segment) when the camera looks along that normal
+    var px_=0, pz_=0;
     if (Math.abs(yb-ya) > 0.7*len){ var cx=camera.position.x-(ax+bx)/2, cz=camera.position.z-(az+bz)/2, cl=Math.hypot(cx,cz)||1;
-      if (Math.abs((cx*nxs+cz*nzs)/(cl*w))>0.7){ nxs=dxs/len*w; nzs=dzs/len*w; } }
-    p[o]=ax+nxs; p[o+1]=ya; p[o+2]=az+nzs;  p[o+3]=ax-nxs; p[o+4]=ya; p[o+5]=az-nzs;
-    p[o+6]=bx+nxs; p[o+7]=yb; p[o+8]=bz+nzs;  p[o+9]=bx-nxs; p[o+10]=yb; p[o+11]=bz-nzs; }
+      if (Math.abs((cx*nxs+cz*nzs)/(cl*w))>0.7){ nxs=dxs/len*w; nzs=dzs/len*w; }
+      px_=cx/cl*1.5*lift; pz_=cz/cl*1.5*lift; }                // on a wall a lift upwards does not clear the surface: move the ribbon towards the camera
+    p[o]=ax+nxs+px_; p[o+1]=ya; p[o+2]=az+nzs+pz_;  p[o+3]=ax-nxs+px_; p[o+4]=ya; p[o+5]=az-nzs+pz_;
+    p[o+6]=bx+nxs+px_; p[o+7]=yb; p[o+8]=bz+nzs+pz_;  p[o+9]=bx-nxs+px_; p[o+10]=yb; p[o+11]=bz-nzs+pz_; }
   L.g.attributes.position.needsUpdate=true;
 }
 function placeLines(){

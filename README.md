@@ -167,8 +167,10 @@ in the file; imagery is never exported. The tests write both formats and read th
 - `sitetwin.view3d(site, Style="photo")` and `sitetwin.viewer(site, Style="photo")`: a photograph look of the same data (very weak shading, because the picture already holds real shadows; sky, light haze, a 33 degree lens, a
   low aerial view, no lines or labels at the start, vertical scale 1). The camera stays far enough that one image pixel covers at most 2 screen pixels; closer than that the picture says on screen that the data ends there.
   For less sharpening of Sentinel-2 use `addImagery(site, Provider="sentinel2", SharpenAmount=0.15)`.
-- `examples/proof/`: option 2 proven on El Capitan (Yosemite, California) with free NAIP 0.6 m aerial imagery and the USGS 3DEP 1 m lidar terrain (both US Government data in the public domain; USGS asks for credit).
-  About 100 MB are downloaded once outside the repository; nothing is committed. The figure shows the same camera with option 1 and option 2.
+- `examples/proof/`: option 2 proven on Mount Mitchell, North Carolina (a natural mountain with trees) with free NAIP 0.6 m aerial imagery (taken 2022-09-21) and the USGS 3DEP 1 m lidar terrain
+  (collected 2017); both are US Government data in the public domain (USGS asks for credit). About 63 MB for the 2 km x 2 km box are downloaded once outside the repository; nothing is committed.
+  The figure (`ex_proof_figure_mitchell.m`) shows the same camera with option 1 and option 2. `ex_proof_option2.m` (El Capitan, California) is kept only as the example of the steep-wall limit;
+  `proof_candidates.m` measured the slope of the candidate places (rule: no military, radar or security site).
 - `examples/virtual_survey/`: five short scripts (question at the top, answer at the end, one 300 dpi figure each). `examples/streams_vs_osm.m`: computed streams against OpenStreetMap waterways, both directions.
 - `sitetwin.viewshed`: cells with no elevation are "unknown", never "visible", and are left out of the percentages. `sitetwin.export(..., Note=...)` keeps a label such as "fictional facility on real terrain" in the file;
   GeoJSON heights are metres above the EGM2008 geoid (Copernicus DEM), KML has no heights (clampToGround). `sitetwin.buildings(..., MaxAreaM2=...)` leaves out compounds drawn as one huge polygon.
@@ -185,12 +187,12 @@ Everything works by default with free, open data and no account or key. Your own
 | Licence | open licences, credit is printed on every picture (Sentinel-2, Copernicus DEM, OpenStreetMap ODbL, ESA WorldCover CC BY 4.0) | yours: you give the credit text and it is printed | the provider's terms and prices apply; these images are not saved in site files or exports |
 | Limits | smooth cliffs, coarse pixels | covers only the place of your files; clear errors if the place, the coordinate system or the coverage do not fit | off by default; without a key the page says what is missing and shows the open imagery |
 
-**Default image source.** The image is Sentinel-2 at 10 m. A call without `Provider` uses the EOX cloudless Sentinel-2 mosaic (made from 2016 data); `Provider="sentinel2"` fetches one recent Sentinel-2 scene instead (its date is printed in the credit), and every example and figure in this repository uses that recent scene.
+**Default image source.** The image is Sentinel-2 at 10 m. A call without `Provider` uses the EOX cloudless Sentinel-2 mosaic (made from 2016 data); `Provider="sentinel2"` fetches one recent Sentinel-2 scene instead (its date is printed in the credit), and the examples `ex_imagery_s2`, `ex_proof_option2`, `site_c/ex_notional_layouts` and `site_c/ex_site_c_new_outlines` and the saved sites behind the review pictures and `NUMBERS.md` use that recent scene. The examples `ex_surface`, `ex_tuwaiq` (unless `provider="sentinel2"` is set before running it), `ex_coast`, `site_c/ex_site_c` and `site_c/ex_site_c_outlines` use the EOX mosaic.
 
 What it cannot do:
 
 - 30 m terrain smooths cliffs: a vertical wall becomes a steep slope over one or two cells, so its height and steepness are wrong.
-- Satellites and aircraft look straight down: they do not see a cliff face. A picture taken from above is stretched on a steep wall by 1/cos(slope): 1.4 times at 45 degrees, 3.9 at 75 degrees, 11.5 at 85 degrees. Even with 0.5 m imagery and 1 m terrain (El Capitan, California: 0.6 m NAIP and 3DEP lidar) a granite wall shows stretched ground colour, and no blur or invented texture is added. Places with a 95th-percentile slope under 45 degrees look right.
+- Satellites and aircraft look straight down: they do not see a cliff face. A picture taken from above is stretched on a steep wall by 1/cos(slope): 1.4 times at 45 degrees, 3.9 at 75 degrees, 11.5 at 85 degrees. Even with 0.5 m imagery and 1 m terrain (El Capitan, California: 0.6 m NAIP and 3DEP lidar) a granite wall shows stretched ground colour, and no blur or invented texture is added. On a place whose 95th-percentile slope is under 45 degrees the stretching stays below 1.4 times on at least 95 % of the ground.
 - Buildings often have an assumed height (a warm colour marks them); OpenStreetMap only has a height where someone entered it.
 - Streams are computed from the terrain (flow over the surface), not observed; small or man-made channels can be missing or wrong.
 - Road data can be incomplete: OpenStreetMap is made by volunteers and some roads and tracks are missing.
@@ -219,7 +221,7 @@ The same text is in the viewer under the button "About the data" (it is read fro
 | Terrain | Copernicus DEM GLO-30, AWS Open Data | free, keep the Copernicus attribution (printed on every figure) |
 | Roads | OpenStreetMap contributors | ODbL, keep the attribution |
 | Imagery (what a call without `Provider` gives) | Sentinel-2 cloudless 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 | CC BY 4.0 |
-| Imagery (used in every example and figure, `Provider="sentinel2"`) | One Sentinel-2 L2A scene (bands B04, B03, B02) read from the AWS Open Data archive through the Earth Search catalogue; the scene date is printed in the credit: "Contains modified Copernicus Sentinel data <year>" | free, full and open (Sentinel Data Legal Notice) |
+| Imagery (`Provider="sentinel2"`: the recent scene, used where the default image source paragraph says so) | One Sentinel-2 L2A scene (bands B04, B03, B02) read from the AWS Open Data archive through the Earth Search catalogue; the scene date is printed in the credit: "Contains modified Copernicus Sentinel data <year>" | free, full and open (Sentinel Data Legal Notice) |
 | Imagery (optional, own key, browser only) | Online viewer tile providers, for example Esri with the user's own key | the provider's terms and prices apply; not stored in site files |
 | Viewer | Three.js r147 | MIT (`resources/viewer/LICENSE_three.txt`) |
 
