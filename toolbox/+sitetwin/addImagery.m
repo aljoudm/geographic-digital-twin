@@ -8,6 +8,12 @@ function site = addImagery(site, opts)
 %   site = sitetwin.addImagery(site, Contrast="strong")   display contrast: luminance stretched between its 1st and 99th percentile, colour ratios kept
 %        (default "natural" = the picture as it is). ContrastLimits=[lo hi] fixes the limits for pictures that are compared. Picture only, no number changes.
 %   If the download fails a warning is given and site.imagery stays empty.
+%
+%   Example:
+%       site = sitetwin.addImagery(site, Provider="eox");   % needs: internet
+%       f = sitetwin.view3d(site);
+%
+%   See also: sitetwin.imagery, sitetwin.view3d, sitetwin.viewer
 arguments
     site (1,1) struct
     opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "sentinel2" "none" "file"])} = "eox"

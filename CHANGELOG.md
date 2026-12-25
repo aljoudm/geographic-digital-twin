@@ -15,6 +15,11 @@ Versions and release dates are added by the owners when a release is made.
 - `EyeHeightM=` and `RangeM=` for `sitetwin.viewshed` (the positional arguments still work).
 - `sitetwin.load` reads site files of the earlier format (format 1) and renames the fields listed below. `sitetwin.save` writes format 2.
 
+### Documentation
+- `README.md` is a short front page. The former long README is `docs/guide.md`. New: `docs/` how-to pages, concepts, data sources, validation, gallery, function reference (generated), `toolbox/doc/GettingStarted.mlx`.
+- Every public function has an Example and a See also line. `tests/check_help.m` runs every example that needs no internet.
+- Local `cogRead` reads `file:///` URLs directly (no curl).
+
 ### Structure
 - Folders follow the MATLAB toolbox guide: `toolbox/` (everything that is shipped: `+sitetwin`, `resources`, `examples`), `tests/`, `docs/`, `images/`, `buildUtilities/`, `buildfile.m`, `license.txt`, project file `geographicDigitalTwin.prj`.
 - Scripts that are not user examples moved to `studies/` (comparison with the original code, proof on Mount Mitchell, paper figures, the fictional site, the survey questions, the sample boundary).

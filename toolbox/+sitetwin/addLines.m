@@ -27,6 +27,11 @@ function site = addLines(site, opts)
 %   AsRoute=true makes the line the route of the site (open line, Step metres apart, with the layer values and the column
 %   on_gap). The route is the LONGEST CHAIN only, unless BridgeGaps=true, which crosses the gaps with straight lines
 %   (flagged with on_gap). Parts of the line outside the terrain grid are cut off, and the warning says how much.
+%
+%   Example:
+%       site = sitetwin.addLines(site, Type="railway");   % needs: internet
+%
+%   See also: sitetwin.roads, sitetwin.length3d, sitetwin.route
 arguments
     site (1,1) struct
     opts.Type (1,1) string {mustBeMember(opts.Type, ["railway" "road" "powerline"])}

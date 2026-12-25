@@ -21,6 +21,12 @@ function info = export(site, file, opts)
 %   heights). KML files carry NO heights: every geometry is clampToGround (drawn on the ground of the viewer's own terrain). Both files say so in their
 %   description. Note="text" is written into the name, the description and every feature of both formats (for example "fictional facility on real terrain"). The attribution of the data is stored in the file
 %   (GeoJSON member "attribution", KML document description). Not exported: imagery (never), layers and grids.
+%
+%   Example:
+%       sitetwin.export(site, fullfile(tempdir, "site.geojson"), Overwrite=true);
+%       sitetwin.export(site, fullfile(tempdir, "site.kml"), Overwrite=true);
+%
+%   See also: sitetwin.save, sitetwin.length3d, sitetwin.addZones
 arguments
     site (1,1) struct
     file (1,1) string

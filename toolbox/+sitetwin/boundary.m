@@ -13,6 +13,12 @@ function b = boundary(opts)
 %
 %   Length and area follow the original method: haversine on a sphere of radius 6371008.8 m,
 %   and a local planar frame (111195 m per degree of latitude) for the planar length and area.
+%
+%   Example:
+%       b = sitetwin.boundary(Center=[10 10], Radius=3000);
+%       fprintf("%.3f km, %.3f km2\n", b.length_km, b.area_km2);
+%
+%   See also: sitetwin.build, sitetwin.terrain, sitetwin.export
 arguments
     opts.Boundary = []
     opts.Center (1,:) double = []

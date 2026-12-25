@@ -16,6 +16,14 @@ function site = addLayer(site, name, opts)
 %
 %   The layer is stored as site.layers.(name) with fields name, unit, values, origin ("user"), description.
 %   Distances for points use the flat local frame of sitetwin.layers (111195 m per degree of latitude).
+%
+%   Example:
+%       t = site.terrain;
+%       S = struct('Z', magic(3), 'lat', linspace(min(t.lat), max(t.lat), 3), 'lon', linspace(min(t.lon), max(t.lon), 3));
+%       site = sitetwin.addLayer(site, "my_value", Source=S, Unit="1");
+%       disp(site.layers.my_value.unit)
+%
+%   See also: sitetwin.layers, sitetwin.addZones, sitetwin.view3d
 arguments
     site (1,1) struct
     name (1,1) string

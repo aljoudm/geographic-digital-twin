@@ -22,6 +22,12 @@ function site = build(opts)
 %
 %   site fields: boundary, terrain, roads, layers, zones (empty: zones are optional and not computed here),
 %   route (table), attribution, options.
+%
+%   Example:
+%       site = sitetwin.build(Center=[24.94 45.99], Radius=3000);   % needs: internet
+%       f = sitetwin.view3d(site);
+%
+%   See also: sitetwin.boundary, sitetwin.terrain, sitetwin.save, sitetwin.view3d
 arguments
     opts.Boundary = []
     opts.Center (1,:) double = []

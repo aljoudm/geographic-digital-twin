@@ -7,7 +7,7 @@ function info = about()
 %   Example:
 %       sitetwin.about
 %
-%   See also sitetwin.build.
+%   See also: sitetwin.build, sitetwin.save.
 f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'Contents.m');
 txt = splitlines(string(fileread(f)));
 name = strtrim(extractAfter(txt(1), "%"));

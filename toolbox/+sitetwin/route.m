@@ -17,6 +17,12 @@ function T = route(boundary, terrain, layers, opts)
 %   points. s_m is NOT changed. s3d_m >= s_m. It is the length on the 30 m DEM surface: real ground has more relief than
 %   the DEM, so the true ground length is at least this large. Length3D=false leaves the column out.
 %   Units are in T.Properties.VariableUnits.
+%
+%   Example:
+%       T = sitetwin.route(site.boundary, site.terrain, site.layers, Step=50);
+%       disp(T(1:3, :))
+%
+%   See also: sitetwin.boundary, sitetwin.length3d, sitetwin.layers
 arguments
     boundary (1,1) struct
     terrain (1,1) struct

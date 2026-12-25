@@ -13,6 +13,12 @@ function r = length3d(site, line, opts)
 %   map length), s_m, s3d_m, elev_m (profile at the pieces), step_m, pointsOutsideGrid, limit (text).
 %   LIMIT: the DEM is a 30 m grid (a surface model): relief smaller than the grid is smoothed, so the true length over the
 %   real ground is at least length3d_m (a lower bound). A steep cliff face is a gentle slope in the grid.
+%
+%   Example:
+%       r = sitetwin.length3d(site);
+%       fprintf("map %.1f m, over the ground %.1f m\n", r.map_length_m, r.length3d_m);
+%
+%   See also: sitetwin.route, sitetwin.boundary, sitetwin.viewshed
 arguments
     site (1,1) struct
     line = "boundary"

@@ -24,6 +24,12 @@ function site = addStreams(site, opts)
 %    - Water that comes from outside the grid is not counted: upstream areas near the edge are too small (the
 %      grid edge cuts the catchments). Small catchments next to the edge may be missing.
 %    - Nothing is known about whether the channel holds water.
+%
+%   Example:
+%       site = sitetwin.addStreams(site);
+%       disp(site.streams.nChannelCells)
+%
+%   See also: sitetwin.addLandcover, sitetwin.view3d, sitetwin.layers
 arguments
     site (1,1) struct
     opts.Threshold (1,1) double {mustBePositive} = 0.5

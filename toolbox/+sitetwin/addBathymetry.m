@@ -27,6 +27,11 @@ function site = addBathymetry(site, opts)
 %   EGM2008 geoid; the sea-floor heights are relative to the datum of your file (normally mean sea level), so the two
 %   differ slightly and the join is approximate by that amount as well as by the different resolutions
 %   (30 m terrain, hundreds of metres for the bathymetry).
+%
+%   Example:
+%       site = sitetwin.addBathymetry(site, File="gebco_tile.nc", Attribution="GEBCO Compilation Group (2023) GEBCO 2023 Grid");   % needs: your own bathymetry file
+%
+%   See also: sitetwin.view3d, sitetwin.addImagery, sitetwin.build
 arguments
     site (1,1) struct
     opts.File (1,1) string

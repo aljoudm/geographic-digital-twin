@@ -18,6 +18,12 @@ function site = addLandcover(site, opts)
 %   overall accuracy is about 77 %% (about 74 %% for the 2020 version, see the product validation report) and it is less
 %   accurate for bare/sparse ground, shrubland and in arid regions. "Built-up" means the class of the map, not a
 %   building survey. The 10 m pixels are not aligned with the 30 m DEM cells.
+%
+%   Example:
+%       site = sitetwin.addLandcover(site);   % needs: internet
+%       disp(site.landcover.classes(:, ["name" "percent_in_boundary"]))
+%
+%   See also: sitetwin.addStreams, sitetwin.view3d, sitetwin.layers
 arguments
     site (1,1) struct
     opts.File (1,:) string = string.empty

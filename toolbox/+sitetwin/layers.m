@@ -20,6 +20,12 @@ function L = layers(terrain, roads, opts)
 %                true where the value is larger than the distance to the edge of the searched road area (a closer
 %                road may exist outside, the value is an upper bound). MaxRoadDistM (default Inf = no cap) limits the value.
 %                If roads is empty or missing, the layer is not made (a warning is given if roads was passed).
+%
+%   Example:
+%       L = sitetwin.layers(site.terrain, site.roads);
+%       disp(fieldnames(L))
+%
+%   See also: sitetwin.addLayer, sitetwin.route, sitetwin.roads
 arguments
     terrain (1,1) struct
     roads = []

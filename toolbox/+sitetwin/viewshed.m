@@ -31,6 +31,13 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %      with Buildings=true those are counted twice. The result is a map of large-scale blocking, not a survey.
 %    - Targets are points at TargetHeight above the ground at cell centres (30 m cells); a cell is a yes or no.
 %    - Building heights without a height tag are ASSUMED (see sitetwin.addBuildings); the result changes with them.
+%
+%   Example:
+%       c = [mean(site.terrain.lat) mean(site.terrain.lon)];
+%       v = sitetwin.viewshed(site, c, EyeHeightM=10, RangeM=1500);
+%       disp(v)
+%
+%   See also: sitetwin.view3d, sitetwin.addBuildings, sitetwin.length3d
 arguments
     site (1,1) struct
     observers

@@ -18,6 +18,12 @@ function site = addBuildings(site, opts)
 %   buildings mapped as multipolygon relations (large or complex ones) are NOT included, and parts (building:part)
 %   are not read. OpenStreetMap is incomplete in many places (in a desert it may hold no building at all).
 %   If the server cannot be reached a warning is given and the list is empty (available=false).
+%
+%   Example:
+%       site = sitetwin.addBuildings(site, MarginM=500);   % needs: internet
+%       disp(site.buildings.nTag)
+%
+%   See also: sitetwin.addLines, sitetwin.viewshed, sitetwin.view3d
 arguments
     site (1,1) struct
     opts.MarginM (1,1) double {mustBeNonnegative} = 500

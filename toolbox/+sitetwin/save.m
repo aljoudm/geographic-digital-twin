@@ -3,6 +3,12 @@ function file = save(site, file)
 %   sitetwin.save(site, "mysite.mat")  and later, with no internet:  site = sitetwin.load("mysite.mat")
 %   The file holds the downloaded data of OpenStreetMap and Copernicus DEM (and imagery if it was added with
 %   sitetwin.addImagery), so keep the attributions with it. Imagery must never be committed to a public repository.
+%
+%   Example:
+%       f = fullfile(tempdir, "mysite.mat");
+%       sitetwin.save(site, f);
+%
+%   See also: sitetwin.load, sitetwin.export
 arguments
     site (1,1) struct
     file (1,1) string

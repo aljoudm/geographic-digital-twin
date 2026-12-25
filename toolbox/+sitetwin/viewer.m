@@ -36,6 +36,11 @@ function out = viewer(site, opts)
 %   (about 40 mm), a low aerial start view, boundary, roads and streams switched off at the start (the tick boxes bring them back), and zoom stops when
 %   one image pixel would cover more than 2 screen pixels (the panel then says the data ends there). Use addImagery(..., SharpenAmount=0.15) for little sharpening.
 %   Output: struct with file, bytes, mode, figure (the uifigure or []), grid and mesh sizes.
+%
+%   Example:
+%       out = sitetwin.viewer(site, Mode="none", File=fullfile(tempdir, "site.html"));
+%
+%   See also: sitetwin.view3d, sitetwin.addImagery, sitetwin.export
 arguments
     site (1,1) struct
     opts.Mode (1,1) string {mustBeMember(opts.Mode, ["window" "browser" "none"])} = "window"
@@ -333,7 +338,7 @@ fwrite(fid, txt, 'char');
 end
 
 function h = aboutHtml_()
-% resources/about_data.md as simple HTML (paragraphs, one table, bullets); the same text is in the README
+% resources/about_data.md as simple HTML (paragraphs, one table, bullets); the same text is in docs/guide.md
 f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'about_data.md');
 L = splitlines(string(fileread(f)));  h = "";  inList = false;  inTab = false;
 esc = @(t) replace(replace(replace(string(t), "&", "&amp;"), "<", "&lt;"), ">", "&gt;");

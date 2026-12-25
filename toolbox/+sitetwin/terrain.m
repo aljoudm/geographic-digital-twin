@@ -18,6 +18,13 @@ function t = terrain(region, opts)
 %   Output: Z (single, rows north to south), lat (column, descending), lon (row, ascending),
 %   bbox of the grid [S W N E], aoi (requested area), margin [dLat dLon], tiles (names),
 %   nDownloaded, spacing_deg, cacheDir, attribution.
+%
+%   Example:
+%       b = sitetwin.boundary(Center=[24.94 45.99], Radius=3000);
+%       t = sitetwin.terrain(b);   % needs: internet
+%       surf(t.lon, t.lat, double(t.Z), EdgeColor="none")
+%
+%   See also: sitetwin.boundary, sitetwin.layers, sitetwin.build
 arguments
     region
     opts.MarginDeg (1,1) double {mustBeNonnegative} = 0.05

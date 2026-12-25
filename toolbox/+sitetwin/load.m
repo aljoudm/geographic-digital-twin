@@ -2,6 +2,13 @@ function site = load(file)
 %LOAD  Open a site kept with sitetwin.save. Needs no internet.
 %   site = sitetwin.load("mysite.mat")
 %   Files written by earlier versions (format 1) are read too; a few field names are renamed on loading (see CHANGELOG.md).
+%
+%   Example:
+%       f = fullfile(tempdir, "mysite.mat");
+%       sitetwin.save(site, f);
+%       site2 = sitetwin.load(f);
+%
+%   See also: sitetwin.save, sitetwin.build
 arguments
     file (1,1) string
 end

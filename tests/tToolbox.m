@@ -43,6 +43,7 @@ function testSiteCOutlines(tc),       runCheck(tc, @check_site_c_outlines); end
 function testSiteCNewOutlines(tc),    runCheck(tc, @check_site_c_new_outlines); end
 function testContrast(tc),            runCheck(tc, @check_contrast); end
 function testAudit(tc),               runCheck(tc, @check_audit); end
+function testHelp(tc),                runCheck(tc, @check_help); end
 
 function runCheck(tc, fh)
 rows = fh();

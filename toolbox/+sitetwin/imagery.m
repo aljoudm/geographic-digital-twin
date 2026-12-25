@@ -32,6 +32,12 @@ function img = imagery(region, opts)
 %
 %   Output: rgb (uint8, rows run north to south), bbox [S W N E], provider, attribution (string),
 %   licence (string), mPerPixel (nominal), available, fromCache.
+%
+%   Example:
+%       img = sitetwin.imagery(site.terrain, Provider="eox");   % needs: internet
+%       imshow(img.rgb)
+%
+%   See also: sitetwin.addImagery, sitetwin.terrain, sitetwin.view3d
 arguments
     region
     opts.Provider (1,1) string {mustBeMember(opts.Provider, ["eox" "sentinel2" "file"])} = "eox"

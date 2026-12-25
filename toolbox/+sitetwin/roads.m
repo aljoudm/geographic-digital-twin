@@ -20,6 +20,12 @@ function r = roads(region, opts)
 %
 %   Output: ways (struct array with id, class, name, lat, lon), bbox, classes, available,
 %   fromCache, endpoint, attribution.
+%
+%   Example:
+%       r = sitetwin.roads(site.terrain.bbox);   % needs: internet
+%       disp(height(r.ways))
+%
+%   See also: sitetwin.layers, sitetwin.addLines, sitetwin.build
 arguments
     region
     opts.Classes (1,:) string = "major"

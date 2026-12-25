@@ -19,6 +19,12 @@ function site = addZones(site, opts)
 %
 %   site.zones: cells (table: id, lat, lon, length_m, score, zone), k, centres, thresholds, params, pieces (struct with
 %   the cell id of every boundary piece), squares. If a route exists, it gets a column "zone" (nearest boundary piece).
+%
+%   Example:
+%       site = sitetwin.addZones(site, Layers="slope_deg", K=3);
+%       disp(site.zones.k)
+%
+%   See also: sitetwin.addLayer, sitetwin.layers, sitetwin.export
 arguments
     site (1,1) struct
     opts.Layers (1,:) string = string.empty

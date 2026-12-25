@@ -24,6 +24,12 @@ function f = view3d(site, opts)
 %   Style "data": ColorBy defaults to "elevation_m"; axes are metres east and north of the middle of the grid.
 %   Rotate with the left mouse button, zoom with the wheel, move with the right button or the pan tool.
 %   The attribution of the data (and of the imagery) is printed on the figure.
+%
+%   Example:
+%       f = sitetwin.view3d(site, Style="data", ColorBy="slope_deg");
+%       exportgraphics(f, fullfile(tempdir, "site.png"), Resolution=100);
+%
+%   See also: sitetwin.viewer, sitetwin.addImagery, sitetwin.viewshed
 arguments
     site (1,1) struct
     opts.Style (1,1) string {mustBeMember(opts.Style, ["realistic" "photo" "data"])} = "realistic"
