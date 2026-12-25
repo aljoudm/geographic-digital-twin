@@ -52,3 +52,16 @@ The same text is in the viewer under the button "About the data" (it is read fro
 - OpenStreetMap servers (Overpass) are sometimes busy; the library retries, then builds the site without roads and
   warns. `RoadsFile` loads a saved Overpass answer for offline use.
 
+
+## The three pictures in `images/`
+
+`images/tuwaiq_cliff.jpg`, `images/red_sea_coast.jpg` and `images/fictional_layout.jpg` are finished pictures (below 300 KB each) made only from Sentinel-2 (a recent scene, not a mosaic of another provider) and Copernicus DEM GLO-30, with the layout, fence, roads and buildings of the third picture invented. The full credit is printed on each picture. Roads, where drawn, are OpenStreetMap (ODbL); no raw tiles and no data files are stored. The script is `studies/readme_pictures.m`.
+
+Terms checked (the texts of the two documents were read on 2026-12-26):
+
+- **Copernicus DEM GLO-30**, "Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open" (https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf). Article 4 grants worldwide, free rights of "reproduction", "distribution", "communication to the General Public" and "adaptation, modification and combination with other data and information". Article 6 asks for the notice "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved", the form "produced using Copernicus WorldDEM-30 ..." for modified data, and the sentence "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30". The three pictures carry the first notice, and this page carries the disclaimer. A picture rendered from the heights is a modified use, so the notice in the pictures should be read together with this page.
+- **Sentinel-2**, "Legal notice on the use of Copernicus Sentinel Data and Service Information" (https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice). Users have "free, full and open access", including reproduction, distribution, communication to the public and adaptation. The notice for modified data is "Contain(s) modified Copernicus Sentinel data [year]"; the pictures print "Contains modified Copernicus Sentinel data 2026".
+
+Disclaimer required by the DEM licence: The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. The same holds for the Sentinel data: they are provided without any express or implied warranty.
+
+No picture in the repository comes from Esri, EOX or any other provider.

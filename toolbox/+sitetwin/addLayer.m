@@ -162,7 +162,7 @@ else
         V = Fi(gx, gy);
         src = sprintf('points CSV %s (%d points, linear)', fileNameOnly(f), nnz(ok));
     else
-        [ix, dd] = knnsearch([px py], [gx(:) gy(:)]);
+        [ix, dd] = sitetwin.internal.nearestPoint([px py], [gx(:) gy(:)]);
         V = pv(ix);  V(dd > opts.MaxDistance) = NaN;  V = reshape(V, size(LA));
         src = sprintf('points CSV %s (%d points, nearest within %g m)', fileNameOnly(f), nnz(ok), opts.MaxDistance);
     end

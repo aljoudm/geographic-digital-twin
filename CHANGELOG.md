@@ -73,3 +73,7 @@ Error identifiers now have the form `sitetwin:<function>:<problem>`. A public fu
 ### Checked, not changed
 - No file in `+sitetwin/+internal` is unused: every function is called from the library (call graph and text search over the repository). Nothing was deleted.
 - Table columns, layer names and the data inside the files are unchanged. The numbers in `NUMBERS.md` were recomputed and are the same.
+
+- Statistics and Machine Learning Toolbox is no longer needed except for `addZones` (k-means): `prctile`, `knnsearch` and `rangesearch` are replaced by base MATLAB (`sitetwin.internal.percentile`, `nearestPoint`, `withinRange`), checked against the originals by `tests/check_nostats.m` (identical to 1e-12). Because of this the code count of the Sudair comparison changed from 1087 lines in 26 files to 1123 lines in 28 files; no result changed.
+- `sitetwin.demo`: an artificial site made by code, for the first result without internet.
+- Three small pictures of real places in `images/` (Sentinel-2 and Copernicus DEM only; terms in docs/data_sources.md).

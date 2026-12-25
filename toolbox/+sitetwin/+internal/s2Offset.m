@@ -5,7 +5,7 @@ function dec = s2Offset(DN, flag, listed)
 %   (reflectance 0 + 0.1); where it is applied they go far below 1000. Rule: p0.1 of the non-zero values in the three bands below 900 = applied.
 %   If flag and pixels disagree the pixels win and a warning is given. Offset used: 0 when applied, the listed offset when not.
 v = double(DN(DN > 0));  if isempty(v), v = 0; end
-v = v(1:max(1, floor(numel(v) / 2e6)):end);  p = prctile(v, 0.1);
+v = v(1:max(1, floor(numel(v) / 2e6)):end);  p = sitetwin.internal.percentile(v, 0.1);
 byPix = p < 900;  dec = struct('applied', byPix, 'flag', flag, 'p01_dn', p, 'disagree', false, 'source', "pixels");
 if ~isnan(flag) && logical(flag) ~= byPix
     dec.disagree = true;

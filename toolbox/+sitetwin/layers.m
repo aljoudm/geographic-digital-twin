@@ -111,6 +111,6 @@ if isempty(P)
     if isinf(maxDist), D(:) = Inf; end
     return
 end
-[~, d] = knnsearch(P, Q);
+[~, d] = sitetwin.internal.nearestPoint(P, Q);
 D = min(reshape(d, size(LO)), maxDist);
 end

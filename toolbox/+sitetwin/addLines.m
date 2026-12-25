@@ -300,7 +300,7 @@ end
 function id = clusterPoints(P, tol)
 % points closer than tol (metres, flat frame) share a node id (single linkage)
 n = size(P, 1);  id = (1:n)';
-[ix, dd] = rangesearch(P, P, tol);
+ix = sitetwin.internal.withinRange(P, tol);
 for i = 1:n
     for j = ix{i}
         a = find1(id, i);  b = find1(id, j);
@@ -319,7 +319,7 @@ end
 function tf = isParallel(ch, lineLat, lineLon, kx, ky, tol)
 % true when more than half of the chain lies within tol metres of the line (sampled every ~50 m)
 sa = densify(lineLat, lineLon, kx, ky);  sb = densify(ch.lat, ch.lon, kx, ky);
-[~, d] = knnsearch(sa, sb);
+[~, d] = sitetwin.internal.nearestPoint(sa, sb);
 tf = mean(d <= tol) > 0.5;
 end
 

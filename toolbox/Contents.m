@@ -4,6 +4,7 @@
 % Turns a location (centre and radius, or your own boundary) into a simulation-ready geographic model.
 %
 % Build and save
+%   sitetwin.demo          - an artificial site made by code (no internet, not a real place)
 %   sitetwin.build         - terrain, boundary, roads and layers for a place
 %   sitetwin.save          - write a site to a MAT file
 %   sitetwin.load          - read a site from a MAT file

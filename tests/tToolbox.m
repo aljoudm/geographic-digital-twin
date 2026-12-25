@@ -44,6 +44,7 @@ function testSiteCNewOutlines(tc),    runCheck(tc, @check_site_c_new_outlines); 
 function testContrast(tc),            runCheck(tc, @check_contrast); end
 function testAudit(tc),               runCheck(tc, @check_audit); end
 function testHelp(tc),                runCheck(tc, @check_help); end
+function testNoStats(tc),             runCheck(tc, @check_nostats); end
 
 function runCheck(tc, fh)
 rows = fh();

@@ -126,7 +126,7 @@ if useLabels
     cellVal = accumarray(pidx(ok), V(ok), [ng 1], @mode);
     zone = cellVal;  centres = [];  thresholds = [];  k = numel(unique(zone));
 else
-    cellVal = double(accumarray(pidx(ok), V(ok), [ng 1], @(v) prctile(v, opts.Percentile)));
+    cellVal = double(accumarray(pidx(ok), V(ok), [ng 1], @(v) sitetwin.internal.percentile(v, opts.Percentile)));
     if numel(unique(cellVal)) < opts.K
         error('sitetwin:addZones:fewDistinct', ['There are %d distinct cell scores but K = %d groups are asked for. ' ...
             'Use a smaller K, a smaller CellSize, or layers that vary more along the boundary.'], numel(unique(cellVal)), opts.K);
@@ -161,7 +161,7 @@ site.zones = Z;
 if isfield(site, 'route') && istable(site.route) && ~isempty(site.route)
     T = site.route;  hadZone = ismember('zone', T.Properties.VariableNames);
     rx = (T.lon - lon0) * kx;  ry = (T.lat - lat0) * ky;
-    ip = knnsearch([mx my], [rx ry]);
+    ip = sitetwin.internal.nearestPoint([mx my], [rx ry]);
     T.zone = zone(gidx(bid(ip)));
     if ~hadZone
         vu = T.Properties.VariableUnits;

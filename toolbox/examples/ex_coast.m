@@ -32,7 +32,8 @@ for k = 1:numel(J.elements)
     s = [0; cumsum(hypot(diff(x), diff(y)))];  qq = unique([0:10:s(end), s(end)])';
     P = [P; interp1(s, x, qq), interp1(s, y, qq)]; %#ok<AGROW>
 end
-distTo = @(lat, lon) min(pdist2(P, [lon(:) * kx, lat(:) * ky]), [], 1)';
+pd = @(A, B) sqrt((A(:, 1) - B(:, 1)').^2 + (A(:, 2) - B(:, 2)').^2);    % distances between two sets of points (base MATLAB)
+distTo = @(lat, lon) min(pd(P, [lon(:) * kx, lat(:) * ky]), [], 1)';
 Z = double(t.Z);  [LO, LA] = meshgrid(t.lon, t.lat);
 sea = Z <= 0;  edge = sea & imdilate(~sea, ones(3));
 dCop = distTo(LA(edge), LO(edge));
@@ -42,7 +43,7 @@ bEdge = (Bf < 0) & imdilate(Bf >= 0, ones(3));
 dBat = distTo(LA(bEdge), LO(bEdge));
 % the other way round: for every point of the OSM shoreline, the distance to the nearest coast cell of each source
 Q = [LO(edge) * kx, LA(edge) * ky];  Qb = [LO(bEdge) * kx, LA(bEdge) * ky];
-sOsm = P;  dOsmCop = min(pdist2(Q, sOsm), [], 1)';  dOsmBat = min(pdist2(Qb, sOsm), [], 1)';
+sOsm = P;  dOsmCop = min(pd(Q, sOsm), [], 1)';  dOsmBat = min(pd(Qb, sOsm), [], 1)';
 ap = site.layers.coast_join_approx.values;  F = griddedInterpolant({flipud(t.lat), t.lon}, flipud(ap), 'nearest', 'none');
 inFlag = F(sOsm(:, 2) / ky, sOsm(:, 1) / kx);
 fprintf('OSM shoreline (%d points) to the nearest TERRAIN coast cell:   median %.0f m, 90%% %.0f m, max %.0f m\n', size(P, 1), median(dOsmCop), prctile(dOsmCop, 90), max(dOsmCop));

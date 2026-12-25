@@ -3,7 +3,7 @@ function rgb = naturalColor(Z, slopeDeg)
 %   rgb = naturalColor(Z, slopeDeg) gives a uint8 image the size of Z. Not a land-cover map: it is only a
 %   neutral look (sand, ochre, brown, rock, pale summits) when no satellite image is available.
 Z = double(Z);
-lo = prctile(Z(:), 2);  hi = prctile(Z(:), 98);
+lo = sitetwin.internal.percentile(Z(:), 2);  hi = sitetwin.internal.percentile(Z(:), 98);
 e = min(max((Z - lo) / max(hi - lo, eps), 0), 1);
 stops = [0.78 0.70 0.53; 0.70 0.58 0.40; 0.58 0.49 0.37; 0.48 0.43 0.38; 0.82 0.80 0.76];
 x = linspace(0, 1, size(stops, 1));

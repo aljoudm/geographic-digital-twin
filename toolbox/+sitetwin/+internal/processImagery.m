@@ -28,7 +28,7 @@ end
 R = max(R, opts.BandFloor);                          % dark pixels: atmospheric correction can leave 0 or negative values in one band (blue first); below the sensor noise (0.4 %) no band is trusted
 w = reshape(single([0.2126 0.7152 0.0722]), 1, 1, 3);
 Y = sum(R .* w, 3);
-y995 = prctile(Y(:), 99.5);
+y995 = sitetwin.internal.percentile(Y(:), 99.5);
 g = 0.95^2.2 / max(y995, eps('single'));              % p99.5 -> 0.95 after sRGB coding (approximately; the curve refines it)
 Y1 = Y * g;
 L = srgbEnc(min(Y1, 1));

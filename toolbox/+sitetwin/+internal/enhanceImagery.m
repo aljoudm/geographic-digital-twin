@@ -4,7 +4,7 @@ function base = enhanceImagery(base)
 %   is toned down (55 % saturation), so that the relief shading shows.
 g = mean(base, 3);
 if mean(g(:)) < 0.45, return, end            % already dark enough (for example high resolution imagery): unchanged
-lo = prctile(g(:), 1);  hi = prctile(g(:), 99);
+lo = sitetwin.internal.percentile(g(:), 1);  hi = sitetwin.internal.percentile(g(:), 99);
 g2 = min(max((g - lo) / max(hi - lo, eps), 0), 1) .^ 1.2;
 sat = 0.55;
 base = min(max((g2 ./ max(g, 1e-3)) .* (g + sat * (base - g)), 0), 1);
