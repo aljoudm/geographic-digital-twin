@@ -1,0 +1,17 @@
+# Ours, not in the MathWorks guide. Version and date are added when the owners make a release.
+cff-version: 1.2.0
+message: "If you use this toolbox, please cite it as below."
+title: "Geographic Digital Twin: a MATLAB toolbox that turns a location into a simulation-ready geographic model"
+type: software
+authors:
+  - family-names: Almousa
+    given-names: Aljoud
+  - family-names: Almalki
+    given-names: Yomna
+license: MIT
+repository-code: "https://github.com/aljoudm/geographic-digital-twin"
+keywords:
+  - MATLAB
+  - terrain
+  - digital twin
+  - geospatial
