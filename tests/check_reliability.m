@@ -91,6 +91,13 @@ for k = 1:numel(files)
     if takes && isempty(regexp(txt, '^arguments', 'once', 'lineanchors')), noArgs(end+1, 1) = erase(files(k).name, ".m"); end %#ok<AGROW>
 end
 rows(end+1) = mkrow('every public function with inputs has an arguments block', 'none without', char(strjoin(["none" noArgs'], ' ')), isempty(noArgs));
+% ---- 8. the toolbox needs no account or key: no key, token or password appears in the code
+hits = strings(0, 1);
+for k = 1:numel(files)
+    t = string(fileread(fullfile(files(k).folder, files(k).name)));
+    if ~isempty(regexpi(t, '\bapi[_ ]?key\b|\bpassword\b|\bsecret\b|\bbearer\b', 'once')), hits(end+1, 1) = files(k).name; end %#ok<AGROW>
+end
+rows(end+1) = mkrow('data need no account or key: no key, password or secret in the code of the public functions', 'none', char(strjoin(["none" hits'], ', ')), isempty(hits));
 end
 
 function r = errRow(name, id, fh)

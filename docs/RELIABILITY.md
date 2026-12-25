@@ -1,0 +1,33 @@
+# Reliability: what each claim rests on
+
+One row for every claim in the [README](../README.md) and in the help of the functions it names. "Test" is a file in `tests/` (run by `buildtool test`) or a study in `studies/`. A claim with no test or study is not made. Numbers are from the runs described in [NUMBERS.md](../NUMBERS.md) and from `tests/`; the test files print them with every run.
+
+| Claim | Test or study | Number | Known limit |
+|---|---|---|---|
+| A boundary comes from a circle or from your corners; the length and the area are right | `check_boundary.m`; comparison with the original boundary code in `comparison/` | Sudair boundary: 32.3044 km and 29.0824 km2 in both programs, difference 0.0000 | Sphere (radius 6371008.8 m), not an ellipsoid |
+| Wrong boundaries stop with a message: swapped or out-of-range coordinates, ring that crosses itself, fewer than 3 corners, missing value, radius above 200 km | `check_reliability.m` (section "input") | 9 messages, each with its error identifier | Latitude and longitude swapped but both in range cannot be told; an open ring is closed for you on purpose |
+| The terrain grid is the Copernicus GLO-30 grid, cut to the site | `check_terrain_offline.m`, `check_terrainfile_offline.m` | Sudair terrain 587 x 652 cells, largest height difference to the original code 0.0000 m | 30 m surface model: trees and buildings are inside the heights; cliffs are smoothed |
+| Slope is the same for terrain shifted in position and in height | `check_reliability.m` (property) | largest difference 5.9e-5 deg | Slope comes from 30 m cells (a flat local frame) |
+| A flat site has zero slope and the same map and ground length | `check_reliability.m` (property) | slope 0 deg, length difference 0 m | |
+| The ground length is never shorter than the map length; a finer step never makes it shorter | `check_reliability.m` (property), `check_length3d_offline.m` | demo site: 9422 m on the map, 9446 m over the ground (ratio 1.00257); steps 40, 20, 10, 5, 2.5 m give a non-decreasing length | The 30 m surface smooths relief: the true length is at least the number |
+| Roads come from OpenStreetMap and the road distance layer is right; a site without roads says so | `check_roads_offline.m`, `check_layers_offline.m`, `check_reliability.m` | warning `sitetwin:layers:noRoads`, no `road_dist_m` layer | OpenStreetMap is made by volunteers and is not complete; the distance is to a mapped road |
+| What is visible from a point: the terrain blocks the view; on flat ground everything in range is seen | `check_viewshed_offline.m`; `check_reliability.m` (property) | 98.74 % of cells agree with MATLAB's `viewshed` (flat Earth), 98.72 % (curvature and refraction 0.13); flat ground: visible share = share in range | Compared on made-up hilly terrain; the 30 m surface does not hold walls, fences or small relief |
+| 3D views carry the credit of every data set | `check_view_offline.m`, `check_photo_style.m`, `check_imagery_offline.m` | credit text present on every figure tested | |
+| The interactive viewer is a web page that MATLAB writes and that works offline | `check_viewer_template.m`, `check_viewer_online.m` | page written and read back | three.js is included; outside tile providers need the internet and their own terms |
+| Files for other programs: CSV, GeoJSON, KML, GeoTIFF write and read back with the same values and positions | `check_formats.m`; Python job `tests/python_check.py` in GitHub Actions | CSV 5e-17 degrees; GeoJSON 4.9e-8 degrees and 0.005 m (7 decimals, 2 decimals of height); KML 4.9e-8 degrees; GeoTIFF values 0 and cell centres 1.4e-17 degrees | GeoTIFF is single precision; KML holds no heights |
+| A saved site holds the toolbox version, the options and the data dates, and the same site can be built again from them | `check_reliability.m` (section "provenance") | terrain, route, slope, road distance and boundary identical after a rebuild from `site.options` | The rebuild is exact for the offline route (terrain file, saved roads); a build from the internet follows the data of the day |
+| Computed streams look like the mapped waterways | `studies/streams_vs_osm.m` | 84.9 % of the computed length within 100 m of an OpenStreetMap waterway (35.1 % when shifted by 1 km); only 46.3 % of the OpenStreetMap length is found by the computed lines | Streams are computed, not observed; OpenStreetMap is not complete in a desert, so neither number is truth |
+| Zones, where used, give the same cells as the original method | `comparison/` (Sudair) | with the same origin, 0 cells with a different zone, largest score difference 2.5e-4 | Zone numbers carry no meaning; the default origins of the two programs differ (145 and 142 cells) |
+| The demo site works with no internet and gives the same numbers on every computer | `check_reliability.m`, `check_live_scripts.m`, `check_docs_code.m` | the demo is made by code, no random numbers | It is artificial: not a real place |
+| The examples, the tutorials and every code block of the README and the how-to pages run | `check_live_scripts.m`, `check_help.m`, `check_docs_code.m` | blocks that need the internet or your own file are marked `% needs:` and skipped, the message says why | The internet blocks are run by hand before a release |
+| The documentation has no dead links and no old names | `check_docs_links.m` | | Links to other websites are not followed |
+| The Statistics and Machine Learning Toolbox is needed by `addZones` only | `check_products.m`, `check_nostats.m` | `prctile`, `knnsearch`, `rangesearch` replaced: percentiles equal (difference 0), nearest distances equal (2.8e-14) | `addZones` uses k-means with random starts |
+| Every public function has an arguments block and the same help headings; wrong inputs are refused | `check_help.m`, `check_reliability.m` | 24 public functions | |
+| The data need no account or key | `check_reliability.m`; [data sources](reference/data_sources.md) | no key, password or secret in the code | Some servers limit how often they answer |
+| The tests pass on several MATLAB releases and systems | `.github/workflows/tests.yml` | Linux: R2022a, R2022b, R2024a, latest; Windows and macOS: latest; Python job | Tests that download data were run on one release (R2026a) and by hand |
+
+## What is not claimed
+
+- That a computed stream, a road distance or a visible area is the truth. They are computed from open data with the limits above.
+- That the first build takes a fixed time. It depends on the servers (see [how to build faster](howto/build_faster.md)).
+- Anything about a real facility. Sites in the examples are fictional facilities on real terrain.

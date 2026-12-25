@@ -48,6 +48,9 @@ function testNoStats(tc),             runCheck(tc, @check_nostats); end
 function testReliability(tc),         runCheck(tc, @check_reliability); end
 function testLiveScripts(tc),         runCheck(tc, @check_live_scripts); end
 function testFormats(tc),             runCheck(tc, @check_formats); end
+function testDocsCode(tc),            runCheck(tc, @check_docs_code); end
+function testDocsLinks(tc),           runCheck(tc, @check_docs_links); end
+function testProducts(tc),            runCheck(tc, @check_products); end
 
 function runCheck(tc, fh)
 rows = fh();

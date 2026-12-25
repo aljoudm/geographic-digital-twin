@@ -1,6 +1,6 @@
 # Validation
 
-What was compared, what agreed and what did not. The numbers come from scripts in the repository; [NUMBERS.md](../NUMBERS.md) lists them with the script and the file of each, and [comparison/RESULTS.md](../comparison/RESULTS.md) holds the full comparison.
+What was compared, what agreed and what did not. The numbers come from scripts in the repository; [NUMBERS.md](../../NUMBERS.md) lists them with the script and the file of each, and [comparison/RESULTS.md](../../comparison/RESULTS.md) holds the full comparison.
 
 ## Tests
 
@@ -26,4 +26,4 @@ The option `Contrast="strong"` changes the picture only. At four places the shar
 
 ## Known limits of the checks
 
-The cliff smoothing, the picture stretching on steep walls and the assumed building heights are not errors that a test can find. They are limits of the data and are listed in [data_sources.md](data_sources.md).
+The cliff smoothing, the picture stretching on steep walls and the assumed building heights are not errors that a test can find. They are limits of the data and are listed in [data_sources.md](../reference/data_sources.md).

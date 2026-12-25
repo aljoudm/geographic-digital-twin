@@ -24,6 +24,7 @@ sitetwin.export(site, "demo.geojson");
 ## Your first real place
 
 ```matlab
+% needs: internet
 site = sitetwin.build(Center=[24.94 45.99], Radius=3000);   % downloads data once
 ```
 
@@ -41,4 +42,4 @@ The first build downloads terrain tiles and can take a few minutes. After that i
 
 ## Cite and licence
 
-[CITATION.cff](CITATION.cff). MIT licence ([license.txt](license.txt)). Data keep their own licences and credit is printed on every figure ([docs/data_sources.md](docs/data_sources.md)). Changes: [CHANGELOG.md](CHANGELOG.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+[CITATION.cff](CITATION.cff). MIT licence ([license.txt](license.txt)). Data keep their own licences and credit is printed on every figure ([docs/reference/data_sources.md](docs/reference/data_sources.md)). Changes: [CHANGELOG.md](CHANGELOG.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).

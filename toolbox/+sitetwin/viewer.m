@@ -354,7 +354,7 @@ fwrite(fid, txt, 'char');
 end
 
 function h = aboutHtml_()
-% resources/about_data.md as simple HTML (paragraphs, one table, bullets); the same text is in docs/guide.md
+% resources/about_data.md as simple HTML (paragraphs, one table, bullets); the same text is in docs/explanations/full_guide.md
 f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'about_data.md');
 L = splitlines(string(fileread(f)));  h = "";  inList = false;  inTab = false;
 esc = @(t) replace(replace(replace(string(t), "&", "&amp;"), "<", "&lt;"), ">", "&gt;");

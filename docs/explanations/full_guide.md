@@ -6,7 +6,7 @@ Give it a centre and a radius (or a boundary file). It downloads the terrain and
 (elevation, slope, distance to the nearest road), samples them along the boundary as a route table, and shows
 the result as a realistic 3D view or as an interactive web page that works offline.
 
-Pure MATLAB, namespace `+sitetwin`. Only the interactive viewer is a web page, and MATLAB writes it.
+Written in MATLAB, namespace `+sitetwin`. The interactive viewer is a web page (three.js) that MATLAB writes.
 
 ## Install
 
@@ -18,9 +18,9 @@ Offline tests pass on R2022a, R2022b, R2024a and R2026a (GitHub Actions and a lo
 
 | Toolbox | Used for |
 |---|---|
-| Mapping Toolbox | reading the GeoTIFF terrain tiles |
-| Image Processing Toolbox | image resizing, hillshade helpers |
-| Statistics and Machine Learning Toolbox | exact nearest-road distance |
+| Mapping Toolbox | reading and writing GeoTIFF files, map projections |
+| Image Processing Toolbox | image resizing and filtering, distance transforms |
+| Statistics and Machine Learning Toolbox | `addZones` only (k-means) |
 
 Internet is needed only to download data the first time (terrain tiles, roads, imagery). Downloads are cached in
 `fullfile(tempdir,"sitetwin_cache")` (change it with the `CacheDir` option). After `sitetwin.save` a site opens
@@ -132,7 +132,7 @@ Example: `toolbox/examples/ex_length3d.m` (fence of Notional Site C: 11.591 km o
 ## Imagery at 10 m and how it is processed
 `site = sitetwin.addImagery(site, Provider="sentinel2")` takes the newest scene of the last year that covers the whole box, has no no-data
 pixel and at most 0.5 % cloud, cloud shadow or cirrus inside the box (scene classification layer). Only the pixels of the box are read
-(HTTP byte ranges, a few MB). If no scene can be read the library warns and uses the EOX mosaic. The same documented chain is applied to
+(HTTP byte ranges, a few MB). If no scene can be read the toolbox warns and uses the EOX mosaic. The same documented chain is applied to
 every site (`sitetwin.internal.processImagery`): common gain (band ratios kept) -> contrast-limited tone curve (gain at most 1.9, range
 0.08..0.96) -> colour follows the luminance -> unsharp mask (1 px, 0.5) clamped to the local 5 x 5 range, so there is no halo. Nothing is
 invented: no upscaling, no AI, no painted texture. The viewer page shows the picture at its own size (never below 10 m per pixel unless
@@ -209,7 +209,7 @@ The same text is in the viewer under the button "About the data" (it is read fro
 - Buildings and trees are part of the surface model. For finer terrain pass your own GeoTIFF (geographic CRS, north-up, no gaps):
   `sitetwin.terrain(..., TerrainFile="file.tif", TerrainAttribution="...")`.
 - DEM tiles are only supported between 50 degrees south and north, and not across the antimeridian.
-- OpenStreetMap servers (Overpass) are sometimes busy; the library retries, then builds the site without roads and
+- OpenStreetMap servers (Overpass) are sometimes busy; the toolbox retries, then builds the site without roads and
   warns. `RoadsFile` loads a saved Overpass answer for offline use.
 
 ## Data sources and licences
@@ -225,5 +225,5 @@ The same text is in the viewer under the button "About the data" (it is read fro
 | Imagery (optional, own key, browser only) | Online viewer tile providers, for example Esri with the user's own key | the provider's terms and prices apply; not stored in site files |
 | Viewer | Three.js r147 | MIT (`resources/viewer/LICENSE_three.txt`) |
 
-Satellite imagery and terrain tiles are never committed to this repository. The library itself is MIT licensed
+Satellite imagery and terrain tiles are never committed to this repository. The toolbox itself is MIT licensed
 (see `license.txt`).

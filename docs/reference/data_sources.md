@@ -11,7 +11,7 @@
 | Imagery (optional, own key, browser only) | Online viewer tile providers, for example Esri with the user's own key | the provider's terms and prices apply; not stored in site files |
 | Viewer | Three.js r147 | MIT (`resources/viewer/LICENSE_three.txt`) |
 
-Satellite imagery and terrain tiles are never committed to this repository. The library itself is MIT licensed
+Satellite imagery and terrain tiles are never committed to this repository. The toolbox itself is MIT licensed
 (see `license.txt`).
 
 
@@ -49,7 +49,7 @@ The same text is in the viewer under the button "About the data" (it is read fro
 - Buildings and trees are part of the surface model. For finer terrain pass your own GeoTIFF (geographic CRS, north-up, no gaps):
   `sitetwin.terrain(..., TerrainFile="file.tif", TerrainAttribution="...")`.
 - DEM tiles are only supported between 50 degrees south and north, and not across the antimeridian.
-- OpenStreetMap servers (Overpass) are sometimes busy; the library retries, then builds the site without roads and
+- OpenStreetMap servers (Overpass) are sometimes busy; the toolbox retries, then builds the site without roads and
   warns. `RoadsFile` loads a saved Overpass answer for offline use.
 
 
