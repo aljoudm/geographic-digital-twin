@@ -102,8 +102,8 @@ gj = readgeotable(fj);  gk = readgeotable(fk);
 tj = string(class(gj.Shape));  
 okTypes = nnz(arrayfun(@(s) isa(s, 'geopolyshape'), gj.Shape)) == 1 + Z.squares.n && nnz(arrayfun(@(s) isa(s, 'geolineshape'), gj.Shape)) == 1 + numel(runs) && nnz(arrayfun(@(s) isa(s, 'geopointshape'), gj.Shape)) == 3;
 rows(end+1) = mkrow('readgeotable(geojson): rows and shape types', sprintf('%d rows: %d polygons, %d lines, 3 points', ij.features, 1 + Z.squares.n, 1 + numel(runs)), sprintf('%d rows', height(gj)), height(gj) == ij.features && okTypes);
-ap = area(gj.Shape(1));
-rows(end+1) = mkrow('readgeotable(geojson): boundary area (geodesic)', 'site.boundary.area_km2 within 0.5 %', sprintf('%.4f vs %.4f km2', ap / 1e6, site.boundary.area_km2), abs(ap / 1e6 / site.boundary.area_km2 - 1) < 5e-3);
+try, ap = area(gj.Shape(1)); haveArea = true; catch, ap = NaN; haveArea = false; end    % area of a geopolyshape needs a newer release
+rows(end+1) = mkrow('readgeotable(geojson): boundary area (geodesic)', 'site.boundary.area_km2 within 0.5 %', sprintf('%.4f vs %.4f km2', ap / 1e6, site.boundary.area_km2), abs(ap / 1e6 / site.boundary.area_km2 - 1) < 5e-3, ~haveArea);
 okK = height(gk) == ik.features && nnz(arrayfun(@(s) isa(s, 'geopointshape'), gk.Shape)) == 3 && nnz(arrayfun(@(s) isa(s, 'geopolyshape'), gk.Shape)) == 1 + Z.squares.n;
 rows(end+1) = mkrow('readgeotable(kml): rows and shape types', sprintf('%d rows, 3 points, %d polygons', ik.features, 1 + Z.squares.n), sprintf('%d rows', height(gk)), okK);
 pj = gj.Shape(arrayfun(@(s) isa(s, 'geopointshape'), gj.Shape));
