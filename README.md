@@ -129,6 +129,17 @@ and the length is the sum of `sqrt(piece^2 + dz^2)` on the 30 m DEM. The route t
 `s3d_m` (`s_m` unchanged). **Limit:** the DEM smooths relief smaller than 30 m, so the true ground length is at least this large.
 Example: `examples/ex_length3d.m` (fence of Notional Site C: 11.591 km on the map, 11.625 km over the ground).
 
+## Export to KML and GeoJSON
+```matlab
+sitetwin.export(site, "site.geojson");                              % boundary + route (+ zones if computed)
+sitetwin.export(site, "site.kml", Points=T, Name="my site");        % T: table with lat, lon (+ name, other columns)
+```
+GeoJSON (RFC 7946, lon,lat,height; the boundary polygon is written counter-clockwise) or KML 2.2, chosen by the extension. Items:
+boundary (Polygon with length and area), route (LineString with the DEM heights, map and ground length), your points, zones
+(the squares as Polygons and the boundary runs as LineStrings; zone numbers carry no meaning). The attribution of the data is stored
+in the file; imagery is never exported. The tests write both formats and read them back with `jsondecode`, an XML parser, MATLAB's
+`readgeotable` and Python's standard library. Example: `examples/ex_export.m`.
+
 ## Example: Notional Site C (fictional facility on real terrain)
 
 `examples/site_c/` holds a made-up fenced facility on real terrain (fictional facility on real terrain; nothing is built): three hand-drawn fence outlines, the pictures, `ex_site_c.m` for the outputs (length, area, terrain, slope, road distance, route file, elevation profile, 300 dpi figure, offline viewer) and `ROUTE_CSV.md`, which says what a reader of the route file needs. Comparison with the original code: `comparison/`.
