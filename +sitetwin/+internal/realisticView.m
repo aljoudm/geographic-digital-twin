@@ -37,7 +37,8 @@ elseif o.Imagery == "auto" && isfield(site, 'imagery') && ~isempty(site.imagery)
 end
 [img, kind] = sitetwin.internal.baseTexture(t, imagery, ri, ci, 4096);
 base = double(img) / 255;
-if kind == "imagery"                         % pale scenes: one common contrast stretch (1 % to 99 % of brightness), colours keep their balance
+processed = kind == "imagery" && isfield(imagery, 'processed') && imagery.processed;      % Sentinel-2 chain: already toned, never stretched again
+if kind == "imagery" && ~processed           % pale scenes: one common contrast stretch (1 % to 99 % of brightness), colours keep their balance
     base = sitetwin.internal.enhanceImagery(base);
 end
 [h, w, ~] = size(base);
@@ -59,9 +60,14 @@ if o.ColorBy ~= ""
     base = 0.35 * base + 0.65 * tint;
 end
 dxm = abs(mean(diff(Xall(ci))));  dym = abs(mean(diff(Yall(ri))));
-hs = sitetwin.internal.hillshade(Z, dxm, dym, o.SunAzimuth, o.SunAltitude);
+sunAz = o.SunAzimuth;  sunAlt = o.SunAltitude;
+if processed && isfield(imagery, 'scene') && isfinite(imagery.scene.sun_elevation) && sunAz == 300 && sunAlt == 30
+    sunAz = imagery.scene.sun_azimuth;  sunAlt = imagery.scene.sun_elevation;      % light from where the picture was lit
+end
+hs = sitetwin.internal.hillshade(Z, dxm, dym, sunAz, sunAlt);
 hs = imresize(hs, [h w], 'bilinear');
-if kind == "imagery", k = 0.62 + 0.48 * hs; else, k = 0.40 + 0.72 * hs; end
+if processed, k = 0.60 + 0.40 * hs;            % flat ground keeps the image colour (factor 1.0)
+elseif kind == "imagery", k = 0.62 + 0.48 * hs; else, k = 0.40 + 0.72 * hs; end
 tex = uint8(255 * min(max(base .* k, 0), 1));
 
 if o.Visible, vis = 'on'; else, vis = 'off'; end

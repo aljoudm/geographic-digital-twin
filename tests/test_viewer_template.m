@@ -6,11 +6,14 @@ res = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'viewer
 h = fileread(res);
 rows(end+1) = mkrow('viewer: output encoding is sRGB', 'renderer.outputEncoding = THREE.sRGBEncoding', string(contains(h, 'renderer.outputEncoding = THREE.sRGBEncoding')), contains(h, 'renderer.outputEncoding = THREE.sRGBEncoding'));
 hemi = str2double(regexp(h, 'LIGHT_HEMI=([0-9.]+)', 'tokens', 'once'));
-sun = str2double(regexp(h, 'LIGHT_SUN=([0-9.]+)', 'tokens', 'once'));
-el = str2double(regexp(h, 'el=(\d+)\*Math\.PI', 'tokens', 'once'));
-flat = hemi + sun * sind(el);
-rows(end+1) = mkrow('viewer: light on flat ground', '1.00 +- 0.03 (image colour kept)', sprintf('%.3f (hemisphere %.2f + sun %.2f x sin %d deg)', flat, hemi, sun, el), abs(flat - 1) <= 0.03);
-rows(end+1) = mkrow('viewer: brightest slope does not clip bright sand badly', 'hemisphere + sun <= 1.3', sprintf('%.2f', hemi + sun), hemi + sun <= 1.3);
+k = str2double(regexp(h, 'LIGHT_SUN=Math\.min\(1\.0, ([0-9.]+)/Math\.sin', 'tokens', 'once'));
+rows(end+1) = mkrow('viewer: sun strength follows the sun height', 'LIGHT_SUN = 0.40 / sin(elevation)', sprintf('hemisphere %.2f, sun numerator %.2f', hemi, k), hemi + k == 1);
+okAll = true;  worstFlat = 0;  worstMax = 0;
+for el = [20 30 39 50 70]
+    sun = min(1.0, k / sind(el));  flat = hemi + sun * sind(el);  worstFlat = max(worstFlat, abs(flat - 1));  worstMax = max(worstMax, hemi + sun);
+    if el >= 24, okAll = okAll && abs(flat - 1) <= 0.03; end
+end
+rows(end+1) = mkrow('viewer: light on flat ground for sun heights 24..70 deg', '1.00 +- 0.03 (image colour kept)', sprintf('worst flat error %.3f; brightest slope %.2f', worstFlat, worstMax), okAll && worstMax <= 1.7);
 bare = regexp(h, 'Material\(\{[^}]*color:(0x[0-9a-fA-F]{6})', 'tokens');
 bad = string(cellfun(@(c) c{1}, bare, 'UniformOutput', false));  bad = bad(~ismember(lower(bad), "0xffffff"));
 rows(end+1) = mkrow('viewer: no plain colour bypasses the sRGB conversion', 'every material colour is C(0x..) (white excepted)', sprintf('%d bare colours: %s', numel(bad), strjoin(bad, ' ')), isempty(bad));

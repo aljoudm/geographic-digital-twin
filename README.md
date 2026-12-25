@@ -48,7 +48,7 @@ sitetwin.save(site, "mysite.mat");                          % later: site = site
 |---|---|
 | `sitetwin.build` | everything in one call |
 | `boundary`, `terrain`, `roads`, `layers`, `route` | the single steps |
-| `imagery`, `addImagery` | satellite image of the area (cached, never stored in the repository) |
+| `imagery`, `addImagery` | satellite image of the area (cached, never stored in the repository); `Provider="sentinel2"` = one recent cloud-free Sentinel-2 scene at 10 m |
 | `view3d` | realistic or data-style 3D figure, light or dark, vertical exaggeration written on the figure |
 | `viewer` | one HTML page: rotate, zoom, click for lat, lon, height and slope, layer overlay, vertical scale |
 | `save`, `load` | keep a finished site in one file |
@@ -129,6 +129,16 @@ and the length is the sum of `sqrt(piece^2 + dz^2)` on the 30 m DEM. The route t
 `s3d_m` (`s_m` unchanged). **Limit:** the DEM smooths relief smaller than 30 m, so the true ground length is at least this large.
 Example: `examples/ex_length3d.m` (fence of Notional Site C: 11.591 km on the map, 11.625 km over the ground).
 
+## Imagery at 10 m and how it is processed
+`site = sitetwin.addImagery(site, Provider="sentinel2")` takes the newest scene of the last year that covers the whole box, has no no-data
+pixel and at most 0.5 % cloud, cloud shadow or cirrus inside the box (scene classification layer). Only the pixels of the box are read
+(HTTP byte ranges, a few MB). If no scene can be read the library warns and uses the EOX mosaic. The same documented chain is applied to
+every site (`sitetwin.internal.processImagery`): common gain (band ratios kept) -> contrast-limited tone curve (gain at most 1.9, range
+0.08..0.96) -> colour follows the luminance -> unsharp mask (1 px, 0.5) clamped to the local 5 x 5 range, so there is no halo. Nothing is
+invented: no upscaling, no AI, no painted texture. The viewer page shows the picture at its own size (never below 10 m per pixel unless
+it is larger than 8192 pixels), with mipmaps and full anisotropic filtering, prints the image resolution on screen and stops the zoom
+where one image pixel covers 5 screen pixels. The viewer lights the terrain from the sun of the scene.
+
 ## Export to KML and GeoJSON
 ```matlab
 sitetwin.export(site, "site.geojson");                              % boundary + route (+ zones if computed)
@@ -167,6 +177,7 @@ in the file; imagery is never exported. The tests write both formats and read th
 | Terrain | Copernicus DEM GLO-30, AWS Open Data | free, keep the Copernicus attribution (printed on every figure) |
 | Roads | OpenStreetMap contributors | ODbL, keep the attribution |
 | Imagery (default) | Sentinel-2 cloudless 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 | CC BY 4.0 |
+| Imagery (optional, `Provider="sentinel2"`) | One Sentinel-2 L2A scene (bands B04, B03, B02) read from the AWS Open Data archive through the Earth Search catalogue; the scene date is printed in the credit: "Contains modified Copernicus Sentinel data <year>" | free, full and open (Sentinel Data Legal Notice) |
 | Imagery (optional) | Esri World Imagery (`Provider="esri"`) | Esri terms apply, attribution required; read them first |
 | Viewer | Three.js r147 | MIT (`resources/viewer/LICENSE_three.txt`) |
 
