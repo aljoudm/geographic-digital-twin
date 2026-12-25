@@ -5,6 +5,8 @@ function site = addImagery(site, opts)
 %   site = sitetwin.addImagery(site, File="ortho.tif", Attribution="Imagery: ...")   your own georeferenced image (option 2);
 %        together with sitetwin.terrain(..., TerrainFile=...) the site can be 1 m or finer. Errors: no CRS, wrong place, partial cover.
 %   site = sitetwin.addImagery(site, Provider="none")   remove the imagery
+%   site = sitetwin.addImagery(site, Contrast="strong")   display contrast: luminance stretched between its 1st and 99th percentile, colour ratios kept
+%        (default "natural" = the picture as it is). ContrastLimits=[lo hi] fixes the limits for pictures that are compared. Picture only, no number changes.
 %   If the download fails a warning is given and site.imagery stays empty.
 arguments
     site (1,1) struct
@@ -16,6 +18,8 @@ arguments
     opts.MetresPerPixel (1,1) double = NaN
     opts.Verbose (1,1) logical = true
     opts.SharpenAmount (1,1) double {mustBeNonnegative} = 0.5
+    opts.Contrast (1,1) string {mustBeMember(opts.Contrast, ["natural" "strong"])} = "natural"
+    opts.ContrastLimits (1,:) double = []
 end
 if opts.File ~= "", opts.Provider = "file"; end
 if opts.Provider == "none"
@@ -23,7 +27,7 @@ if opts.Provider == "none"
     a = string(site.attribution(:));  site.attribution = a(~startsWith(a, "Imagery:"));
     return
 end
-im = sitetwin.imagery(site.terrain, Provider=opts.Provider, File=opts.File, Attribution=opts.Attribution, Licence=opts.Licence, CacheDir=opts.CacheDir, MetresPerPixel=opts.MetresPerPixel, Verbose=opts.Verbose, SharpenAmount=opts.SharpenAmount);
+im = sitetwin.imagery(site.terrain, Provider=opts.Provider, File=opts.File, Attribution=opts.Attribution, Licence=opts.Licence, CacheDir=opts.CacheDir, MetresPerPixel=opts.MetresPerPixel, Verbose=opts.Verbose, SharpenAmount=opts.SharpenAmount, Contrast=opts.Contrast, ContrastLimits=opts.ContrastLimits);
 if im.available
     site.imagery = im;
     a = string(site.attribution(:));

@@ -72,12 +72,24 @@ tl.OuterPosition = [0 0.09 1 0.91];                                             
 annotation(F2, 'textbox', [0.005 0.003 0.99 0.085], 'String', [cellstr(credit(Sx{1})); {'Blue dots: the 8 invented observation points.'}], 'EdgeColor', 'none', 'FontSize', 9, 'Interpreter', 'none', 'VerticalAlignment', 'bottom', 'FitBoxToText', 'off');
 title(tl, note + ": Layout A and Layout B on the same ground, same scale, north up", 'FontSize', 15, 'FontWeight', 'bold');
 exportgraphics(F2, fullfile(figDir, 'notional_layouts_side_by_side.png'), 'Resolution', 300);  close(F2);
-% paper version: the same two top views, same scale, north up, no text labels on the maps (only the north arrow letter and the scale bar), 300 dpi
+% paper version: both maps with Contrast="strong" and the SAME limits (pooled over both pictures), same scale, north up, no text on the maps.
+% Each map is made for 6.6 cm width at 300 dpi (about 780 x 780 pixels; the figure window rounds to a few pixels). Saved: each map alone (no axes), the two together, and the positions of the gate and the 8 points.
 paperDir = fullfile(figDir, 'paper');  if ~isfolder(paperDir), mkdir(paperDir); end
-F3 = figure('Visible', 'off', 'Position', [20 20 2400 1250], 'Color', 'w');  tl3 = tiledlayout(F3, 1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-for q = 1:2, ax = nexttile(tl3);  topView(Sx{q}, Cx{q}, save_obs{q}, names(q), note, ax, 0, hf, false);  title(ax, "Layout " + names(q), 'FontSize', 15); end
-tl3.OuterPosition = [0 0.09 1 0.91];
-annotation(F3, 'textbox', [0.005 0.003 0.99 0.085], 'String', [cellstr(credit(Sx{1})); {'Blue dots: the 8 invented observation points. Fictional facility on real terrain.'}], 'EdgeColor', 'none', 'FontSize', 9, 'Interpreter', 'none', 'VerticalAlignment', 'bottom', 'FitBoxToText', 'off');
+Yp = [];
+for q = 1:2, x_ = double(Sx{q}.imagery.rgb) / 255;  Yp = [Yp; reshape(0.2126 * x_(:,:,1) + 0.7152 * x_(:,:,2) + 0.0722 * x_(:,:,3), [], 1)]; end %#ok<AGROW>
+Yp = sort(Yp);  limPaper = [Yp(ceil(0.01 * numel(Yp))), Yp(ceil(0.99 * numel(Yp)))];
+posRows = strings(0, 1);  mapFiles = strings(1, 2);
+for q = 1:2
+    sq = Sx{q};  sq.imagery = sitetwin.internal.applyContrast(sq.imagery, limPaper);
+    a_ = string(sq.attribution(:));  a_(startsWith(a_, "Imagery:")) = sq.imagery.attribution;  sq.attribution = a_;
+    mapFiles(q) = fullfile(paperDir, sprintf('layout_%s_map.png', names(q)));
+    pos = paperMap(sq, Cx{q}, save_obs{q}, hf, mapFiles(q));
+    posRows = [posRows; compose("%s,%s,%.4f,%.4f", names(q), pos.names(:), pos.xy(:,1), pos.xy(:,2))]; %#ok<AGROW>
+    fprintf('Layout %s: contrast limits %.3f %.3f, channels limited on %.2f %% of the pixels\n', names(q), sq.imagery.contrast.limits, sq.imagery.contrast.clippedChannelPct);
+end
+writelines(["layout,item,x_fraction_of_width_from_left,y_fraction_of_height_from_top"; posRows], fullfile(paperDir, 'layout_marker_positions.csv'));
+F3 = figure('Visible', 'off', 'Units', 'inches', 'Position', [1 1 14.2 3.45], 'Color', 'w');  tl3 = tiledlayout(F3, 1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
+for q = 1:2, ax = nexttile(tl3);  imshow(imread(mapFiles(q)), 'Parent', ax);  title(ax, "Layout " + names(q), 'FontSize', 11);  end
 exportgraphics(F3, fullfile(paperDir, 'layouts_A_B_top.png'), 'Resolution', 300);  close(F3);
 for q = 1:2, view3dPic(Sx{q}, Cx{q}, names(q), note, fullfile(figDir, sprintf('notional_layout_%s_3d.png', names(q)))); end
 fprintf('pictures in %s\n', figDir);
@@ -138,6 +150,42 @@ if ~isempty(fg)
     exportgraphics(fg, target, 'Resolution', dpi);  close(fg);
 else
 end
+end
+
+function out = paperMap(site, c, obs, half, file)
+% One map for print at 6.6 cm width: no axes, no text. Colours separable for colour-blind readers (Okabe-Ito: yellow, vermillion, blue, plus black and white).
+ky = 111195;  ring = site.boundary.ring;  lat0 = mean(ring(:,1));  lon0 = mean(ring(:,2));  kx = ky * cosd(lat0);
+xy = @(la, lo) [(lo - lon0) * kx, (la - lat0) * ky];
+F = xy(ring(2:end-1,1), ring(2:end-1,2));  gate = xy(ring(1,1), ring(1,2));  O = xy(obs(:,1), obs(:,2));
+allp = [F; c.access; O];  cc = (min(allp) + max(allp)) / 2;
+fg = figure('Visible', 'off', 'Units', 'inches', 'Position', [1 1 2.6 2.6], 'Color', 'w', 'MenuBar', 'none');
+ax = axes(fg, 'Position', [0 0 1 1]);  hold(ax, 'on');  im = site.imagery;  ib = im.bbox;
+image(ax, [(ib(2) - lon0) * kx, (ib(4) - lon0) * kx], [(ib(3) - lat0) * ky, (ib(1) - lat0) * ky], im.rgb);  set(ax, 'YDir', 'normal');
+set(ax, 'XLim', cc(1) + [-half half], 'YLim', cc(2) + [-half half], 'DataAspectRatio', [1 1 1]);  axis(ax, 'off');
+cas = [0 0 0];
+plot(ax, [F(:,1); F(1,1)], [F(:,2); F(1,2)], '-', 'Color', cas, 'LineWidth', 3.4);  plot(ax, [F(:,1); F(1,1)], [F(:,2); F(1,2)], '-', 'Color', [0.94 0.89 0.26], 'LineWidth', 1.9);
+for L = {c.access, c.inner}
+    plot(ax, L{1}(:,1), L{1}(:,2), '-', 'Color', cas, 'LineWidth', 2.6);  plot(ax, L{1}(:,1), L{1}(:,2), '-', 'Color', 'w', 'LineWidth', 1.3);
+end
+for b = 1:numel(c.blocks), patch(ax, c.blocks{b}(:,1), c.blocks{b}(:,2), [1 1 1], 'EdgeColor', cas, 'LineWidth', 1.2); end
+plot(ax, O(:,1), O(:,2), 'o', 'MarkerSize', 10.5, 'MarkerFaceColor', cas, 'MarkerEdgeColor', cas);
+plot(ax, O(:,1), O(:,2), 'o', 'MarkerSize', 9, 'MarkerFaceColor', 'w', 'MarkerEdgeColor', 'w');
+plot(ax, O(:,1), O(:,2), 'o', 'MarkerSize', 6.5, 'MarkerFaceColor', [0 0.45 0.70], 'MarkerEdgeColor', [0 0.45 0.70]);
+plot(ax, gate(1), gate(2), 'v', 'MarkerSize', 14, 'MarkerFaceColor', cas, 'MarkerEdgeColor', cas);
+plot(ax, gate(1), gate(2), 'v', 'MarkerSize', 12, 'MarkerFaceColor', 'w', 'MarkerEdgeColor', 'w');
+plot(ax, gate(1), gate(2), 'v', 'MarkerSize', 9, 'MarkerFaceColor', [0.84 0.37 0], 'MarkerEdgeColor', [0.84 0.37 0]);
+% north arrow and a 1 km scale bar made of black and white halves (no text; the caption gives the length)
+xl = xlim(ax);  yl = ylim(ax);  dx = diff(xl);  dy = diff(yl);
+x = xl(2) - 0.07 * dx;  y0 = yl(2) - 0.19 * dy;  Lh = 0.12 * dy;  w = 0.032 * dx;
+patch(ax, x + [-w w 0], y0 + Lh + [0 0 0.07 * dy], 'w', 'EdgeColor', cas, 'LineWidth', 1.2);  plot(ax, [x x], [y0 y0 + Lh], '-', 'Color', cas, 'LineWidth', 4);  plot(ax, [x x], [y0 y0 + Lh], '-', 'Color', 'w', 'LineWidth', 2);
+patch(ax, x + [-w w 0], y0 + Lh + [0 0 0.07 * dy], 'w', 'EdgeColor', cas, 'LineWidth', 1.2);
+x0 = xl(2) - 0.05 * dx - 1000;  y1 = yl(1) + 0.05 * dy;  hh = 0.018 * dy;
+patch(ax, [x0 x0 + 500 x0 + 500 x0], y1 + [0 0 hh hh], 'k', 'EdgeColor', 'k');  patch(ax, [x0 + 500 x0 + 1000 x0 + 1000 x0 + 500], y1 + [0 0 hh hh], 'w', 'EdgeColor', 'k', 'LineWidth', 1);
+exportgraphics(fg, file, 'Resolution', 300, 'BackgroundColor', 'w');
+A = imread(file);  if size(A, 1) ~= size(A, 2) || abs(size(A, 1) - 780) > 8, error('paperMap: the map must be square and about 780 pixels (6.6 cm at 300 dpi), got %d x %d', size(A, 2), size(A, 1)); end
+close(fg);
+fx = @(p) (p(:,1) - (cc(1) - half)) / (2 * half);  fy = @(p) ((cc(2) + half) - p(:,2)) / (2 * half);
+P = [gate; O];  out = struct('names', ["gate"; compose("observation_point_%d", (1:size(O, 1))')], 'xy', [fx(P) fy(P)]);
 end
 
 function h = halfOf(site, c, obs)

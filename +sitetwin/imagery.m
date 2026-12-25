@@ -25,6 +25,11 @@ function img = imagery(region, opts)
 %   JPEG file (a lossy copy of the provider's tiles, quality 90). If the download fails a warning is issued
 %   and img.available is false: the views then use natural terrain colours.
 %
+%   Contrast="natural" (default: the picture as it is) or "strong": a display step after the chain above (luminance stretched between its 1st and
+%   99th percentile to 0.06..0.92, colour ratios kept; see sitetwin.internal.enhanceContrast). ContrastLimits=[lo hi] fixes the luminance
+%   limits (0..1) so that pictures that are compared get the same stretch. The result has img.contrast (mode, limits, share of limited pixels)
+%   and "Contrast enhanced for display." in img.attribution. Works for every provider and for your own file.
+%
 %   Output: rgb (uint8, rows run north to south), bbox [S W N E], provider, attribution (string),
 %   licence (string), mPerPixel (nominal), available, fromCache.
 arguments
@@ -44,6 +49,18 @@ arguments
     opts.SceneDays (1,1) double = 365
     opts.MaxWindowCloud (1,1) double = 0.5
     opts.SharpenAmount (1,1) double {mustBeNonnegative} = 0.5     % Sentinel-2 chain: strength of the halo-free sharpening (0.15 or less for the photo look)
+    opts.Contrast (1,1) string {mustBeMember(opts.Contrast, ["natural" "strong"])} = "natural"
+    opts.ContrastLimits (1,:) double = []
+end
+if opts.Contrast == "natural" && ~isempty(opts.ContrastLimits)
+    error('sitetwin:imagery:contrastLimits', 'ContrastLimits is used only with Contrast="strong".');
+end
+if opts.Contrast == "strong"
+    o = opts;  o.Contrast = "natural";  o.ContrastLimits = [];
+    args = namedargs2cell(o);
+    img = sitetwin.imagery(region, args{:});
+    if img.available, img = sitetwin.internal.applyContrast(img, opts.ContrastLimits); end
+    return
 end
 if isstruct(region) && isfield(region, 'lat') && isfield(region, 'lon') && ~isfield(region, 'ring')
     bb = [min(region.lat(:)) min(region.lon(:)) max(region.lat(:)) max(region.lon(:))];     % a terrain grid
