@@ -10,7 +10,7 @@ It is for students and researchers who need a checkable model of a real place. T
 
 ## Install
 
-Download `Geographic Digital Twin Toolbox.mltbx` and open it in MATLAB. Or add the folder `toolbox` of this repository to the path. You need MATLAB with the Mapping Toolbox and the Image Processing Toolbox. The Statistics and Machine Learning Toolbox is needed only for `addZones`.
+Download this repository (green Code button, Download ZIP), unpack it, and in MATLAB run `addpath("<folder you unpacked>/toolbox")`. (A ready-made `.mltbx` file is made by `buildtool package`.) You need MATLAB with the Mapping Toolbox and the Image Processing Toolbox. The Statistics and Machine Learning Toolbox is needed only for `addZones`.
 
 ## Your first result: no internet
 
@@ -18,7 +18,7 @@ Download `Geographic Digital Twin Toolbox.mltbx` and open it in MATLAB. Or add t
 site = sitetwin.demo();            % an artificial site made by code, not a real place
 f = sitetwin.view3d(site);         % 3D view
 r = sitetwin.length3d(site);       % map length and length over the ground
-sitetwin.export(site, "demo.geojson");
+sitetwin.export(site, "demo.geojson", Overwrite=true);   % a file for QGIS and other programs
 ```
 
 ## Your first real place
