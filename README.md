@@ -139,6 +139,14 @@ invented: no upscaling, no AI, no painted texture. The viewer page shows the pic
 it is larger than 8192 pixels), with mipmaps and full anisotropic filtering, prints the image resolution on screen and stops the zoom
 where one image pixel covers 5 screen pixels. The viewer lights the terrain from the sun of the scene.
 
+**Sentinel-2 offset.** Processing baseline 04.00 and later add an offset of -0.1 to the reflectance. The Earth Search files already have it applied
+(`earthsearch:boa_offset_applied`, and the catalogue still lists `offset: -0.1` in `raster:bands`; see Element84/earth-search issue 71, and the flag is
+sometimes wrong). `sitetwin.internal.s2Offset` therefore decides from the pixels as well: if the darkest 0.1 % of the values are far below DN 1000 the
+offset is already applied and 0 is used, otherwise the listed offset. If flag and pixels disagree the pixels win and a warning
+`sitetwin:sentinel2:offsetFlag` is given. The decision and its reason are stored in `site.imagery.offset_decision`,
+old cached scenes are corrected when they are loaded, and every band is limited from below to a reflectance of 0.004 (noise level) so that no pixel has
+a band at exactly zero.
+
 ## Export to KML and GeoJSON
 ```matlab
 sitetwin.export(site, "site.geojson");                              % boundary + route (+ zones if computed)

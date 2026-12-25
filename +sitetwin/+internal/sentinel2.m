@@ -29,6 +29,12 @@ if opts.Scene == "" && ~isempty(hit)
     [~, i] = sort([hit.datenum], 'descend');
     L = load(fullfile(hit(i(1)).folder, hit(i(1)).name), 's');
     s = L.s;  s.fromCache = true;
+    if ~isfield(s, 'offset_decision')                               % older cache: made before the offset was checked, fix it now
+        s.DN(s.DN == 0) = 1;                                        % the old code clipped dark pixels to 0, which means no data
+        dec = sitetwin.internal.s2Offset(s.DN, NaN, s.offset);
+        s.offset = dec.offset;  s.offset_decision = dec;  s.offset_decision.reason = "corrected an old cached scene: " + dec.reason;
+        save(fullfile(hit(i(1)).folder, hit(i(1)).name), 's', '-v7.3');
+    end
     return
 end
 S = bbox(1);  W = bbox(2);  N = bbox(3);  E = bbox(4);
@@ -92,8 +98,9 @@ end
 if any(raw(:, :, 1) == 0, 'all') && mean(raw(:, :, 1) == 0, 'all') > 0.001
     error('sitetwin:sentinel2:nodata', 'The chosen window contains no-data pixels.');
 end
-rb = A.red.raster_bands;  if iscell(rb), rb = rb{1}; end  
+rb = A.red.raster_bands;  if iscell(rb), rb = rb{1}; end
 if isstruct(rb) && isfield(rb, 'scale'), sc = double(rb.scale);  of = double(rb.offset); else, sc = 1e-4;  of = -0.1; end
+flag = NaN;  if isfield(f.properties, 'earthsearch_boa_offset_applied'), flag = double(f.properties.earthsearch_boa_offset_applied); end
 % resample to a latitude/longitude grid with 10 m pixels
 nLat = round((N - S) * 111195 / 10);  nLon = round((E - W) * 111195 * cosd(lat0) / 10);
 lat = linspace(N - (N - S) / nLat / 2, S + (N - S) / nLat / 2, nLat)';
@@ -104,11 +111,13 @@ cc = (x - chosen.tr(3)) / chosen.tr(1) + 0.5 - chosen.cols(1) + 1;
 rr = (chosen.tr(6) - y) / abs(chosen.tr(5)) + 0.5 - chosen.rows(1) + 1;
 DN = zeros(nLat, nLon, 3, 'uint16');
 for b = 1:3
-    DN(:, :, b) = uint16(max(0, interp2(double(raw(:, :, b)), cc, rr, 'cubic')));
+    DN(:, :, b) = uint16(max(1, interp2(double(raw(:, :, b)), cc, rr, 'cubic')));      % 0 means no data, so valid pixels are never below 1
 end
+dec = sitetwin.internal.s2Offset(DN, flag, of);  of = dec.offset;
+if dec.disagree, warning('sitetwin:sentinel2:offsetFlag', '%s', char(dec.reason)); end
 dt = string(f.properties.datetime);
 yr = extractBefore(dt, 5);
-s = struct('DN', DN, 'scale', sc, 'offset', of, 'bbox', bbox, 'mPerPixel', [10 10], 'bands', ["B04" "B03" "B02"], ...
+s = struct('DN', DN, 'scale', sc, 'offset', of, 'bbox', bbox, 'mPerPixel', [10 10], 'bands', ["B04" "B03" "B02"], 'offset_decision', dec, ...
     'scene', struct('id', string(f.id), 'datetime', dt, 'date', extractBefore(dt, 11), 'cloud_scene', double(f.properties.eo_cloud_cover), ...
         'cloud_window', chosen.cloud_window, 'sun_azimuth', optnum(f.properties, 'view_sun_azimuth'), 'sun_elevation', optnum(f.properties, 'view_sun_elevation'), 'epsg', chosen.ep), ...
     'attribution', "Imagery: Contains modified Copernicus Sentinel data " + yr + " (Sentinel-2 L2A, scene " + extractBefore(dt, 11) + "), read from AWS Open Data (Earth Search); free, full and open licence (Sentinel Data Legal Notice).", ...

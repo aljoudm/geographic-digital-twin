@@ -52,7 +52,7 @@ if opts.Provider == "sentinel2"
         s2 = sitetwin.internal.sentinel2(bb, CacheDir=opts.CacheDir, Days=opts.SceneDays, MaxWindowCloud=opts.MaxWindowCloud, Verbose=opts.Verbose);
         [rgb, pinfo] = sitetwin.internal.processImagery(single(double(s2.DN) * s2.scale + s2.offset));
         img = struct('rgb', rgb, 'bbox', bb, 'provider', 'sentinel2', 'attribution', s2.attribution, 'licence', s2.licence, ...
-            'mPerPixel', 10, 'available', true, 'fromCache', s2.fromCache, 'processed', true, 'processing', pinfo, 'scene', s2.scene);
+            'mPerPixel', 10, 'available', true, 'fromCache', s2.fromCache, 'processed', true, 'processing', pinfo, 'scene', s2.scene, 'offset_decision', s2.offset_decision);
         return
     catch err
         warning('sitetwin:imagery:sentinel2', 'Sentinel-2 scene not available (%s). Using the EOX mosaic instead.', strtrim(strrep(err.message, newline, ' ')));
