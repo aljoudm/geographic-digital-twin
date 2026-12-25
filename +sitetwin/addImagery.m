@@ -2,7 +2,6 @@ function site = addImagery(site, opts)
 %ADDIMAGERY  Download satellite imagery for a site and store it in site.imagery (so that save/load keep it).
 %   site = sitetwin.addImagery(site)                    open imagery (Sentinel-2 cloudless, CC BY 4.0)
 %   site = sitetwin.addImagery(site, Provider="sentinel2")   one recent cloud-free Sentinel-2 scene at 10 m (falls back to EOX)
-%   site = sitetwin.addImagery(site, Provider="esri")   see the notes in sitetwin.imagery
 %   site = sitetwin.addImagery(site, File="ortho.tif", Attribution="Imagery: ...")   your own georeferenced image (option 2);
 %        together with sitetwin.terrain(..., TerrainFile=...) the site can be 1 m or finer. Errors: no CRS, wrong place, partial cover.
 %   site = sitetwin.addImagery(site, Provider="none")   remove the imagery

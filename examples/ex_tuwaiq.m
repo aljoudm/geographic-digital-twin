@@ -2,7 +2,6 @@
 %   The 3 km circle sits across the 46 E and 25 N DEM tile borders (four tiles are downloaded, about 155 MB,
 %   the first time). Writes figures, an interactive page, the site file and route.csv into the "figures" folder of
 %   this repository (ignored by git). A different cache folder can be used by defining cacheDir before running;
-%   defining provider = "esri" uses Esri imagery instead of the open Sentinel-2 cloudless (read sitetwin.imagery first).
 %
 %   Terrain: Copernicus DEM GLO-30. Roads: OpenStreetMap contributors, ODbL. Imagery: see the figure text.
 %   LIMIT: the DEM has a 30 m grid and is a surface model. A vertical or overhanging cliff appears as a steep

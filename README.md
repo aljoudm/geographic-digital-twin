@@ -186,7 +186,7 @@ in the file; imagery is never exported. The tests write both formats and read th
 | Roads | OpenStreetMap contributors | ODbL, keep the attribution |
 | Imagery (default) | Sentinel-2 cloudless 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 | CC BY 4.0 |
 | Imagery (optional, `Provider="sentinel2"`) | One Sentinel-2 L2A scene (bands B04, B03, B02) read from the AWS Open Data archive through the Earth Search catalogue; the scene date is printed in the credit: "Contains modified Copernicus Sentinel data <year>" | free, full and open (Sentinel Data Legal Notice) |
-| Imagery (optional) | Esri World Imagery (`Provider="esri"`) | Esri terms apply, attribution required; read them first |
+| Imagery (optional, own key, browser only) | Online viewer tile providers, for example Esri with the user's own key | the provider's terms and prices apply; not stored in site files |
 | Viewer | Three.js r147 | MIT (`resources/viewer/LICENSE_three.txt`) |
 
 Satellite imagery and terrain tiles are never committed to this repository. The library itself is MIT licensed

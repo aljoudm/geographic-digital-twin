@@ -472,16 +472,28 @@ function updateTiles(now){
 function onlineVisible(v){ onl.on=v; onl.shown.forEach(function(n){ n.mesh.visible=v; }); var base=!(v&&onl.baseHidden); tFine.visible=tCoarse.visible=base; if (v) onl.lastSel=0; dirty=true; }
 if (ON){
   ON.targetPx=ON.targetPx||560;
-  if (ON.needsKey){ ON.key=window.prompt('This tile provider needs your own API key. Paste it here. It stays in memory while this page is open: it is not saved in the page, in a file or in the browser, and you must type it again next time:')||''; }
-  onl.on=true; scene.add(onl.group);
-  var zr=ON.rootZoom, n0=Math.pow(2,zr);
-  var xa=Math.floor((D.lon_w+180)/360*n0), xb=Math.floor((D.lon_e+180)/360*n0), ya=Math.floor(mercY(D.lat_n)*n0), yb=Math.floor(mercY(D.lat_s)*n0);
-  for (var ty=ya;ty<=yb;ty++) for (var tx=xa;tx<=xb;tx++){ var rn=getNode(zr,tx,ty); if (rn){ onl.roots.push(rn); request(rn,0); } }
-  pump();
   var ti=document.createElement('div'); ti.id='tileInfo'; ti.className='lg'; ti.style.marginTop='6px'; document.getElementById('ui').appendChild(ti);
-  document.getElementById('cImg').addEventListener('change',function(e){ onlineVisible(e.target.checked); });
-  if (D.attribution.indexOf(ON.attribution)<0){ D.attribution.push(ON.attribution); document.getElementById('foot').innerHTML+='<br>'+ON.attribution.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-  document.getElementById('foot').innerHTML+='<br>Image tiles are streamed live while you look (internet needed).';
+  var provNote='Online tiles from '+ON.provider+': the provider\u2019s own terms and prices apply, the internet is needed while you look, and these images are not saved in site files or exports.';
+  function startOnline(){
+    onl.on=true; scene.add(onl.group);
+    var zr=ON.rootZoom, n0=Math.pow(2,zr);
+    var xa=Math.floor((D.lon_w+180)/360*n0), xb=Math.floor((D.lon_e+180)/360*n0), ya=Math.floor(mercY(D.lat_n)*n0), yb=Math.floor(mercY(D.lat_s)*n0);
+    for (var ty=ya;ty<=yb;ty++) for (var tx=xa;tx<=xb;tx++){ var rn=getNode(zr,tx,ty); if (rn){ onl.roots.push(rn); request(rn,0); } }
+    pump();
+    document.getElementById('cImg').addEventListener('change',function(e){ onlineVisible(e.target.checked); });
+    if (D.attribution.indexOf(ON.attribution)<0){ D.attribution.push(ON.attribution); document.getElementById('foot').innerHTML+='<br>'+ON.attribution.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    document.getElementById('foot').innerHTML+='<br>'+provNote;
+    dirty=true;
+  }
+  if (ON.needsKey){
+    // no key yet: the page works with the open imagery; the key is typed into this box, kept in memory only, never saved, printed or put in the page
+    var onSave=ON;  ON=null;  onl.on=false;
+    ti.innerHTML='<b>No key entered.</b> The online imagery needs YOUR OWN key from the provider (not included, never stored here). Showing the open imagery of the page for now.<br>'+provNote+'<br>';
+    var inp=document.createElement('input'); inp.type='password'; inp.autocomplete='off'; inp.placeholder='paste your key'; inp.style.cssText='width:150px;margin-top:4px';
+    var bt=document.createElement('button'); bt.textContent='Use key'; bt.style.marginLeft='4px';
+    bt.onclick=function(){ var k=(inp.value||'').trim(); inp.value=''; if (!k) return; ON=onSave; ON.key=k; ti.innerHTML=''; startOnline(); };
+    ti.appendChild(inp); ti.appendChild(bt);
+  } else { startOnline(); }
 }
 
 // ---------- loop

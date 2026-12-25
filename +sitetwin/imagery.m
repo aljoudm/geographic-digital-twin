@@ -2,16 +2,14 @@ function img = imagery(region, opts)
 %IMAGERY  Satellite image of a box, downloaded in tiles, stitched and cached. Never committed to the repository.
 %   img = sitetwin.imagery([S W N E])
 %   img = sitetwin.imagery(site.terrain, Provider="eox")
-%   img = sitetwin.imagery(bbox, Provider="esri", MetresPerPixel=3)
 %
 %   Providers
 %     "eox"   Sentinel-2 cloudless by EOX IT Services GmbH, the 2016 mosaic (layer "s2cloudless"), 10 m per pixel,
 %             licence CC BY 4.0 (free to use, also commercially, with attribution). DEFAULT: it is the open choice.
-%     "esri"  Esri World Imagery, about 1 m per pixel where available. Esri requires attribution and its terms
-%             restrict how the service may be used and cached; whether automated keyless requests like these are
-%             allowed was NOT clear from the published terms. Opt-in only: read the terms of use of the service
-%             (World Imagery item on ArcGIS Online) and use it at your own responsibility. It is much sharper
-%             than the open choice.
+%     "esri"  DISABLED. Esri World Imagery without the user's own key is not clearly allowed by the published Esri terms (the legacy keyless
+%             tile service is deprecated and the new basemap service needs a key and the account holder's agreement). The library therefore
+%             never calls Esri by itself. With your own key you can use it in the browser only: sitetwin.viewer(site, Online=true,
+%             TileProvider="esri"); the key is pasted into the page, kept in memory, never stored, and the images are not saved in site files.
 %
 %     "sentinel2"  ONE recent, cloud-free Sentinel-2 L2A scene at its native 10 m (bands B04, B03, B02 at 16 bit), read from the
 %             public AWS Open Data archive (Earth Search catalogue, no key). Copernicus Sentinel data are free, full and open
@@ -70,15 +68,15 @@ if opts.Provider == "sentinel2"
         opts.Provider = "eox";
     end
 end
+if opts.Provider == "esri"
+    error('sitetwin:imagery:esriDisabled', ['Provider="esri" is disabled: keyless use of Esri World Imagery is not clearly allowed by the Esri terms. Use the open imagery (default, or "sentinel2"), your own image (File=...), ' ...
+        'or, with your own key, the online viewer: sitetwin.viewer(site, Online=true, TileProvider="esri").']);
+end
 switch opts.Provider
     case "eox"
         native = 10;
         att = "Imagery: Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016, CC BY 4.0.";
         lic = "CC BY 4.0";
-    case "esri"
-        native = 2;
-        att = "Imagery: Esri, Vantor, Earthstar Geographics, and the GIS User Community.";
-        lic = "Esri terms of use (attribution required; check the terms before use)";
 end
 mpp = opts.MetresPerPixel;  if isnan(mpp), mpp = native; end
 dLat = bb(3) - bb(1);  dLon = bb(4) - bb(2);
