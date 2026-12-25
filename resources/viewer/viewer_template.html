@@ -69,11 +69,19 @@ var canvas = document.getElementById('c'), renderer;
 try { renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, logarithmicDepthBuffer:true, powerPreference:'high-performance'}); }
 catch(e){ fail('WebGL is not available in this window. Open the page in a normal browser.'); window.__ready={webgl:false}; return; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
-renderer.setClearColor(D.theme==='dark'?0x090b10:0xffffff, 1);
+// Colour handling: textures are sRGB (decoded to linear on lookup), so the output must be encoded back to sRGB.
+// Every plain colour below is written as the sRGB value that is meant to be SEEN and converted with C() / s2l().
+renderer.outputEncoding = THREE.sRGBEncoding;
+function s2l(v){ return v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }
+function C(hex){ var c=new THREE.Color(hex); c.r=s2l(c.r); c.g=s2l(c.g); c.b=s2l(c.b); return c; }
+renderer.setClearColor(D.theme==='dark'?0x090b10:0xffffff, 1);   // the clear colour is not encoded by three r147: raw sRGB
 var scene = new THREE.Scene();
 var camera = new THREE.PerspectiveCamera(30, 1, 5, 400000);
-scene.add(new THREE.HemisphereLight(0xffffff, 0xa09a8e, 1.0));
-var sun = new THREE.DirectionalLight(0xffffff, 0.6);
+// Light budget: flat ground gets 0.60 (sky) + 0.65 * sin(38 deg) (sun) = 1.00, so it keeps the colour of the image; slopes facing the sun
+// get up to 1.25 and slopes facing away down to 0.6, which is the relief shading.
+var LIGHT_HEMI=0.60, LIGHT_SUN=0.65;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xffffff, LIGHT_HEMI));
+var sun = new THREE.DirectionalLight(0xffffff, LIGHT_SUN);
 (function(){ var az=300*Math.PI/180, el=38*Math.PI/180; sun.position.set(Math.sin(az)*Math.cos(el), Math.sin(el), -Math.cos(az)*Math.cos(el)).multiplyScalar(1e5); })();
 scene.add(sun);
 
@@ -227,7 +235,7 @@ var bnd=makeLines([D.boundary],25), rds=makeLines(D.roads,30);
 var dark=D.theme==='dark';
 function ribbon(L,color,order){ var m=new THREE.Mesh(L.g,new THREE.MeshBasicMaterial({color:color,side:THREE.DoubleSide})); m.frustumCulled=false; m.renderOrder=order; scene.add(m); return m; }
 var bndHalo=makeLines([D.boundary],25), rdsHalo=makeLines(D.roads,30);
-var mBH=ribbon(bndHalo,0x000000,2), mB=ribbon(bnd,0xffc83d,3), mRH=ribbon(rdsHalo,0x000000,2), mR=ribbon(rds,0xffffff,3);
+var mBH=ribbon(bndHalo,C(0x000000),2), mB=ribbon(bnd,C(0xffc83d),3), mRH=ribbon(rdsHalo,C(0x000000),2), mR=ribbon(rds,C(0xffffff),3);
 var lastLiftDist=0;
 function fillRibbon(L,wpx,lift,mpp){
   var p=L.g.attributes.position.array, w=0.5*wpx*mpp;
@@ -247,7 +255,7 @@ function placeLines(){
 var lineB={set visible(v){ mB.visible=mBH.visible=v; }}, lineR={set visible(v){ mR.visible=mRH.visible=v; }};
 // computed streams (blue ribbons)
 var haveStr = D.streams && D.streams.length>0, strL=null, strH=null, mS=null, mSH=null;
-if (haveStr){ strL=makeLines(D.streams,30); strH=makeLines(D.streams,30); mSH=ribbon(strH,0x000000,2); mS=ribbon(strL,0x3fa0ff,3);
+if (haveStr){ strL=makeLines(D.streams,30); strH=makeLines(D.streams,30); mSH=ribbon(strH,C(0x000000),2); mS=ribbon(strL,C(0x3fa0ff),3);
   document.getElementById('rStr').style.display='flex'; }
 var lineS={set visible(v){ if (mS) mS.visible=mSH.visible=v; }};
 // buildings: extruded footprints, flat shaded; a warm colour marks an ASSUMED height
@@ -255,7 +263,7 @@ var bldMesh=null, bldBase=null;
 (function(){
   if (!D.buildings || !D.buildings.length) return;
   var P=[], Cc=[], B=[], sunV=[Math.sin(300*Math.PI/180), -Math.cos(300*Math.PI/180)];   // east, south(+z) components of the direction to the sun
-  var cT=[0.93,0.93,0.90], cA=[0.88,0.76,0.58], nAss=0;
+  var cT=[0.93,0.93,0.90].map(s2l), cA=[0.88,0.76,0.58].map(s2l), nAss=0;
   D.buildings.forEach(function(b){
     var n=b.p.length/2, xs=[], zs=[], gs=[], i;
     for (i=0;i<n;i++){ xs.push((b.p[2*i+1]-D.lon0)*kx); zs.push(-((b.p[2*i]-D.lat0)*ky)); var g=hAt(xs[i],zs[i]); gs.push(isFinite(g)?g:NaN); }
@@ -319,7 +327,7 @@ function flyTo(pose){ tween={t0:performance.now(), dur:700, p0:camera.position.c
 var h0=homePose(); camera.position.copy(h0.p); controls.target.copy(h0.t);
 document.getElementById('bReset').onclick=function(){ flyTo(homePose()); };
 document.getElementById('bTop').onclick=function(){ flyTo(topPose()); };
-document.getElementById('cImg').onchange=function(e){ if (texLC && document.getElementById('cLc').checked) return; matBase.map=e.target.checked?texImg:null; matBase.color.set(e.target.checked?0xffffff:0xb9b2a4); matBase.needsUpdate=true; dirty=true; };
+document.getElementById('cImg').onchange=function(e){ if (texLC && document.getElementById('cLc').checked) return; matBase.map=e.target.checked?texImg:null; matBase.color.copy(e.target.checked?C(0xffffff):C(0xb9b2a4)); matBase.needsUpdate=true; dirty=true; };
 document.getElementById('cBnd').onchange=function(e){ lineB.visible=e.target.checked; dirty=true; };
 document.getElementById('cRoad').onchange=function(e){ lineR.visible=e.target.checked; dirty=true; };
 document.getElementById('cStr').onchange=function(e){ lineS.visible=e.target.checked; dirty=true; };
@@ -338,7 +346,7 @@ rVE.addEventListener('input',function(){ setVE(parseFloat(rVE.value)); });
 
 // ---------- picking
 var ray=new THREE.Raycaster(), mouse=new THREE.Vector2(), info=document.getElementById('info');
-var marker=new THREE.Mesh(new THREE.SphereGeometry(1,16,12), new THREE.MeshBasicMaterial({color:0xff2d55,depthTest:false})); marker.visible=false; marker.renderOrder=5; scene.add(marker);
+var marker=new THREE.Mesh(new THREE.SphereGeometry(1,16,12), new THREE.MeshBasicMaterial({color:C(0xff2d55),depthTest:false})); marker.visible=false; marker.renderOrder=5; scene.add(marker);
 var markerXZ={x:0,z:0};
 function placeMarker(x,z){ var h=hAt(x,z); marker.position.set(x,h*VE+2,z); marker.scale.setScalar(Math.max(4,camDist()*0.006)); marker.visible=true; markerXZ={x:x,z:z}; }
 function slopeAt(x,z){
@@ -396,7 +404,7 @@ meshes.forEach(function(m){ m.update(); }); placeLines(); placeBuildings();
 requestAnimationFrame(frame);
 window.__ready={webgl:true, vertices:fine.hb.length+coarse.hb.length, triangles:(fine.g.index.count+coarse.g.index.count)/3};
 if (window.__hc) { try{ window.__hc.sendEventToMATLAB('ready',window.__ready); }catch(e){} }
-window.__viewer={camera:camera,controls:controls,setVE:setVE,hAt:hAt,pick:pick,renderer:renderer,flyTo:flyTo,homePose:homePose};
+window.__viewer={snapshot:function(){ renderer.render(scene,camera); return canvas.toDataURL('image/png'); },scene:scene,camera:camera,controls:controls,setVE:setVE,hAt:hAt,pick:pick,renderer:renderer,flyTo:flyTo,homePose:homePose};
 })();
 </script>
 </body>

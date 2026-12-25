@@ -19,7 +19,7 @@ function out = viewer(site, opts)
 %   Options: Mode ("window" | "browser" | "none"), File (default: sitetwin_viewer.html in the temporary folder),
 %   Title, Theme ("light"|"dark"), VerticalExaggeration (start value), Imagery ("auto"|"none"), CoarseStride (4),
 %   DetailRadius (metres around the boundary middle in full detail; default 1.35 x boundary half-size + 500),
-%   MaxLayerCells (700000), Benchmark (the page orbits for 4 s and reports its frame rate).
+%   MaxLayerCells (700000), Process (true; false = show the image exactly as given), Benchmark (the page orbits for 4 s and reports its frame rate).
 %   Output: struct with file, bytes, mode, figure (the uifigure or []), grid and mesh sizes.
 arguments
     site (1,1) struct
@@ -33,6 +33,7 @@ arguments
     opts.DetailRadius (1,1) double = NaN
     opts.MaxLayerCells (1,1) double = 700e3
     opts.Benchmark (1,1) logical = false
+    opts.Process (1,1) logical = true
 end
 res = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'viewer');
 need = ["three.min.js" "OrbitControls.js" "viewer_template.html" "LICENSE_three.txt"];
@@ -91,7 +92,7 @@ end
 if ~isempty(im) && ~isempty(im.rgb)
     rgb = im.rgb;  ib = im.bbox;  kind = "imagery";
     if max(size(rgb, 1), size(rgb, 2)) > 4096, rgb = imresize(rgb, 4096 / max(size(rgb, 1), size(rgb, 2))); end
-    rgb = uint8(255 * sitetwin.internal.enhanceImagery(double(rgb) / 255));
+    if opts.Process, rgb = uint8(255 * sitetwin.internal.enhanceImagery(double(rgb) / 255)); end
 else
     kind = "natural";
     [gx, gy] = gradient(double(t.Z), dxm, dym);
