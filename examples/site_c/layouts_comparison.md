@@ -12,8 +12,8 @@ Observation points: 8 invented points on a circle of 1500 m radius around the mi
 | Distance gate to nearest mapped road (m) | 657 | 1826 |
 | Distance fence to nearest mapped road: mean (m) | 1394 | 2358 |
 | Distance fence to nearest mapped road: maximum (m) | 2477 | 3418 |
-| Computed stream crossings of the fence (count) | 4 | 10 |
-| Share of the fence seen from the 8 points, within 3 km (%) | 100 | 100 |
-| Share of the whole fence seen from the 8 points (%) | 83 | 84 |
+| Computed stream crossings of the fence (count; crossings less than 60 m apart count once) | 4 | 8 |
+| Share of the fence SEEN from the 8 points (%) | 83 | 84 |
+| Share of the fence within 3 km of at least one point (%) | 100 | 100 |
 | Length of the access road to the public track (m) | 658 | 1826 |
 | Land cover along the fence (WorldCover 2021) | Bare / sparse vegetation 100% | Bare / sparse vegetation 100% |

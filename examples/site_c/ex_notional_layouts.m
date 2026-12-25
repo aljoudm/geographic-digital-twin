@@ -9,7 +9,7 @@
 %     land cover along the fence: the WorldCover class of the 10 m pixel at every 20 m route point.
 %     access road: ends on the first public road or track it meets (layout_contents.m).
 %   Terrain: Copernicus DEM GLO-30. Roads: OpenStreetMap contributors, ODbL. Imagery: Sentinel-2. Land cover: ESA WorldCover 2021 (CC BY 4.0).
-here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(root);  addpath(here);
+here = fileparts(mfilename('fullpath'));  root = fileparts(fileparts(here));  addpath(root);  addpath(here);  addpath(fullfile(root, 'examples', 'virtual_survey'));
 figDir = fullfile(root, 'figures');  if ~isfolder(figDir), mkdir(figDir); end
 args = {};  if exist('cacheDir', 'var'), args = {'CacheDir', cacheDir}; end
 ky = 111195;  names = ["A" "B"];  files = [4 5];
@@ -31,8 +31,7 @@ for q = 1:2
     v = sitetwin.viewshed(site, obs, 2, 3000);
     % numbers
     T = site.route;  L3 = sitetwin.length3d(site);
-    sl = site.streams.lines;  nx = 0;
-    for i = 1:numel(sl), P = xy(sl(i).lat(:), sl(i).lon(:));  [xi, ~] = polyxpoly(P(:,1), P(:,2), [F(:,1); F(1,1)], [F(:,2); F(1,2)]);  nx = nx + numel(xi); end
+    [cx, ~, ~] = stream_crossings(site);  nx = numel(cx);          % crossings less than 60 m apart count once
     lc = site.landcover;  code = interp1(lc.lat(:), double(lc.codes(:, 1)) * 0, T.lat) ; %#ok<NASGU>
     ri = min(max(round(interp1(lc.lat(:), 1:numel(lc.lat), T.lat, 'linear', 'extrap')), 1), numel(lc.lat));
     ci = min(max(round(interp1(lc.lon(:), 1:numel(lc.lon), T.lon, 'linear', 'extrap')), 1), numel(lc.lon));
@@ -56,8 +55,7 @@ rowsTxt = {
     'Map length of the fence (m)', '%.0f', 'map_length_m';  'Length over the ground (m, 30 m DEM, lower bound)', '%.0f', 'ground_length_m';  'Area inside (km2)', '%.2f', 'area_km2';
     'Slope along the fence: mean (deg)', '%.1f', 'slope_mean';  'Slope along the fence: 95th percentile (deg)', '%.1f', 'slope_p95';  'Slope along the fence: maximum (deg)', '%.1f', 'slope_max';
     'Distance gate to nearest mapped road (m)', '%.0f', 'gate_road_m';  'Distance fence to nearest mapped road: mean (m)', '%.0f', 'fence_road_mean_m';  'Distance fence to nearest mapped road: maximum (m)', '%.0f', 'fence_road_max_m';
-    'Computed stream crossings of the fence (count)', '%d', 'stream_crossings';  'Share of the fence seen from the 8 points, within 3 km (%)', '%.0f', 'seen_in_range_pct';
-    'Share of the whole fence seen from the 8 points (%)', '%.0f', 'seen_pct';  'Length of the access road to the public track (m)', '%.0f', 'access_m'};
+    'Computed stream crossings of the fence (count; crossings less than 60 m apart count once)', '%d', 'stream_crossings';  'Share of the fence SEEN from the 8 points (%)', '%.0f', 'seen_pct';  'Share of the fence within 3 km of at least one point (%)', '%.0f', 'seen_in_range_pct';  'Length of the access road to the public track (m)', '%.0f', 'access_m'};
 md = "| Measure | Layout A | Layout B |" + newline + "|---|---|---|" + newline;
 for i = 1:size(rowsTxt, 1), md = md + sprintf('| %s | %s | %s |\n', rowsTxt{i, 1}, sprintf(rowsTxt{i, 2}, R(1).(rowsTxt{i, 3})), sprintf(rowsTxt{i, 2}, R(2).(rowsTxt{i, 3}))); end
 md = md + sprintf('| Land cover along the fence (WorldCover 2021) | %s | %s |\n', R(1).landcover, R(2).landcover);
@@ -70,7 +68,8 @@ hf = max(arrayfun(@(q) halfOf(Sx{q}, Cx{q}, save_obs{q}), 1:2));          % the 
 for q = 1:2, topView(Sx{q}, Cx{q}, save_obs{q}, names(q), note, fullfile(figDir, sprintf('notional_layout_%s_top.png', names(q))), 200, hf); end
 F2 = figure('Visible', 'off', 'Position', [20 20 2400 1250], 'Color', 'w');  tl = tiledlayout(F2, 1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 for q = 1:2, ax = nexttile(tl);  topView(Sx{q}, Cx{q}, save_obs{q}, names(q), note, ax, 0, hf); end
-annotation(F2, 'textbox', [0.005 0.003 0.99 0.04], 'String', char(strjoin(credit(Sx{1}), '; ') + "  Blue dots: the 8 invented observation points."), 'EdgeColor', 'none', 'FontSize', 7, 'Interpreter', 'none', 'VerticalAlignment', 'bottom');
+tl.OuterPosition = [0 0.09 1 0.91];                                                % the credits get their own strip, below the maps
+annotation(F2, 'textbox', [0.005 0.003 0.99 0.085], 'String', [cellstr(credit(Sx{1})); {'Blue dots: the 8 invented observation points.'}], 'EdgeColor', 'none', 'FontSize', 9, 'Interpreter', 'none', 'VerticalAlignment', 'bottom', 'FitBoxToText', 'off');
 title(tl, note + ": Layout A and Layout B on the same ground, same scale, north up", 'FontSize', 15, 'FontWeight', 'bold');
 exportgraphics(F2, fullfile(figDir, 'notional_layouts_side_by_side.png'), 'Resolution', 300);  close(F2);
 for q = 1:2, view3dPic(Sx{q}, Cx{q}, names(q), note, fullfile(figDir, sprintf('notional_layout_%s_3d.png', names(q)))); end
@@ -176,5 +175,6 @@ P = L(1,:);
 for i = 2:size(L, 1), n = max(1, ceil(norm(L(i,:) - L(i-1,:)) / step));  t = (1:n)' / n;  P = [P; L(i-1,:) + (L(i,:) - L(i-1,:)) .* t]; end %#ok<AGROW>
 end
 function s = credit(site)
-s = unique(string(site.attribution(:)), 'stable');  s = s(~startsWith(s, "Buildings"));
+s = string(site.attribution(:));  if isfield(site, 'imagery') && isstruct(site.imagery) && isfield(site.imagery, 'attribution'), s = [s; string(site.imagery.attribution(:))]; end
+s = unique(s, 'stable');  s = s(~startsWith(s, "Buildings"));
 end

@@ -20,20 +20,23 @@ for k = 1:numel(S)
     end
 end
 % photo style
-ph = struct('tag', {'tuwaiq', 'tuwaiq', 'tuwaiq', 'jebel_shams', 'jebel_shams'}, 'view', {[-20 22], [-70 20], [60 24], [-20 22], [110 18]}, 'win', {NaN, 4000, 3500, NaN, 3500});
+ph = struct('tag', {'tuwaiq', 'tuwaiq', 'tuwaiq', 'jebel_shams', 'jebel_shams'}, 'view', {[-20 22], [-70 20], [60 24], [-20 22], [110 18]}, 'win', {NaN, NaN, NaN, NaN, NaN});
 for k = 1:numel(ph)
     s = sitetwin.load(fullfile(fig, ph(k).tag + "_s2_site.mat"));
     f = sitetwin.view3d(s, Style="photo", Visible=false, Size=sz, View=ph(k).view, Window=ph(k).win);  save_(f, sprintf('photo_%s_%d.png', ph(k).tag, k));  close(f);
 end
 p2 = sitetwin.load(fullfile(fig, 'proof_option2_site.mat'));
 cams = {[-45 14 1500 900]; [-20 30 2600 1300]; [-100 12 2000 1000]};
-for k = 1:3
-    f = sitetwin.view3d(p2, Style="photo", Visible=false, Size=sz, View=cams{k}(1:2), Distance=cams{k}(3), Window=cams{k}(4));  save_(f, sprintf('photo_proof_%d.png', k));  close(f);
-end
+% El Capitan stays only as the example of the steep-wall limit (the picture is stretched on the wall); the new proof place comes after your choice
+f = sitetwin.view3d(p2, Style="photo", Visible=false, Size=sz, View=cams{1}(1:2), Distance=cams{1}(3), Window=cams{1}(4));  save_(f, 'limit_el_capitan_wall.png');  close(f);
 
 function saveExact(f, file)
-% the figure is exported at 192 dpi and set to exactly 2048 x 1536 pixels (the window system changes the figure size by a few percent)
+% the figure is exported at 192 dpi; if it came out a few pixels off 2048 x 1536, the picture is cropped (centred) or padded with its own edge pixels. It is never stretched.
 tmp = [tempname '.png'];  exportgraphics(f, tmp, 'Resolution', 192);  A = imread(tmp);  delete(tmp);
-if ~isequal(size(A, 1:2), [1536 2048]), A = imresize(A, [1536 2048], 'bicubic'); end
+[h, w, ~] = size(A);
+if h > 1536, r0 = floor((h - 1536) / 2);  A = A(r0 + (1:1536), :, :); end
+if w > 2048, c0 = floor((w - 2048) / 2);  A = A(:, c0 + (1:2048), :); end
+[h, w, ~] = size(A);
+if h < 1536 || w < 2048, A = padarray(A, [max(0, 1536 - h) max(0, 2048 - w)], 'replicate', 'post'); end
 imwrite(A, file);
 end

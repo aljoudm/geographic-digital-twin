@@ -18,6 +18,7 @@ bxr = (ring(:,2) - lon0) * kx;  byr = (ring(:,1) - lat0) * ky;
 half = max([abs(bxr); abs(byr)]);
 W = o.Window;
 if isnan(W), W = max(1.5 * half, 1500); end
+if o.Photo && isnan(o.Window), W = min([max(abs(Xall)) max(abs(Yall))]);  end    % photo: use ALL the terrain, the camera decides what is in the picture
 ri = find(abs(Yall) <= W);  ci = find(abs(Xall) <= W);
 if numel(ri) < 3 || numel(ci) < 3
     error('sitetwin:view3d:window', 'The window (%g m) leaves fewer than 3 terrain rows or columns.', W);
@@ -74,7 +75,7 @@ tex = min(max(base .* k, 0), 1);
 
 % ---- camera distance (computed early: the haze depends on it)
 fov = o.FieldOfView;  A = o.Size(1) / (0.95 * o.Size(2));  d = o.Distance;
-if isnan(d), d = 1.15 * W / (tand(fov / 2) * A); end
+if isnan(d), d = 1.15 * W / (tand(fov / 2) * A);  if o.Photo, d = 0.5 * d; end, end     % photo: close enough that the ground fills the lower part of the picture
 texelM = 0;  dSharp = 0;
 if kind == "imagery"
     texelM = max(abs(diff(imagery.bbox([1 3]))) * ky / size(imagery.rgb, 1), abs(diff(imagery.bbox([2 4]))) * kx / size(imagery.rgb, 2));
@@ -88,19 +89,32 @@ if ph && o.Haze
     Xi = repmat(linspace(X(1, 1), X(1, end), w), h, 1);  Yi = repmat(linspace(Y(1, 1), Y(end, 1), h)', 1, w);  Zi = imresize(Z, [h w], 'bilinear');
     dist = sqrt((Xi - cam(1)).^2 + (Yi - cam(2)).^2 + (Zi - cam(3)).^2);
     hz = 0.60 * (1 - exp(-dist / (7 * d)));                              % light haze: 8 % at the target distance, about 20 % at three times that
+    ed = min(min(Xi - min(Xi(:)), max(Xi(:)) - Xi), min(Yi - min(Yi(:)), max(Yi(:)) - Yi));     % distance to the nearest terrain edge
+    hz = max(hz, 0.85 * max(0, 1 - ed / (0.06 * (max(Xi(:)) - min(Xi(:))))) .^ 2);             % the last 6 % fade into the haze: no hard cut edge against the sky
     hazeC = reshape([0.78 0.84 0.92], 1, 1, 3);
     tex = tex .* (1 - hz) + hazeC .* hz;
 end
 tex = uint8(255 * min(max(tex, 0), 1));
 if o.Visible, vis = 'on'; else, vis = 'off'; end
+att = cellstr(site.attribution(:));
+if kind == "imagery" && isfield(imagery, 'attribution'), att = unique([att; cellstr(imagery.attribution)], 'stable'); end
+if ~o.Landcover, att = att(~startsWith(att, 'Land cover:')); end           % credit only what is shown
+if isfield(site, 'buildings') && isstruct(site.buildings) && ~o.ShowBuildings, att = att(~startsWith(att, 'Buildings:')); end
+if isfield(site, 'buildings') && isstruct(site.buildings) && o.ShowBuildings && site.buildings.count > 0 && ~any(contains(att, 'Buildings:'))
+    att = [att; cellstr(site.buildings.attribution)];
+end
+% credits: wrapped lines in a strip at the bottom of the picture (not on the terrain); the scale bar sits in the same strip
+chPerLine = max(40, floor(0.66 * o.Size(1) / 3.6));  attW = {};
+for q = 1:numel(att), wq = wrapText(att{q}, chPerLine);  attW = [attW; wq(:)]; end %#ok<AGROW>
+fb = min(0.30, (numel(attW) * 8.5 + 8) / o.Size(2) + 0.012);                                    % height of the strip as a fraction of the picture
 f = figure('Visible', vis, 'Color', bg, 'Position', [100 100 o.Size], 'InvertHardcopy', 'off', 'Name', 'sitetwin view', 'NumberTitle', 'off');
 if ph
     sk = axes(f, 'Position', [0 0 1 1], 'HitTest', 'off', 'PickableParts', 'none');
     g = linspace(0, 1, 256)' .^ 0.8;  top = [0.30 0.52 0.83];  hor = [0.80 0.87 0.95];       % row 1 (top of the picture) = zenith, last row = horizon colour
     image(sk, [0.5 1.5], [1 256], reshape(top .* (1 - g) + hor .* g, [256 1 3]));  set(sk, 'XLim', [0.5 1.5], 'YLim', [0.5 256.5]);  axis(sk, 'off');
-    ax = axes(f, 'Position', [0 0.05 1 0.95], 'Color', 'none');  hold(ax, 'on');
+    ax = axes(f, 'Position', [0 fb 1 1 - fb], 'Color', 'none');  hold(ax, 'on');
 else
-    ax = axes(f, 'Position', [0 0.05 1 0.95], 'Color', bg);  hold(ax, 'on');
+    ax = axes(f, 'Position', [0 fb 1 1 - fb], 'Color', bg);  hold(ax, 'on');
 end
 surface(ax, X, Y, Z, tex, 'FaceColor', 'texturemap', 'EdgeColor', 'none', 'FaceLighting', 'none');
 
@@ -190,19 +204,13 @@ set(ax, 'CameraTarget', tgt, 'CameraPosition', tgt + d * [sind(az) * cosd(el), -
 % ---- overlay (north arrow, scale bar, texts) in figure coordinates; redrawn when the camera moves
 ov = axes(f, 'Position', [0 0 1 1], 'Visible', 'off', 'XLim', [0 1], 'YLim', [0 1], 'HitTest', 'off', 'PickableParts', 'none');
 hold(ov, 'on');
-att = cellstr(site.attribution(:));
-if kind == "imagery" && isfield(imagery, 'attribution'), att = unique([att; cellstr(imagery.attribution)], 'stable'); end
-if ~o.Landcover, att = att(~startsWith(att, 'Land cover:')); end           % credit only what is shown
-if isfield(site, 'buildings') && isstruct(site.buildings) && ~o.ShowBuildings, att = att(~startsWith(att, 'Buildings:')); end
-if isfield(site, 'buildings') && isstruct(site.buildings) && o.ShowBuildings && site.buildings.count > 0 && ~any(contains(att, 'Buildings:'))
-    att = [att; cellstr(site.buildings.attribution)];
-end
-txt = text(ov, 0.006, 0.008, att, 'FontSize', 6, 'BackgroundColor', bg, 'Margin', 1.5, 'Color', tc, 'Interpreter', 'none', 'VerticalAlignment', 'bottom', 'HorizontalAlignment', 'left');
+patch(ov, [0 1 1 0], [0 0 fb fb], bg, 'EdgeColor', 'none');
+txt = text(ov, 0.006, 0.006, attW, 'FontSize', 6, 'Margin', 1.5, 'Color', tc, 'Interpreter', 'none', 'VerticalAlignment', 'bottom', 'HorizontalAlignment', 'left');
 if VE ~= 1
-    text(ov, 0.012, 0.975, sprintf('vertical exaggeration: x%g', VE), 'FontSize', 10, 'FontWeight', 'bold', 'Color', tc, 'VerticalAlignment', 'top');
+    text(ov, 0.012, 0.96, sprintf('vertical exaggeration: x%g', VE), 'FontSize', 10, 'FontWeight', 'bold', 'Color', tc, 'VerticalAlignment', 'top');
 end
 if o.Title ~= ""
-    text(ov, 0.5, 0.975, char(o.Title), 'FontSize', 12, 'FontWeight', 'bold', 'Color', tc, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'Interpreter', 'none');
+    text(ov, 0.5, 0.96, char(o.Title), 'FontSize', 12, 'FontWeight', 'bold', 'Color', tc, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'Interpreter', 'none');
 end
 yy = 0.90;
 for q = 1:numel(notes)
@@ -249,7 +257,7 @@ f.UserData = struct('axes', ax, 'overlay', ov, 'origin', [lat0 lon0], 'window', 
         end
         b = atan2d(vv(1), vv(2));                               % compass bearing the camera looks towards
         elv = asind(-vv(3) / dd);
-        fpx = f.Position(3:4);  apx = [fpx(1), 0.95 * fpx(2)];
+        fpx = f.Position(3:4);  apx = [fpx(1), (1 - fb) * fpx(2)];
         Aax = apx(1) / apx(2);
         % north arrow: screen direction of north for this camera (foreshortened vertically by sin(elevation))
         sx = -sind(b);  sy = cosd(b) * sind(max(elv, 5));
@@ -266,7 +274,7 @@ f.UserData = struct('axes', ax, 'overlay', ov, 'origin', [lat0 lon0], 'window', 
         fracPerM = 1 / (2 * dd * tand(ax.CameraViewAngle / 2) * Aax);
         target = 0.16;
         Lm = niceLength(target / fracPerM);
-        bw = Lm * fracPerM;  x0 = 0.035;  y0 = 0.115;
+        bw = Lm * fracPerM;  x0 = 0.74;  y0 = 0.40 * fb;                 % in the strip at the bottom right
         b1 = plot(ov, [x0 x0 + bw], [y0 y0], '-', 'Color', tc, 'LineWidth', 4);
         b2 = plot(ov, [x0 x0 + bw], [y0 y0], '-', 'Color', bg, 'LineWidth', 1.6);
         if Lm >= 1000, lab = sprintf('%g km', Lm / 1000); else, lab = sprintf('%g m', Lm); end

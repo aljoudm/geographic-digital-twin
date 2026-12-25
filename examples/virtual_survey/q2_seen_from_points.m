@@ -13,4 +13,4 @@ title(ax, sprintf('Notional Site (fictional): fence seen from 3 invented points 
 annotation(f, 'textbox', [0.01 0.005 0.98 0.05], 'String', v.note, 'EdgeColor', 'none', 'FontSize', 7);
 exportgraphics(f, fullfile(root, 'figures', 'survey_q2_seen.png'), 'Resolution', 300);
 % ANSWER:
-fprintf('%.0f %% of the fence length is seen from the three points (%.0f %% of it is within 3 km of one of them); %.1f %% of the area inside the fence. Unknown (no elevation): %.1f %%.\n', v.route_pct, v.route_in_range_pct, v.area_pct, v.unknown_pct);
+fprintf('%.0f %% of the fence length is SEEN from the three points. (%.0f %% of the fence lies within 3 km of at least one point: that is range, not visibility.) %.1f %% of the area inside the fence is seen; unknown (no elevation): %.1f %%.\n', v.route_pct, v.route_in_range_pct, v.area_pct, v.unknown_pct);

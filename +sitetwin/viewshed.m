@@ -15,7 +15,7 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %
 %   Output v: visible (logical, terrain grid, any observer), count (uint8, observers that see the cell), area_pct (% of the
 %   cells inside the boundary that are visible), area_in_range_pct (% of them within range of some observer: the rest cannot
-%   be seen because it is too far, not because it is blocked), route_pct (% of the route LENGTH visible) and route_in_range_pct,
+%   be seen because it is too far, not because it is blocked), route_pct (% of the route LENGTH that is SEEN) and route_in_range_pct (% of the route length within range of some observer: a distance, NOT a visibility),
 %   route_visible (logical per route point), observers (table: lat, lon, ground_m, eye_m, area_pct, route_pct, visible_km2),
 %   options, limits (text) and note (one line to print under a figure).
 %

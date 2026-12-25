@@ -46,8 +46,8 @@ fg = figure('Visible', 'off', 'Position', [50 50 1300 1000], 'Color', 'w');  ax 
 im = site.imagery;  ib = im.bbox;  image(ax, [ib(2) ib(4)], [ib(3) ib(1)], im.rgb);  set(ax, 'YDir', 'normal');
 for k = 1:numel(C), plot(ax, C{k}(:,1), C{k}(:,2), '-', 'Color', [0.2 0.6 1], 'LineWidth', 1.2); end
 for k = 1:numel(W), plot(ax, W{k}(:,1), W{k}(:,2), '-', 'Color', [1 0.2 0.1], 'LineWidth', 2.2); end
-plot(ax, NaN, NaN, '-', 'Color', [0.2 0.6 1], 'LineWidth', 2);  plot(ax, NaN, NaN, '-', 'Color', [1 0.2 0.1], 'LineWidth', 2);
-legend(ax, {'computed streams (not observed)', 'OpenStreetMap waterways'}, 'Location', 'northwest', 'Color', [1 1 1]);
+h1 = plot(ax, NaN, NaN, '-', 'Color', [0.2 0.6 1], 'LineWidth', 2);  h2 = plot(ax, NaN, NaN, '-', 'Color', [1 0.2 0.1], 'LineWidth', 2);
+legend(ax, [h1 h2], {'computed streams (not observed)', 'OpenStreetMap waterways'}, 'Location', 'northwest', 'Color', [1 1 1]);      % the handles say which line is which
 axis(ax, [bb(2) bb(4) bb(1) bb(3)]);  daspect(ax, [1 cosd(mean(bb([1 3]))) 1]);  xlabel(ax, 'longitude [deg]');  ylabel(ax, 'latitude [deg]');
 title(ax, sprintf('Computed streams against OpenStreetMap waterways (Tuwaiq box). Within %d m: computed %.0f %% near OSM, OSM %.0f %% near computed', D, A, B), 'FontSize', 10);
 annotation(fg, 'textbox', [0.01 0.005 0.98 0.06], 'String', {'OpenStreetMap is not complete: unmapped dry valleys do not mean the computed lines are wrong. Computed from the 30 m Copernicus DEM, default threshold, no tuning.', char(strjoin(string(site.attribution(:))', ' | '))}, 'EdgeColor', 'none', 'FontSize', 7, 'Interpreter', 'none', 'VerticalAlignment', 'bottom');
