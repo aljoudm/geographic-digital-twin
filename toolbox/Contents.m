@@ -22,6 +22,7 @@
 %   sitetwin.addLandcover  - land cover
 %   sitetwin.addStreams    - computed streams
 %   sitetwin.addBuildings  - buildings
+%   sitetwin.addRoads      - add roads to a site built with Roads=false
 %   sitetwin.addLines      - railways and other lines
 %   sitetwin.addBathymetry - sea floor
 %   sitetwin.addZones      - zone numbers

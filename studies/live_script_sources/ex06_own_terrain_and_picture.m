@@ -4,10 +4,10 @@
 demo = sitetwin.demo();  t = demo.terrain;
 d = fullfile(tempdir, "sitetwin_own_files");  if ~isfolder(d), mkdir(d); end
 R = georefcells([min(t.lat) max(t.lat)] + [-1 1] * 7.5e-5, [min(t.lon) max(t.lon)] + [-1 1] * 7.5e-5, size(t.Z), ColumnsStartFrom="north", RowsStartFrom="west");
-terrainFile = fullfile(d, "terrain.tif");  geotiffwrite(terrainFile, flipud(t.Z), R);
+terrainFile = fullfile(d, "terrain.tif");  geotiffwrite(terrainFile, t.Z, R);
 g = double(t.Z);  g = (g - min(g(:))) / (max(g(:)) - min(g(:)));
 pic = uint8(255 * cat(3, 0.4 + 0.4 * g, 0.5 + 0.3 * g, 0.3 + 0.2 * g));
-pictureFile = fullfile(d, "picture.tif");  geotiffwrite(pictureFile, flipud(pic), R);
+pictureFile = fullfile(d, "picture.tif");  geotiffwrite(pictureFile, pic, R);
 roadsFile = fullfile(d, "no_roads.json");  fid = fopen(roadsFile, "w");  fwrite(fid, '{"elements":[]}');  fclose(fid);
 %%
 %[text] ## Build with your terrain

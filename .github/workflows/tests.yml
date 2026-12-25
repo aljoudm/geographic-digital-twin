@@ -49,6 +49,25 @@ jobs:
         with:
           tasks: check test
 
+  python:
+    # a Python program opens the GeoJSON and the GeoTIFF that sitetwin.export writes, and checks the position
+    name: Python reads the exported files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          release: latest
+          products: Mapping_Toolbox
+      - uses: matlab-actions/run-command@v2
+        with:
+          command: addpath('toolbox', 'tests'); write_python_inputs(fullfile(pwd, 'python_inputs'));
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install rasterio
+      - run: python tests/python_check.py python_inputs
+
   oldest:
     # buildtool exists from R2022b; the oldest release runs the same test file directly.
     name: MATLAB R2022a (runtests)

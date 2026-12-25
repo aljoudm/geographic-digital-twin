@@ -2,10 +2,14 @@ function [txt, ep, lastMsg] = overpassQuery(q, opts)
 %OVERPASSQUERY  Send an Overpass query to the endpoints in turn (webwrite, then system curl). txt is empty if all fail.
 %   opts needs: Endpoints, MaxAttempts, RetryPause, Timeout, UseCurl, Verbose.
 txt = '';  ep = "";  lastMsg = "";
+clock = tic;  limit = Inf;  if isfield(opts, 'TotalTimeout'), limit = opts.TotalTimeout; end
 wo = weboptions('Timeout', opts.Timeout, 'UserAgent', sitetwin.internal.userAgent(), ...
     'HeaderFields', {'Accept' '*/*'}, 'ContentType', 'text');
 for e = 1:numel(opts.Endpoints)
     for a = 1:opts.MaxAttempts
+        if toc(clock) > limit
+            lastMsg = sprintf('stopped after %.0f s (TotalTimeout)', toc(clock));  return
+        end
         skipCurl = false;
         for method = ["webwrite" "curl"]
             if method == "curl" && (~opts.UseCurl || skipCurl), continue, end

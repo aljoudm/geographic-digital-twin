@@ -10,7 +10,7 @@ arguments
 end
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(root, 'toolbox'));  addpath(fullfile(root, 'tests'));
-names = ["check_boundary" "check_terrain_offline" "check_roads_offline" "check_layers_offline" "check_view_offline" "check_terrainfile_offline" "check_userlayers_offline" "check_sudair_sources" "check_lines_offline" "check_bathymetry_offline" "check_site_c_outlines" "check_site_c_new_outlines" "check_surface_offline" "check_viewshed_offline" "check_length3d_offline" "check_export_offline" "check_viewer_template" "check_imagery_offline" "check_s2_offset" "check_file_imagery" "check_viewer_online" "check_photo_style" "check_contrast" "check_audit" "check_help" "check_nostats" "check_reliability" "check_live_scripts"];
+names = ["check_boundary" "check_terrain_offline" "check_roads_offline" "check_layers_offline" "check_view_offline" "check_terrainfile_offline" "check_userlayers_offline" "check_sudair_sources" "check_lines_offline" "check_bathymetry_offline" "check_site_c_outlines" "check_site_c_new_outlines" "check_surface_offline" "check_viewshed_offline" "check_length3d_offline" "check_export_offline" "check_viewer_template" "check_imagery_offline" "check_s2_offset" "check_file_imagery" "check_viewer_online" "check_photo_style" "check_contrast" "check_audit" "check_help" "check_nostats" "check_reliability" "check_live_scripts" "check_formats"];
 if opts.Network
     names = [names "net_terrain" "net_roads" "net_build"];
 end

@@ -16,6 +16,7 @@ function site = build(opts)
 %                   this wide (default 3000)
 %     RoadClasses   "major" (default), "all", or a list of highway values
 %     RoadsFile     a saved Overpass JSON to use instead of the internet
+%     Roads         false: build without roads (no road download, no road_dist_m layer); add them later with sitetwin.addRoads
 %     MaxRoadDistM cap [m] for the road_dist_m layer (default Inf: none)
 %     RouteStep     distance between route points [m] (default 20)
 %     NPoints       vertices of a Center/Radius circle (default 72)
@@ -33,6 +34,7 @@ function site = build(opts)
 %     RoadSearchM  metres, default 3000: roads are read this far outside the terrain.
 %     RoadClasses  "major" (default), "all" or a list of OpenStreetMap highway classes.
 %     RoadsFile  text, default "": a saved Overpass answer (no download).
+%     Roads  true (default) or false: false builds without roads, which are then added later with sitetwin.addRoads.
 %     MaxRoadDistM  metres, default Inf: upper limit of the road distance layer.
 %     RouteStep  metres, default 20: spacing of the route points.
 %     TerrainOptions, RoadsOptions  cell arrays of name-value pairs for sitetwin.terrain and sitetwin.roads (for example your own TerrainFile).
@@ -48,7 +50,7 @@ function site = build(opts)
 %   Limits:
 %     Needs the internet the first time (terrain tiles, roads) unless you give TerrainOptions with a file and RoadsFile. The first build can take minutes. Terrain between 50 degrees north and south only for the Copernicus tiles.
 %
-%   See also: sitetwin.boundary, sitetwin.terrain, sitetwin.save, sitetwin.view3d
+%   See also: sitetwin.addRoads, sitetwin.boundary, sitetwin.terrain, sitetwin.save, sitetwin.view3d
 arguments
     opts.Boundary = []
     opts.Center (1,:) double = []
@@ -58,6 +60,7 @@ arguments
     opts.RoadSearchM (1,1) double {mustBePositive} = 3000
     opts.RoadClasses (1,:) string = "major"
     opts.RoadsFile (1,1) string = ""
+    opts.Roads (1,1) logical = true
     opts.MaxRoadDistM (1,1) double {mustBePositive} = Inf
     opts.RouteStep (1,1) double {mustBePositive} = 20
     opts.CacheDir (1,1) string = sitetwin.internal.defaultCache()
@@ -81,10 +84,17 @@ ky = 111195;
 mLat = opts.RoadSearchM / ky;
 mLon = opts.RoadSearchM / (ky * cosd(min(max(abs(t.bbox([1 3]))), 89.9)));
 rbb = [t.bbox(1) - mLat, t.bbox(2) - mLon, t.bbox(3) + mLat, t.bbox(4) + mLon];
-rd = sitetwin.roads(rbb, 'Classes', opts.RoadClasses, 'RoadsFile', opts.RoadsFile, 'CacheDir', opts.CacheDir, 'Verbose', v, opts.RoadsOptions{:});
-say(v, t0, 'roads: %d ways, available=%d, classes=%s', numel(rd.ways), rd.available, rd.classes);
-
-L = sitetwin.layers(t, rd, MaxRoadDistM=opts.MaxRoadDistM);
+if opts.Roads
+    say(v, t0, 'roads: asking OpenStreetMap (a busy server can take a minute; Roads=false builds without roads, sitetwin.addRoads adds them later)');
+    rd = sitetwin.roads(rbb, 'Classes', opts.RoadClasses, 'RoadsFile', opts.RoadsFile, 'CacheDir', opts.CacheDir, 'Verbose', v, opts.RoadsOptions{:});
+    say(v, t0, 'roads: %d ways, available=%d, classes=%s', numel(rd.ways), rd.available, rd.classes);
+    L = sitetwin.layers(t, rd, MaxRoadDistM=opts.MaxRoadDistM);
+else
+    rd = struct('ways', sitetwin.internal.parseWays(''), 'bbox', rbb, 'classes', "not requested", 'available', false, 'fromCache', false, ...
+        'endpoint', "not requested (Roads=false)", 'attribution', sitetwin.internal.attribution("osm"), 'dataDate', "");
+    say(v, t0, 'roads: left out (Roads=false); use sitetwin.addRoads to add them');
+    L = sitetwin.layers(t, [], MaxRoadDistM=opts.MaxRoadDistM);
+end
 say(v, t0, 'layers: %s', strjoin(string(fieldnames(L))', ', '));
 
 T = sitetwin.route(b, t, L, Step=opts.RouteStep);

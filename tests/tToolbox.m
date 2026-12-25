@@ -47,6 +47,7 @@ function testHelp(tc),                runCheck(tc, @check_help); end
 function testNoStats(tc),             runCheck(tc, @check_nostats); end
 function testReliability(tc),         runCheck(tc, @check_reliability); end
 function testLiveScripts(tc),         runCheck(tc, @check_live_scripts); end
+function testFormats(tc),             runCheck(tc, @check_formats); end
 
 function runCheck(tc, fh)
 rows = fh();

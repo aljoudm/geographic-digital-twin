@@ -9,6 +9,7 @@ Made from the help text of the functions by `buildUtilities/generateFunctionRefe
 - [sitetwin.addLandcover](#addlandcover)
 - [sitetwin.addLayer](#addlayer)
 - [sitetwin.addLines](#addlines)
+- [sitetwin.addRoads](#addroads)
 - [sitetwin.addStreams](#addstreams)
 - [sitetwin.addZones](#addzones)
 - [sitetwin.boundary](#boundary)
@@ -349,6 +350,42 @@ ADDLINES  Lines from OpenStreetMap (railway, road or power line) in the area of 
    See also: sitetwin.roads, sitetwin.length3d, sitetwin.route
 ```
 
+## addRoads
+
+```text
+ADDROADS  Add the roads (OpenStreetMap) to a site that was built without them, and make the road distance layer.
+
+   Syntax:
+   site = sitetwin.addRoads(site)
+   site = sitetwin.addRoads(site, RoadsFile="roads.json")     a saved Overpass answer, no internet
+
+   Description:
+   Use it after sitetwin.build(..., Roads=false), which is quick because it does not wait for the road server. The result is
+   the same as a build with roads: the same road list, the same road_dist_m layer and the same route table (with the column
+   road_dist_m). It also works on a site that has roads already: they are replaced. Run it before sitetwin.addZones: zones are
+   made from the layers and the route, and a site with zones is refused.
+
+   Inputs:
+     site  site structure made by sitetwin.build.
+     Classes  "major" (default: the classes the site was built with), "all" or a list of OpenStreetMap highway classes.
+     RoadsFile  text, default "": a saved Overpass answer (no download).
+     MaxRoadDistM  metres, default: the value the site was built with: upper limit of the road distance layer.
+     MarginM  metres, default: RoadSearchM of the build: roads are read this far beyond the terrain grid.
+     CacheDir, Endpoints, MaxAttempts, RetryPause, Timeout, UseCurl, Verbose: as for sitetwin.roads.
+
+   Outputs:
+     site  the site with site.roads, the layer road_dist_m [m], the column road_dist_m of site.route and the credit of OpenStreetMap.
+
+   Example:
+       site = sitetwin.build(Center=[24.94 45.99], Radius=3000, Roads=false);   % needs: internet
+       site = sitetwin.addRoads(site);                                           % needs: internet
+
+   Limits:
+     If no server answers, a warning is given and the site keeps no roads. OpenStreetMap is made by volunteers and is not complete.
+
+   See also: sitetwin.build, sitetwin.roads, sitetwin.layers
+```
+
 ## addStreams
 
 ```text
@@ -513,6 +550,7 @@ BUILD  Build the geographic model of a place from its location.
                    this wide (default 3000)
      RoadClasses   "major" (default), "all", or a list of highway values
      RoadsFile     a saved Overpass JSON to use instead of the internet
+     Roads         false: build without roads (no road download, no road_dist_m layer); add them later with sitetwin.addRoads
      MaxRoadDistM cap [m] for the road_dist_m layer (default Inf: none)
      RouteStep     distance between route points [m] (default 20)
      NPoints       vertices of a Center/Radius circle (default 72)
@@ -530,6 +568,7 @@ BUILD  Build the geographic model of a place from its location.
      RoadSearchM  metres, default 3000: roads are read this far outside the terrain.
      RoadClasses  "major" (default), "all" or a list of OpenStreetMap highway classes.
      RoadsFile  text, default "": a saved Overpass answer (no download).
+     Roads  true (default) or false: false builds without roads, which are then added later with sitetwin.addRoads.
      MaxRoadDistM  metres, default Inf: upper limit of the road distance layer.
      RouteStep  metres, default 20: spacing of the route points.
      TerrainOptions, RoadsOptions  cell arrays of name-value pairs for sitetwin.terrain and sitetwin.roads (for example your own TerrainFile).
@@ -545,7 +584,7 @@ BUILD  Build the geographic model of a place from its location.
    Limits:
      Needs the internet the first time (terrain tiles, roads) unless you give TerrainOptions with a file and RoadsFile. The first build can take minutes. Terrain between 50 degrees north and south only for the Copernicus tiles.
 
-   See also: sitetwin.boundary, sitetwin.terrain, sitetwin.save, sitetwin.view3d
+   See also: sitetwin.addRoads, sitetwin.boundary, sitetwin.terrain, sitetwin.save, sitetwin.view3d
 ```
 
 ## demo
@@ -613,13 +652,14 @@ EXPORT  Write the boundary, route, your own points and the zones of a site to KM
 
    Inputs:
      site  site structure.
-     file  text: output file; .geojson, .json or .kml.
+     file  text: output file; .geojson, .json, .kml, .csv (the route table) or .tif (one layer as a GeoTIFF).
      Include  list of "boundary", "route", "zones", "points": default boundary, route and, if present, zones and points.
      Points  table with lat, lon or a matrix [lat lon]: your own points.
      Name, Description, Note  text: kept in the file.
      RoutePoints  true or false, default false: also write the route points.
      Overwrite  true or false, default false.
      Precision  decimals, 1 to 10, default 7 (7 decimals of a degree is about 1 cm).
+     Layer  text, default "elevation_m": the layer written to a .tif file (any name in site.layers).
 
    Outputs:
      info  structure: file, format, bytes, feature counts.
@@ -629,6 +669,7 @@ EXPORT  Write the boundary, route, your own points and the zones of a site to KM
        sitetwin.export(site, fullfile(tempdir, "site.kml"), Overwrite=true);
 
    Limits:
+     .csv holds the route table (columns s_m, lat, lon, elev_m, ...). .tif is a single-band GeoTIFF in WGS84 degrees (needs the Mapping Toolbox) with NaN as no data.
      GeoJSON uses WGS84 with longitude first (RFC 7946). KML is version 2.2. Heights are written where the site has them.
 
    See also: sitetwin.save, sitetwin.length3d, sitetwin.addZones
@@ -843,7 +884,7 @@ ROADS  Roads inside a bounding box from OpenStreetMap (Overpass API), with a dow
      Classes  "major" (default), "all" or a list of highway classes.
      MarginDeg  degrees, default 0.
      RoadsFile  text, default "": a saved Overpass answer.
-     CacheDir [text, default: sitetwin_cache in the temporary folder], Endpoints, MaxAttempts [count, 2], RetryPause [s, 3], Timeout [s, 60], UseCurl [true], Verbose [true]: download settings and messages.
+     CacheDir [text, default: sitetwin_cache in the temporary folder], Endpoints, MaxAttempts [count, 2], RetryPause [s, 3], Timeout [s, 60], TotalTimeout [s, 240], UseCurl [true], Verbose [true]: download settings and messages.
 
    Outputs:
      r  structure: ways (id, class, name, lat, lon), bbox, classes, available, fromCache, endpoint, dataDate (date of the OpenStreetMap data), attribution.

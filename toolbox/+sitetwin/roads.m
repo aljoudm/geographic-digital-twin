@@ -29,7 +29,7 @@ function r = roads(region, opts)
 %     Classes  "major" (default), "all" or a list of highway classes.
 %     MarginDeg  degrees, default 0.
 %     RoadsFile  text, default "": a saved Overpass answer.
-%     CacheDir [text, default: sitetwin_cache in the temporary folder], Endpoints, MaxAttempts [count, 2], RetryPause [s, 3], Timeout [s, 60], UseCurl [true], Verbose [true]: download settings and messages.
+%     CacheDir [text, default: sitetwin_cache in the temporary folder], Endpoints, MaxAttempts [count, 2], RetryPause [s, 3], Timeout [s, 60], TotalTimeout [s, 240], UseCurl [true], Verbose [true]: download settings and messages.
 %
 %   Outputs:
 %     r  structure: ways (id, class, name, lat, lon), bbox, classes, available, fromCache, endpoint, dataDate (date of the OpenStreetMap data), attribution.
@@ -55,6 +55,7 @@ arguments
     opts.MaxAttempts (1,1) double = 2        % per endpoint
     opts.RetryPause (1,1) double = 3         % seconds; waits RetryPause*attempt
     opts.Timeout (1,1) double = 60
+    opts.TotalTimeout (1,1) double = 240      % seconds for all attempts together; then the roads are given up with a message (the old worst case was about 250 s)
     opts.UseCurl (1,1) logical = true        % after a failed attempt, retry the same query with the system curl
     opts.Verbose (1,1) logical = true
 end
@@ -121,7 +122,7 @@ else
     if isempty(txt)
         warning('sitetwin:roads:unavailable', ...
             ['Roads could not be downloaded from any Overpass endpoint (%s). Continuing with an EMPTY road list: ' ...
-             'no road-distance layer can be made. Last error: %s'], strjoin(opts.Endpoints, ", "), lastMsg);
+             'no road-distance layer can be made. Last error: %s. Build without roads with Roads=false and add them later with sitetwin.addRoads, or give a saved answer with RoadsFile.'], strjoin(opts.Endpoints, ", "), lastMsg);
         return
     end
     r.endpoint = ep;

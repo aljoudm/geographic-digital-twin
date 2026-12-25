@@ -27,13 +27,14 @@ function info = export(site, file, opts)
 %
 %   Inputs:
 %     site  site structure.
-%     file  text: output file; .geojson, .json or .kml.
+%     file  text: output file; .geojson, .json, .kml, .csv (the route table) or .tif (one layer as a GeoTIFF).
 %     Include  list of "boundary", "route", "zones", "points": default boundary, route and, if present, zones and points.
 %     Points  table with lat, lon or a matrix [lat lon]: your own points.
 %     Name, Description, Note  text: kept in the file.
 %     RoutePoints  true or false, default false: also write the route points.
 %     Overwrite  true or false, default false.
 %     Precision  decimals, 1 to 10, default 7 (7 decimals of a degree is about 1 cm).
+%     Layer  text, default "elevation_m": the layer written to a .tif file (any name in site.layers).
 %
 %   Outputs:
 %     info  structure: file, format, bytes, feature counts.
@@ -43,6 +44,7 @@ function info = export(site, file, opts)
 %       sitetwin.export(site, fullfile(tempdir, "site.kml"), Overwrite=true);
 %
 %   Limits:
+%     .csv holds the route table (columns s_m, lat, lon, elev_m, ...). .tif is a single-band GeoTIFF in WGS84 degrees (needs the Mapping Toolbox) with NaN as no data.
 %     GeoJSON uses WGS84 with longitude first (RFC 7946). KML is version 2.2. Heights are written where the site has them.
 %
 %   See also: sitetwin.save, sitetwin.length3d, sitetwin.addZones
@@ -57,16 +59,37 @@ arguments
     opts.RoutePoints (1,1) logical = false
     opts.Overwrite (1,1) logical = false
     opts.Precision (1,1) double {mustBeInteger, mustBeInRange(opts.Precision, 1, 10)} = 7
+    opts.Layer (1,1) string = "elevation_m"
 end
 [~, ~, ext] = fileparts(file);
 ext = lower(ext);
 switch ext
     case {'.geojson', '.json'}, fmt = "GeoJSON";
     case '.kml', fmt = "KML";
-    otherwise, error('sitetwin:export:format', 'The file extension must be .geojson, .json or .kml (got "%s").', ext);
+    case '.csv', fmt = "CSV";
+    case {'.tif', '.tiff'}, fmt = "GeoTIFF";
+    otherwise, error('sitetwin:export:format', 'The file extension must be .geojson, .json, .kml, .csv or .tif (got "%s").', ext);
 end
 if isfile(file) && ~opts.Overwrite
     error('sitetwin:export:exists', 'The file %s exists already. Use Overwrite=true to replace it.', file);
+end
+folder = fileparts(file);
+if folder ~= "" && ~isfolder(folder), mkdir(folder); end
+if fmt == "CSV"
+    if ~(isfield(site, 'route') && istable(site.route) && height(site.route) > 1), error('sitetwin:export:route', 'The site has no route (site.route).'); end
+    T = site.route;
+    writetable(T, file);
+    info = struct('file', char(file), 'format', 'CSV', 'bytes', dir(file).bytes, 'features', height(T));
+    return
+elseif fmt == "GeoTIFF"
+    if ~isfield(site.layers, opts.Layer), error('sitetwin:export:layer', 'The site has no layer "%s". Layers: %s.', opts.Layer, strjoin(string(fieldnames(site.layers))', ', ')); end
+    t = site.terrain;  V = single(site.layers.(opts.Layer).values);
+    dla = abs(median(diff(t.lat)));  dlo = abs(median(diff(t.lon)));
+    R = georefcells([min(t.lat) - dla / 2, max(t.lat) + dla / 2], [min(t.lon) - dlo / 2, max(t.lon) + dlo / 2], size(V), 'ColumnsStartFrom', 'north', 'RowsStartFrom', 'west');
+    if isfile(file), delete(file); end
+    geotiffwrite(file, V, R);
+    info = struct('file', char(file), 'format', 'GeoTIFF', 'bytes', dir(file).bytes, 'layer', char(opts.Layer), 'size', size(V));
+    return
 end
 inc = opts.Include;
 if isempty(inc)
@@ -156,8 +179,6 @@ href = "Height reference: GeoJSON heights are metres from the Copernicus DEM GLO
 if fmt == "KML", href = "Height reference: none stored, all geometry is clampToGround (heights of the Copernicus DEM GLO-30, above the EGM2008 geoid, are in the GeoJSON export only)."; end
 desc = strjoin([desc(desc ~= ""); href], " ");
 if opts.Note ~= "", desc = opts.Note + ". " + desc;  opts.Name = opts.Name + " (" + opts.Note + ")"; end
-folder = fileparts(file);
-if folder ~= "" && ~isfolder(folder), mkdir(folder); end
 if fmt == "GeoJSON"
     txt = geojsonText(F, opts.Name, desc, att, pr);
 else

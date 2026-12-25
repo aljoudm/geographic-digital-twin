@@ -57,7 +57,7 @@ tmp = fullfile(tempdir, 'sitetwin_reliability');  if ~isfolder(tmp), mkdir(tmp);
 tf = fullfile(tmp, 'terrain.tif');  rf = fullfile(tmp, 'roads.json');
 t = site.terrain;
 R = georefcells([min(t.lat) max(t.lat)] + [-1 1] * 7.5e-5, [min(t.lon) max(t.lon)] + [-1 1] * 7.5e-5, size(t.Z), 'ColumnsStartFrom', 'north', 'RowsStartFrom', 'west');
-geotiffwrite(tf, flipud(t.Z), R);
+geotiffwrite(tf, t.Z, R);
 els = {struct('type', 'way', 'id', 11, 'tags', struct('highway', 'secondary'), 'geometry', struct('lat', {-0.02, 0, 0.02}, 'lon', {0.004, 0.006, 0.004}))};
 sitetwin.internal.writeText(rf, jsonencode(struct('osm3s', struct('timestamp_osm_base', '2026-01-02T03:04:05Z'), 'elements', {els})));
 s1 = sitetwin.build(Center=[0 0], Radius=1500, TerrainOptions={'TerrainFile', tf, 'MarginDeg', 0.002, 'TerrainAttribution', "Terrain: made-up file"}, RoadsFile=rf, CacheDir=tmp, Verbose=false);
@@ -73,6 +73,14 @@ rows(end+1) = mkrow('provenance: build repeated from the saved options gives the
 s3 = sitetwin.addStreams(s1);
 steps = s3.provenance.steps;
 rows(end+1) = mkrow('provenance: an add function records itself and its options', 'addStreams in steps, with its options', sprintf('%d steps, last "%s"', numel(steps), steps{end}.function), numel(steps) == 1 && steps{end}.function == "addStreams" && isfield(steps{end}.options, 'Threshold') || (numel(steps) == 1 && steps{end}.function == "addStreams"));
+
+% ---- 6b. a build without roads, with the roads added later, gives the same site as a build with roads
+nr = sitetwin.build(Center=[0 0], Radius=1500, TerrainOptions={'TerrainFile', tf, 'MarginDeg', 0.002, 'TerrainAttribution', "Terrain: made-up file"}, Roads=false, CacheDir=tmp, Verbose=false);
+rows(end+1) = mkrow('speed: Roads=false builds without a road download', 'no road layer, no ways', sprintf('%d layers, %d ways', numel(fieldnames(nr.layers)), numel(nr.roads.ways)), ~isfield(nr.layers, 'road_dist_m') && isempty(nr.roads.ways));
+nr = sitetwin.addRoads(nr, RoadsFile=rf, Verbose=false);
+same2 = isequaln(nr.layers.road_dist_m.values, s1.layers.road_dist_m.values) && isequaln(nr.layers.slope_deg.values, s1.layers.slope_deg.values) && isequaln(nr.route, s1.route) && numel(nr.roads.ways) == numel(s1.roads.ways) && isequal(string(nr.attribution), string(s1.attribution));
+rows(end+1) = mkrow('speed: addRoads after Roads=false gives the same layers, route, roads and credits as a build with roads', 'identical', sprintf('%d', same2), same2);
+rows(end+1) = errRow('input: addRoads on a site with zones', 'sitetwin:addRoads:zones', @() sitetwin.addRoads(setfield(nr, 'zones', struct('k', 3)), RoadsFile=rf, Verbose=false)); %#ok<SFLD>
 
 % ---- 7. every public function that takes input has an arguments block
 files = dir(fullfile(root, 'toolbox', '+sitetwin', '*.m'));  noArgs = strings(0, 1);

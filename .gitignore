@@ -28,3 +28,4 @@ release/
 # MATLAB project work files
 resources/project/**/*.bak
 sitetwin_figures/
+python_inputs/

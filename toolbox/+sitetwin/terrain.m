@@ -72,6 +72,9 @@ if aoi(2) < -180 || aoi(4) > 180
 end
 [latT, lonT] = sitetwin.internal.tilesFor(aoi);
 if ~isfolder(opts.CacheDir), mkdir(opts.CacheDir); end
+if opts.Verbose
+    fprintf('sitetwin.terrain: %d terrain tile(s) needed (about 25 MB each; tiles that are in %s are not downloaded again).\n', numel(latT) * numel(lonT), opts.CacheDir);
+end
 
 Z = [];  lat = [];  lonAll = [];  tiles = strings(0, 1);  nDown = 0;
 for i = 1:numel(latT)
