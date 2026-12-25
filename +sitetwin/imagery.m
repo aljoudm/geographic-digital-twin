@@ -43,6 +43,7 @@ arguments
     opts.Verbose (1,1) logical = true
     opts.SceneDays (1,1) double = 365
     opts.MaxWindowCloud (1,1) double = 0.5
+    opts.SharpenAmount (1,1) double {mustBeNonnegative} = 0.5     % Sentinel-2 chain: strength of the halo-free sharpening (0.15 or less for the photo look)
 end
 if isstruct(region) && isfield(region, 'lat') && isfield(region, 'lon') && ~isfield(region, 'ring')
     bb = [min(region.lat(:)) min(region.lon(:)) max(region.lat(:)) max(region.lon(:))];     % a terrain grid
@@ -59,7 +60,7 @@ bb = round(bb * 1e5) / 1e5;
 if opts.Provider == "sentinel2"
     try
         s2 = sitetwin.internal.sentinel2(bb, CacheDir=opts.CacheDir, Days=opts.SceneDays, MaxWindowCloud=opts.MaxWindowCloud, Verbose=opts.Verbose);
-        [rgb, pinfo] = sitetwin.internal.processImagery(single(double(s2.DN) * s2.scale + s2.offset));
+        [rgb, pinfo] = sitetwin.internal.processImagery(single(double(s2.DN) * s2.scale + s2.offset), Amount=opts.SharpenAmount, Sharpen=opts.SharpenAmount > 0);
         img = struct('rgb', rgb, 'bbox', bb, 'provider', 'sentinel2', 'attribution', s2.attribution, 'licence', s2.licence, ...
             'mPerPixel', 10, 'available', true, 'fromCache', s2.fromCache, 'processed', true, 'processing', pinfo, 'scene', s2.scene, 'offset_decision', s2.offset_decision);
         return

@@ -22,7 +22,8 @@ ri = find(abs(Yall) <= W);  ci = find(abs(Xall) <= W);
 if numel(ri) < 3 || numel(ci) < 3
     error('sitetwin:view3d:window', 'The window (%g m) leaves fewer than 3 terrain rows or columns.', W);
 end
-stride = max(1, ceil(sqrt(numel(ri) * numel(ci) / 8e5)));
+ph = o.Photo;
+stride = max(1, ceil(sqrt(numel(ri) * numel(ci) / (ph * 2.5e6 + ~ph * 8e5))));
 ri = ri(1:stride:end);  ci = ci(1:stride:end);
 VE = o.VerticalExaggeration;
 Zr = double(t.Z(ri, ci));  Z = Zr * VE;
@@ -66,13 +67,41 @@ if processed && isfield(imagery, 'scene') && isfinite(imagery.scene.sun_elevatio
 end
 hs = sitetwin.internal.hillshade(Z, dxm, dym, sunAz, sunAlt);
 hs = imresize(hs, [h w], 'bilinear');
-if processed, k = 0.60 + 0.40 * hs;            % flat ground keeps the image colour (factor 1.0)
+if ph, k = 0.93 + 0.07 * hs;                     % photo: the picture already has real shadows; only a very weak relief shading
+elseif processed, k = 0.60 + 0.40 * hs;            % flat ground keeps the image colour (factor 1.0)
 elseif kind == "imagery", k = 0.62 + 0.48 * hs; else, k = 0.40 + 0.72 * hs; end
-tex = uint8(255 * min(max(base .* k, 0), 1));
+tex = min(max(base .* k, 0), 1);
 
+% ---- camera distance (computed early: the haze depends on it)
+fov = o.FieldOfView;  A = o.Size(1) / (0.95 * o.Size(2));  d = o.Distance;
+if isnan(d), d = 1.15 * W / (tand(fov / 2) * A); end
+texelM = 0;  dSharp = 0;
+if kind == "imagery"
+    texelM = max(abs(diff(imagery.bbox([1 3]))) * ky / size(imagery.rgb, 1), abs(diff(imagery.bbox([2 4]))) * kx / size(imagery.rgb, 2));
+    dSharp = texelM * (0.95 * o.Size(2)) / (4 * tand(fov / 2));       % one image pixel covers at most 2 screen pixels from this distance on
+end
+if ph && isnan(o.Distance) && kind == "imagery", d = max(d, dSharp); end
+az = o.View(1);  el = o.View(2);
+tgt0 = [0 0 median(Z(:))];
+if ph && o.Haze
+    cam = tgt0 + d * [sind(az) * cosd(el), -cosd(az) * cosd(el), sind(el)];
+    Xi = repmat(linspace(X(1, 1), X(1, end), w), h, 1);  Yi = repmat(linspace(Y(1, 1), Y(end, 1), h)', 1, w);  Zi = imresize(Z, [h w], 'bilinear');
+    dist = sqrt((Xi - cam(1)).^2 + (Yi - cam(2)).^2 + (Zi - cam(3)).^2);
+    hz = 0.60 * (1 - exp(-dist / (7 * d)));                              % light haze: 8 % at the target distance, about 20 % at three times that
+    hazeC = reshape([0.78 0.84 0.92], 1, 1, 3);
+    tex = tex .* (1 - hz) + hazeC .* hz;
+end
+tex = uint8(255 * min(max(tex, 0), 1));
 if o.Visible, vis = 'on'; else, vis = 'off'; end
 f = figure('Visible', vis, 'Color', bg, 'Position', [100 100 o.Size], 'InvertHardcopy', 'off', 'Name', 'sitetwin view', 'NumberTitle', 'off');
-ax = axes(f, 'Position', [0 0.05 1 0.95], 'Color', bg);  hold(ax, 'on');
+if ph
+    sk = axes(f, 'Position', [0 0 1 1], 'HitTest', 'off', 'PickableParts', 'none');
+    g = linspace(0, 1, 256)' .^ 0.8;  top = [0.30 0.52 0.83];  hor = [0.80 0.87 0.95];       % row 1 (top of the picture) = zenith, last row = horizon colour
+    image(sk, [0.5 1.5], [1 256], reshape(top .* (1 - g) + hor .* g, [256 1 3]));  set(sk, 'XLim', [0.5 1.5], 'YLim', [0.5 256.5]);  axis(sk, 'off');
+    ax = axes(f, 'Position', [0 0.05 1 0.95], 'Color', 'none');  hold(ax, 'on');
+else
+    ax = axes(f, 'Position', [0 0.05 1 0.95], 'Color', bg);  hold(ax, 'on');
+end
 surface(ax, X, Y, Z, tex, 'FaceColor', 'texturemap', 'EdgeColor', 'none', 'FaceLighting', 'none');
 
 % ---- boundary and roads lying on the ground (a slightly dilated copy of the terrain keeps them from hiding in ridges)
@@ -121,7 +150,9 @@ elseif o.ShowBuildings && isfield(site, 'buildings') && isstruct(site.buildings)
 end
 if o.Note ~= "", notes(end+1, 1) = o.Note; end
 if ~isempty(lcLegend) && isfield(site.landcover, 'note'), notes(end+1, 1) = site.landcover.note; end
-if o.BoundaryColorBy == ""
+if ~o.ShowBoundary
+    % no boundary line (photo style)
+elseif o.BoundaryColorBy == ""
     plot3(ax, px, py, pz - 0.3 * lift, '-', 'Color', halo, 'LineWidth', 3.2);
     plot3(ax, px, py, pz, '-', 'Color', [1 0.78 0.1], 'LineWidth', 1.6);
 else
@@ -154,11 +185,6 @@ if any(inC(:)), zc = median(Z(inC)); else, zc = median(Z(:)); end
 tgt = [0 0 zc];
 set(ax, 'XLim', [-W W], 'YLim', [-W W], 'ZLim', [min(Z(:)) max(max(Z(:)), zc + 0.2 * W)], 'Projection', 'perspective', 'CameraUpVector', [0 0 1], 'Clipping', 'off');
 daspect(ax, [1 1 1]);  axis(ax, 'off');
-fov = o.FieldOfView;
-A = o.Size(1) / (0.95 * o.Size(2));
-d = o.Distance;
-if isnan(d), d = 1.15 * W / (tand(fov / 2) * A); end
-az = o.View(1);  el = o.View(2);
 set(ax, 'CameraTarget', tgt, 'CameraPosition', tgt + d * [sind(az) * cosd(el), -cosd(az) * cosd(el), sind(el)], 'CameraViewAngle', fov);
 
 % ---- overlay (north arrow, scale bar, texts) in figure coordinates; redrawn when the camera moves
@@ -214,6 +240,12 @@ f.UserData = struct('axes', ax, 'overlay', ov, 'origin', [lat0 lon0], 'window', 
         if ~isvalid(ax) || ~isvalid(ov), return, end
         delete(state.arrow);  delete(state.bar);
         pos = ax.CameraPosition;  tg = ax.CameraTarget;  vv = tg - pos;  dd = norm(vv);
+        if ph
+            if dSharp > 0 && dd < 0.98 * dSharp
+                state.bar = text(ov, 0.5, 0.93, sprintf('Closer than the data allows: one image pixel (%.2g m) now covers more than 2 screen pixels. The data ends here; no detail is invented.', texelM), 'FontSize', 10, 'FontWeight', 'bold', 'Color', [0.1 0.1 0.1], 'BackgroundColor', [1 1 1 0.85], 'Margin', 3, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'Interpreter', 'none');
+            else, state.bar = gobjects(0); end
+            return
+        end
         b = atan2d(vv(1), vv(2));                               % compass bearing the camera looks towards
         elv = asind(-vv(3) / dd);
         fpx = f.Position(3:4);  apx = [fpx(1), 0.95 * fpx(2)];

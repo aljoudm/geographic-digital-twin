@@ -5,8 +5,8 @@ rows = struct('name', {}, 'required', {}, 'actual', {}, 'pass', {}, 'skipped', {
 res = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'viewer', 'viewer_template.html');
 h = fileread(res);
 rows(end+1) = mkrow('viewer: output encoding is sRGB', 'renderer.outputEncoding = THREE.sRGBEncoding', string(contains(h, 'renderer.outputEncoding = THREE.sRGBEncoding')), contains(h, 'renderer.outputEncoding = THREE.sRGBEncoding'));
-hemi = str2double(regexp(h, 'LIGHT_HEMI=([0-9.]+)', 'tokens', 'once'));
-k = str2double(regexp(h, 'LIGHT_SUN=Math\.min\(1\.0, ([0-9.]+)/Math\.sin', 'tokens', 'once'));
+hemi = str2double(regexp(h, 'LIGHT_HEMI=PH\?[0-9.]+:([0-9.]+)', 'tokens', 'once'));
+k = str2double(regexp(h, 'Math\.min\(1\.0, ([0-9.]+)/Math\.sin', 'tokens', 'once'));
 rows(end+1) = mkrow('viewer: sun strength follows the sun height', 'LIGHT_SUN = 0.40 / sin(elevation)', sprintf('hemisphere %.2f, sun numerator %.2f', hemi, k), hemi + k == 1);
 okAll = true;  worstFlat = 0;  worstMax = 0;
 for el = [20 30 39 50 70]

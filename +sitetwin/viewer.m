@@ -23,10 +23,18 @@ function out = viewer(site, opts)
 %   for in the page and kept only in that browser, never written in the page or the repository; read the Esri
 %   terms), "custom" (TileUrl with {z}/{x}/{y}, and TileAttribution). Use Mode="browser" for online pages.
 %
+%   Levels of detail (offline): if the picture is larger than 2500 pixels per side (Tiles="auto"; "on"/"off" force it) the page also carries a
+%   pyramid of 256 pixel image tiles (embedded, web-mercator layout, down to the picture's own resolution, MaxTileMB limits the size). The camera
+%   loads sharper tiles as it comes closer, the surface mesh of each tile follows the height grid, tiles have skirts (no cracks) and the overview
+%   picture stays under them (no grey gaps). Works offline and for your own files (addImagery File=...).
+%
 %   Options: Mode ("window" | "browser" | "none"), File (default: sitetwin_viewer.html in the temporary folder),
 %   Title, Theme ("light"|"dark"), VerticalExaggeration (start value), Imagery ("auto"|"none"), CoarseStride (4),
 %   DetailRadius (metres around the boundary middle in full detail; default 1.35 x boundary half-size + 500),
 %   MaxLayerCells (700000), MaxTexture (8192 pixels: the picture is shrunk only above this), Process (true; false = show the image exactly as given), Benchmark (the page orbits for 4 s and reports its frame rate).
+%   Style="photo": a photograph look. Very weak relief shading (the picture already holds real shadows), a sky gradient, light haze, a 33 degree lens
+%   (about 40 mm), a drone-like start view, boundary, roads and streams switched off at the start (the tick boxes bring them back), and zoom stops when
+%   one image pixel would cover more than 2 screen pixels (the panel then says the data ends there). Use addImagery(..., SharpenAmount=0.15) for little sharpening.
 %   Output: struct with file, bytes, mode, figure (the uifigure or []), grid and mesh sizes.
 arguments
     site (1,1) struct
@@ -47,6 +55,9 @@ arguments
     opts.MaxTileZoom (1,1) double = NaN
     opts.Process (1,1) logical = true
     opts.MaxTexture (1,1) double = 8192
+    opts.Style (1,1) string {mustBeMember(opts.Style, ["standard" "photo"])} = "standard"     % "photo": see the paragraph on the photo look
+    opts.Tiles (1,1) string {mustBeMember(opts.Tiles, ["auto" "on" "off"])} = "auto"
+    opts.MaxTileMB (1,1) double = 60
 end
 res = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'resources', 'viewer');
 need = ["three.min.js" "OrbitControls.js" "viewer_template.html" "LICENSE_three.txt"];
@@ -103,18 +114,21 @@ if isstruct(opts.Imagery), im = opts.Imagery;
 elseif string(opts.Imagery) == "auto" && isfield(site, 'imagery') && ~isempty(site.imagery), im = site.imagery;
 end
 imgInfo = struct('provider', '', 'date', '', 'native_mpp', NaN, 'texture_mpp', NaN, 'width', 0, 'height', 0);
-sun = [300 38];
+sun = [300 38];  useTiles = false;  rgbFull = [];
 if ~isempty(im) && ~isempty(im.rgb)
     rgb = im.rgb;  ib = im.bbox;  kind = "imagery";
     isProc = isfield(im, 'processed') && im.processed;
-    if max(size(rgb, 1), size(rgb, 2)) > opts.MaxTexture      % only when the picture is larger than a graphics card can hold
-        rgb = imresize(rgb, opts.MaxTexture / max(size(rgb, 1), size(rgb, 2)));
-    end
     if opts.Process && ~isProc, rgb = uint8(255 * sitetwin.internal.enhanceImagery(double(rgb) / 255)); end
+    rgbFull = rgb;
+    useTiles = opts.Tiles == "on" || (opts.Tiles == "auto" && max(size(rgb, 1), size(rgb, 2)) > 2500);
+    lim = opts.MaxTexture;  if useTiles, lim = min(lim, 2048); end         % with tiles the single picture is only the overview
+    if max(size(rgb, 1), size(rgb, 2)) > lim
+        rgb = imresize(rgb, lim / max(size(rgb, 1), size(rgb, 2)), 'bilinear', 'Antialiasing', true);
+    end
     prov = "";  if isfield(im, 'provider'), prov = string(im.provider); end
     dt = "";  if isfield(im, 'scene'), dt = string(im.scene.date);  if isfinite(im.scene.sun_elevation), sun = [im.scene.sun_azimuth im.scene.sun_elevation]; end, end
     imgInfo = struct('provider', char(prov), 'date', char(dt), 'native_mpp', im.mPerPixel(1), ...
-        'texture_mpp', (ib(3) - ib(1)) * 111195 / size(rgb, 1), 'width', size(rgb, 2), 'height', size(rgb, 1));
+        'texture_mpp', (ib(3) - ib(1)) * 111195 / size(rgbFull, 1), 'width', size(rgbFull, 2), 'height', size(rgbFull, 1));
 else
     kind = "natural";
     [gx, gy] = gradient(double(t.Z), dxm, dym);
@@ -179,7 +193,7 @@ if isempty(bld), att = att(~startsWith(att, 'Buildings:')); end
 if kind == "imagery" && isfield(im, 'attribution'), att = unique([att; cellstr(string(im.attribution))], 'stable'); end
 
 S = struct();
-S.title = char(opts.Title);  S.theme = char(opts.Theme);  S.bench = opts.Benchmark;
+S.photo = opts.Style == "photo";  S.title = char(opts.Title);  S.theme = char(opts.Theme);  S.bench = opts.Benchmark;
 S.nx = nx;  S.ny = ny;  S.kx = kx;  S.ky = ky;  S.lat0 = lat0;  S.lon0 = lon0;
 S.lat_n = lat(1);  S.lat_s = lat(end);  S.lon_w = lon(1);  S.lon_e = lon(end);
 S.zmin = zmin;  S.zrange = zr;  S.dem = dem;  S.half = half;
@@ -192,9 +206,13 @@ S.boundary = round(ring * 1e5) / 1e5;
 S.roads = roads;  if isempty(roads), S.roads = {}; end
 S.streams = streams;  S.buildings = bld;  S.landcover = lcS;  S.notes = notes;
 S.attribution = att;
-S.resolution_m = 5 * round(0.5 * (dxm + dym) / 5);
+rm_ = 0.5 * (dxm + dym);  S.resolution_m = ternary_(rm_ < 10, max(1, round(rm_)), 5 * round(rm_ / 5));
+S.terrainMpp = 0.5 * (dxm + dym);
 if opts.Online
     S.online = onlineSettings(opts, lon(end) - lon(1));
+elseif useTiles
+    [S.local, nTiles, mb] = localTiles(rgbFull, ib, opts.MaxTileMB);
+    imgInfo.tiles = nTiles;  imgInfo.tile_mb = mb;  S.imgInfo = imgInfo;
 end
 
 % ---- assemble the page
@@ -225,6 +243,58 @@ switch opts.Mode
         out.figure = fig;
         out.html = h;
 end
+end
+
+function [loc, nT, mb] = localTiles(rgb, ib, maxMB)
+% Web-mercator tile pyramid (256 px JPEG tiles) of an equirectangular picture with box ib = [S W N E]; embedded in the page.
+[h, w, ~] = size(rgb);  latM = (ib(1) + ib(3)) / 2;
+mpp = (ib(3) - ib(1)) * 111195 / h;
+zmax = ceil(log2(40075016.686 * cosd(latM) / (256 * mpp)) - 0.25);     % finest tile pixel is between 0.6 and 1.2 x the picture pixel
+mercY = @(la) 0.5 - log((1 + sind(la)) ./ (1 - sind(la))) / (4 * pi);
+mercInv = @(m) atand(sinh(pi * (1 - 2 * m)));
+Fr = {};  for c = 1:3, Fr{c} = griddedInterpolant({1:h, 1:w}, double(rgb(:, :, c)), 'linear', 'nearest'); end
+z = zmax;  tiles = struct();  total = 0;  levels = [];
+while true
+    n = 2^z;
+    xa = floor((ib(2) + 180) / 360 * n);  xb = floor((ib(4) + 180) / 360 * n);  ya = floor(mercY(ib(3)) * n);  yb = floor(mercY(ib(1)) * n);
+    est = (xb - xa + 1) * (yb - ya + 1) * 30e3 * 1.34;                  % about 30 kB per tile, pyramid adds a third
+    if est / 1e6 <= maxMB || z <= 3, break, end
+    z = z - 1;
+end
+zmaxUsed = z;  zmin = zmaxUsed;
+while true
+    n = 2^zmin;  if (floor((ib(4) + 180) / 360 * n) - floor((ib(2) + 180) / 360 * n)) < 1 && (floor(mercY(ib(1)) * n) - floor(mercY(ib(3)) * n)) < 1, break, end
+    if zmin <= 2, break, end
+    zmin = zmin - 1;
+end
+tmp = [tempname '.jpg'];  c0 = onCleanup(@() delete_if(tmp));
+for z = zmin:zmaxUsed
+    n = 2^z;
+    xa = floor((ib(2) + 180) / 360 * n);  xb = floor((ib(4) + 180) / 360 * n);  ya = floor(mercY(ib(3)) * n);  yb = floor(mercY(ib(1)) * n);
+    for ty = ya:yb
+        for tx = xa:xb
+            px = (tx + ((1:256) - 0.5) / 256) / n;  py = (ty + ((1:256)' - 0.5) / 256) / n;
+            lo = px * 360 - 180;  la = mercInv(py);
+            cc = (lo - ib(2)) / (ib(4) - ib(2)) * w + 0.5;  rr = (ib(3) - la) / (ib(3) - ib(1)) * h + 0.5;
+            [CC, RR] = meshgrid(cc, rr);
+            T = zeros(256, 256, 3);  for c = 1:3, T(:, :, c) = Fr{c}(RR, CC); end
+            imwrite(uint8(T), tmp, 'Quality', 88);
+            fid = fopen(tmp, 'r');  jb = fread(fid, Inf, '*uint8');  fclose(fid);
+            tiles.(sprintf('t%d_%d_%d', z, tx, ty)) = b64(jb);  total = total + numel(jb);
+        end
+    end
+end
+nT = numel(fieldnames(tiles));  mb = total / 1e6;
+loc = struct('local', true, 'maxZoom', zmaxUsed, 'rootZoom', zmin, 'needsKey', false, 'provider', 'this page (embedded tiles)', 'attribution', '', 'targetPx', 512, ...
+    'tiles', tiles, 'tileMpp', 40075016.686 * cosd(latM) / (256 * 2^zmaxUsed));
+end
+
+function r = ternary_(c, a, b)
+if c, r = a; else, r = b; end
+end
+
+function delete_if(f)
+if isfile(f), delete(f); end
 end
 
 function on = onlineSettings(opts, dLon)

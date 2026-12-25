@@ -49,6 +49,11 @@ site = sitetwin.addImagery(site, File=fg, Attribution="Imagery: test ortho", Ver
 rows(end+1) = mkrow('addImagery(File=...): stored in the site with its credit', 'imagery.provider = file, credit in site.attribution', sprintf('%s, %d credits', site.imagery.provider, nnz(contains(site.attribution, "test ortho"))), site.imagery.provider == "file" && any(contains(site.attribution, "test ortho")));
 pg = fullfile(tmp, 'p.html');  o = sitetwin.viewer(site, Mode="none", File=pg);
 rows(end+1) = mkrow('viewer page at 1 m', 'texture about 1 m per pixel, provider file', sprintf('%.2f m, %s, %dx%d', o.imageInfo.texture_mpp, o.imageInfo.provider, o.imageInfo.width, o.imageInfo.height), abs(o.imageInfo.texture_mpp - 1) < 0.1 && o.imageInfo.provider == "file");
+pt = fullfile(tmp, 'pt.html');  ot = sitetwin.viewer(site, Mode="none", File=pt, Tiles="on");
+pg2 = fileread(pt);  m = regexp(pg2, '"tileMpp":([0-9.eE+-]+)', 'tokens', 'once');
+rows(end+1) = mkrow('viewer levels of detail: embedded tile pyramid reaches the picture''s own resolution', 'finest tile 0.55 to 1.25 m per pixel, size under the limit', sprintf('%.2f m, %d tiles, %.1f MB', str2double(m{1}), ot.imageInfo.tiles, ot.imageInfo.tile_mb), str2double(m{1}) > 0.55 && str2double(m{1}) < 1.25 && ot.imageInfo.tile_mb <= 60 && ot.imageInfo.tiles > 20);
+po = fullfile(tmp, 'po.html');  oo = sitetwin.viewer(site, Mode="none", File=po, Tiles="off");
+rows(end+1) = mkrow('viewer levels of detail: Tiles="off" and small pictures keep the single texture', 'no tiles in the page', sprintf('%d', contains(fileread(po), '"tileMpp"')), ~contains(fileread(po), '"tileMpp"'));
 end
 
 function [mx, mn] = sampleErr(im, col)

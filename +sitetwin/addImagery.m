@@ -15,6 +15,7 @@ arguments
     opts.CacheDir (1,1) string = sitetwin.internal.defaultCache()
     opts.MetresPerPixel (1,1) double = NaN
     opts.Verbose (1,1) logical = true
+    opts.SharpenAmount (1,1) double {mustBeNonnegative} = 0.5
 end
 if opts.File ~= "", opts.Provider = "file"; end
 if opts.Provider == "none"
@@ -22,7 +23,7 @@ if opts.Provider == "none"
     a = string(site.attribution(:));  site.attribution = a(~startsWith(a, "Imagery:"));
     return
 end
-im = sitetwin.imagery(site.terrain, Provider=opts.Provider, File=opts.File, Attribution=opts.Attribution, Licence=opts.Licence, CacheDir=opts.CacheDir, MetresPerPixel=opts.MetresPerPixel, Verbose=opts.Verbose);
+im = sitetwin.imagery(site.terrain, Provider=opts.Provider, File=opts.File, Attribution=opts.Attribution, Licence=opts.Licence, CacheDir=opts.CacheDir, MetresPerPixel=opts.MetresPerPixel, Verbose=opts.Verbose, SharpenAmount=opts.SharpenAmount);
 if im.available
     site.imagery = im;
     a = string(site.attribution(:));

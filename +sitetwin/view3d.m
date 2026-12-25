@@ -16,21 +16,28 @@ function f = view3d(site, opts)
 %   classes of site.landcover and prints a legend), Theme ("light"|"dark"), Imagery ("auto" = site.imagery | "none" | an imagery struct),
 %   ColorBy ("" = none; a layer name tints the terrain), SunAzimuth (300), SunAltitude (30), FieldOfView (22),
 %   Distance (camera distance in metres, automatic by default), Size (figure size in pixels).
+%   Style "photo" (a photograph look of the same data): the satellite or aerial picture is NOT shaded again (it already contains real shadows; only a very weak
+%   relief shading, 7 %), no extra sharpening, a sky gradient, light blue haze growing with distance, a normal lens (33 degrees, about 40 mm), a viewpoint like a drone
+%   (View default [-20 22]), vertical scale 1, no boundary line, roads, labels, north arrow or scale bar unless you ask for them (ShowRoads, ShowBoundary=true, Points).
+%   The camera distance is chosen so that one image pixel is not stretched over more than 2 screen pixels (Distance overrides it); if you move closer the
+%   figure says on screen that the data ends there. No detail is invented.
 %   Style "data": ColorBy defaults to "elevation_m"; axes are metres east and north of the middle of the grid.
 %   Rotate with the left mouse button, zoom with the wheel, move with the right button or the pan tool.
 %   The attribution of the data (and of the imagery) is printed on the figure.
 arguments
     site (1,1) struct
-    opts.Style (1,1) string {mustBeMember(opts.Style, ["realistic" "data"])} = "realistic"
+    opts.Style (1,1) string {mustBeMember(opts.Style, ["realistic" "photo" "data"])} = "realistic"
     opts.Theme (1,1) string {mustBeMember(opts.Theme, ["light" "dark"])} = "light"
     opts.Imagery = "auto"
     opts.ColorBy (1,1) string = "<default>"
     opts.BoundaryColorBy (1,1) string = ""
     opts.VerticalExaggeration (1,1) double {mustBePositive} = 1
-    opts.ShowRoads (1,1) logical = true
+    opts.ShowRoads = []                          % default: true, false for Style="photo"
+    opts.ShowBoundary = []                       % default: true, false for Style="photo"
     opts.ShowStreams (1,1) logical = true
     opts.ShowBuildings (1,1) logical = true
     opts.Landcover (1,1) logical = false
+    opts.Haze (1,1) logical = true               % Style="photo" only: light distance haze
     opts.Points (:,2) double = zeros(0, 2)
     opts.PointLabels (1,:) string = string.empty
     opts.Note (1,1) string = ""
@@ -41,7 +48,7 @@ arguments
     opts.Window (1,1) double = NaN
     opts.SunAzimuth (1,1) double = 300
     opts.SunAltitude (1,1) double = 30
-    opts.FieldOfView (1,1) double = 22
+    opts.FieldOfView (1,1) double = NaN          % degrees (vertical); default 22, for Style="photo" 33 (a 40 mm lens on a 36 x 24 mm sensor)
     opts.Distance (1,1) double = NaN
     opts.Size (1,2) double = [1200 800]
     opts.Visible (1,1) logical = true
@@ -50,12 +57,18 @@ if opts.Style == "data"
     if opts.ColorBy == "<default>", opts.ColorBy = "elevation_m"; end
     if isempty(opts.View), opts.View = [-30 40]; end
     if isnan(opts.Window), opts.Window = Inf; end
-    d = rmfield(opts, {'Style', 'Theme', 'Imagery', 'SunAzimuth', 'SunAltitude', 'FieldOfView', 'Distance', 'Size', 'ShowStreams', 'ShowBuildings', 'Landcover', 'Points', 'PointLabels', 'Note'});
+    opts.ShowRoads = ~isequal(opts.ShowRoads, false);
+    d = rmfield(opts, {'Style', 'ShowBoundary', 'Haze', 'Theme', 'Imagery', 'SunAzimuth', 'SunAltitude', 'FieldOfView', 'Distance', 'Size', 'ShowStreams', 'ShowBuildings', 'Landcover', 'Points', 'PointLabels', 'Note'});
     f = sitetwin.internal.dataView(site, d);
 else
     if opts.ColorBy == "<default>", opts.ColorBy = ""; end
-    if isempty(opts.View), opts.View = [-20 32]; end
+    ph = opts.Style == "photo";
+    if isempty(opts.View), if ph, opts.View = [-20 22]; else, opts.View = [-20 32]; end, end
+    if isempty(opts.ShowRoads), opts.ShowRoads = ~ph; end
+    if isempty(opts.ShowBoundary), opts.ShowBoundary = ~ph; end
+    if isnan(opts.FieldOfView), if ph, opts.FieldOfView = 33; else, opts.FieldOfView = 22; end, end
     if isnumeric(opts.Imagery) && isempty(opts.Imagery), opts.Imagery = "none"; end
-    f = sitetwin.internal.realisticView(site, rmfield(opts, 'Style'));
+    o2 = rmfield(opts, 'Style');  o2.Photo = ph;  o2.ShowRoads = logical(o2.ShowRoads);  o2.ShowBoundary = logical(o2.ShowBoundary);
+    f = sitetwin.internal.realisticView(site, o2);
 end
 end
