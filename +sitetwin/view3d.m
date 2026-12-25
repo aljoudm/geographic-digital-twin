@@ -9,7 +9,8 @@ function f = view3d(site, opts)
 %   Options (both styles): VerticalExaggeration (1; written on the figure when not 1), ShowRoads (true), Colormap,
 %   CLim, Title, View ([azimuth elevation]; the camera is on the side given by azimuth: 0 south, 90 east, 180 north,
 %   -90 west), Window (half-width in metres of the area shown), Visible, BoundaryColorBy ("" = plain line).
-%   Realistic only: ShowStreams (true; drawn if site.streams exists, see sitetwin.streams: COMPUTED lines, the figure says so),
+%   Realistic only: Points ([lat lon] rows: marked with a post and a label, e.g. observer points), PointLabels (default P1, P2, ...),
+%   Note (one more line of text printed under the notes), ShowStreams (true; drawn if site.streams exists, see sitetwin.streams: COMPUTED lines, the figure says so),
 %   ShowBuildings (true; drawn if site.buildings exists, extruded footprints; buildings with an ASSUMED height are
 %   in a warmer colour and counted on the figure), Landcover (false; true tints the image with the ESA WorldCover
 %   classes of site.landcover and prints a legend), Theme ("light"|"dark"), Imagery ("auto" = site.imagery | "none" | an imagery struct),
@@ -30,6 +31,9 @@ arguments
     opts.ShowStreams (1,1) logical = true
     opts.ShowBuildings (1,1) logical = true
     opts.Landcover (1,1) logical = false
+    opts.Points (:,2) double = zeros(0, 2)
+    opts.PointLabels (1,:) string = string.empty
+    opts.Note (1,1) string = ""
     opts.Colormap (1,1) string = "parula"
     opts.CLim (1,:) double = []
     opts.Title (1,1) string = ""
@@ -46,7 +50,7 @@ if opts.Style == "data"
     if opts.ColorBy == "<default>", opts.ColorBy = "elevation_m"; end
     if isempty(opts.View), opts.View = [-30 40]; end
     if isnan(opts.Window), opts.Window = Inf; end
-    d = rmfield(opts, {'Style', 'Theme', 'Imagery', 'SunAzimuth', 'SunAltitude', 'FieldOfView', 'Distance', 'Size', 'ShowStreams', 'ShowBuildings', 'Landcover'});
+    d = rmfield(opts, {'Style', 'Theme', 'Imagery', 'SunAzimuth', 'SunAltitude', 'FieldOfView', 'Distance', 'Size', 'ShowStreams', 'ShowBuildings', 'Landcover', 'Points', 'PointLabels', 'Note'});
     f = sitetwin.internal.dataView(site, d);
 else
     if opts.ColorBy == "<default>", opts.ColorBy = ""; end

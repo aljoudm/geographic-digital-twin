@@ -113,6 +113,7 @@ if o.ShowBuildings && isfield(site, 'buildings') && isstruct(site.buildings) && 
 elseif o.ShowBuildings && isfield(site, 'buildings') && isstruct(site.buildings) && site.buildings.available
     notes(end+1, 1) = site.buildings.note;
 end
+if o.Note ~= "", notes(end+1, 1) = o.Note; end
 if ~isempty(lcLegend) && isfield(site.landcover, 'note'), notes(end+1, 1) = site.landcover.note; end
 if o.BoundaryColorBy == ""
     plot3(ax, px, py, pz - 0.3 * lift, '-', 'Color', halo, 'LineWidth', 3.2);
@@ -126,6 +127,19 @@ else
     patch(ax, 'XData', [px; NaN], 'YData', [py; NaN], 'ZData', [pz; NaN], 'CData', reshape([cmb(ix, :); NaN NaN NaN], [], 1, 3), ...
         'FaceColor', 'none', 'EdgeColor', 'interp', 'LineWidth', 2.2);
     bTxt = sprintf('boundary colour (turbo): %s [%s], blue = %.4g, red = %.4g', L.(o.BoundaryColorBy).name, L.(o.BoundaryColorBy).unit, lo, hi);
+end
+
+if ~isempty(o.Points)
+    qx = (o.Points(:, 2) - lon0) * kx;  qy = (o.Points(:, 1) - lat0) * ky;
+    keepP = abs(qx) <= W & abs(qy) <= W;
+    lab = o.PointLabels;  if isempty(lab), lab = "P" + (1:size(o.Points, 1)); end
+    qz = Fz(qy, qx);  top = qz + 0.07 * W;
+    for q = find(keepP)'
+        plot3(ax, [qx(q) qx(q)], [qy(q) qy(q)], [qz(q) top(q)], '-', 'Color', [1 0.1 0.1], 'LineWidth', 2.2);
+        plot3(ax, qx(q), qy(q), top(q), 'o', 'MarkerFaceColor', [1 0.1 0.1], 'MarkerEdgeColor', [1 1 1], 'MarkerSize', 9);
+        text(ax, qx(q), qy(q), top(q) + 0.02 * W, char(lab(min(q, numel(lab)))), 'Color', tc, 'FontWeight', 'bold', 'FontSize', 11, ...
+            'BackgroundColor', bg, 'Margin', 1, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'Interpreter', 'none');
+    end
 end
 
 % ---- camera: perspective, aimed at the middle of the boundary

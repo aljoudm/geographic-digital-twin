@@ -105,6 +105,20 @@ Land cover: (c) ESA WorldCover project 2021 / Contains modified Copernicus Senti
 consortium, CC BY 4.0 (DOI 10.5281/zenodo.7254221; licence read from the Zenodo record of the dataset).
 Example: `examples/ex_surface.m`.
 
+## Viewshed (what is visible from a point)
+```matlab
+v = sitetwin.viewshed(site, [lat1 lon1; lat2 lon2], 5, 3000);   % eye 5 m above ground, range 3 km, two points
+v.area_pct, v.route_pct                                          % % of the area inside the boundary / of the route length
+[v, site2] = sitetwin.viewshed(site, obs, 5, 3000, Buildings=true);   % site2 has the layer visible_count
+sitetwin.view3d(site2, ColorBy="visible_count", Points=obs, Note=v.note);
+```
+Line of sight over the 30 m Copernicus DEM (bilinear, every 15 m, curvature and refraction 0.13 optional), optionally blocked by
+building footprints (5 m raster; the building an observer stands in is ignored). **Limit:** the DEM is a 30 m surface model, so
+fences, poles, small rocks and relief narrower than about 30 m are not seen, and with `Buildings=true` buildings that are already
+in the DEM are counted twice; on flat ground a few metres of DEM noise make the result speckled at low eye heights. Checked against a
+wall with an analytic shadow edge, the horizon formula, reciprocity, and MATLAB's `viewshed` (about 99 % of the cells agree on
+a made-up hilly terrain). Example: `examples/ex_viewshed.m` (invented observer points only).
+
 ## Example: Notional Site C (fictional facility on real terrain)
 
 `examples/site_c/` holds a made-up fenced facility on real terrain (fictional facility on real terrain; nothing is built): three hand-drawn fence outlines, the pictures, `ex_site_c.m` for the outputs (length, area, terrain, slope, road distance, route file, elevation profile, 300 dpi figure, offline viewer) and `ROUTE_CSV.md`, which says what a reader of the route file needs. Comparison with the original code: `comparison/`.
