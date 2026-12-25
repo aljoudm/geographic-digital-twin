@@ -1,24 +1,46 @@
 name: tests
 
-# Offline tests on every push and pull request, on three releases of MATLAB (oldest tried, one in the middle, newest).
+# Offline tests on every push and pull request, on several releases of MATLAB (oldest tried, one in the middle, newest).
 # Checks that need the internet, or a program or data set that is not on the runner, are skipped and say why.
+# The toolbox uses Mapping Toolbox, Image Processing Toolbox and Statistics and Machine Learning Toolbox.
 on:
   push:
   pull_request:
 
 jobs:
-  test:
-    name: MATLAB ${{ matrix.release }}
+  build:
+    name: MATLAB ${{ matrix.release }} (buildtool)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        release: [R2022a, R2024a, latest]
+        release: [R2022b, R2024a, latest]
     steps:
       - uses: actions/checkout@v4
       - uses: matlab-actions/setup-matlab@v2
         with:
           release: ${{ matrix.release }}
+          products: >
+            Mapping_Toolbox
+            Image_Processing_Toolbox
+            Statistics_and_Machine_Learning_Toolbox
       - uses: matlab-actions/run-build@v2
         with:
           tasks: check test
+
+  oldest:
+    # buildtool exists from R2022b; the oldest release runs the same test file directly.
+    name: MATLAB R2022a (runtests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          release: R2022a
+          products: >
+            Mapping_Toolbox
+            Image_Processing_Toolbox
+            Statistics_and_Machine_Learning_Toolbox
+      - uses: matlab-actions/run-command@v2
+        with:
+          command: results = runtests('tests/tToolbox.m'); disp(table(results)); assertSuccess(results);
