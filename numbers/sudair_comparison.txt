@@ -1,0 +1,32 @@
+--- M1: lines of code the user writes or edits
+original: driver_original.m = 39
+sitetwin: driver_sitetwin.m = 8, sudair_road_dist_grid.m = 22, total 30
+--- M1b: library code that the driver runs (all code lines of the files used)
+sitetwin: 26 files, 1087 lines (of which examples/ helper 22)
+original: 7 files, 205 lines
+    "original\config\sasg_config.m"
+    "original\src\boundary\fetch_boundary_sudair.m"
+    "original\src\boundary\ring_area_km2.m"
+    "original\src\boundary\ring_lengths.m"
+    "original\src\zones\zone_params.m"
+    "original\third_party\dasmap\intrinsic_risk_grid.m"
+    "original\third_party\dasmap\zone_classify.m"
+
+--- M4: times
+original  cold    runs ok 5, failed attempts 3: [274.8 302.9 297.7 235.6 276.2] s; median 276.2, range 235.6..302.9
+original  cached  runs ok 5, failed attempts 0: [5 5.3 6.1 5.7 5.3] s; median 5.3, range 5.0..6.1
+sitetwin  cold    runs ok 5, failed attempts 0: [236.7 197.6 138.1 299.5 140.2] s; median 197.6, range 138.1..299.5
+sitetwin  cached  runs ok 5, failed attempts 0: [6.4 5.1 4.9 5 4.8] s; median 5.0, range 4.8..6.4
+--- M5: differences (sitetwin minus original), last runs
+length km: original 32.3044, sitetwin 32.3044, diff 0.0000
+area km2: original 29.0824, sitetwin 29.0824, diff 0.0000
+terrain size: original 587x652 (lat 25.6847..25.8475, lon 45.4958..45.6767); sitetwin 587x652 (lat 25.6847..25.8475, lon 45.4958..45.6767)
+shared rows 587, shared columns 652; max |height diff| on shared cells 0.0000 m (382724 cells)
+roads used: original 153 ways, sitetwin 147 ways
+zones: cells original 145, sitetwin 142
+--- M5b: where the 145 vs 142 cells come from
+boundary ring: original 26 vertices, sitetwin 26 vertices
+max |vertex difference| same order: 0.00e+00 deg; reversed order: 1.98e+01 deg
+original code, frame origin = middle of the bounding box (original driver): 145 cells, per zone [66 47 32]
+original code, frame origin = mean of the vertices (sitetwin): 142 cells, per zone [66 46 30]
+   vs sitetwin: zones differ in 0 cells; max score diff 2.505e-04

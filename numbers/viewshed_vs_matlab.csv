@@ -1,0 +1,3 @@
+name,required,actual,pass,skipped
+"viewshed vs MATLAB viewshed (flat Earth, hills, eye 6 m)",>= 95 % of the cells agree,"98.74 % agree; mine 30.1 % visible, MATLAB 30.5 %",1,0
+"viewshed vs MATLAB viewshed (curved Earth, k = 0.13)",>= 95 % of the cells agree,"98.72 % agree",1,0

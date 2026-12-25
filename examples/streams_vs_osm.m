@@ -42,6 +42,9 @@ fprintf('computed length %.1f km (%d lines), OSM length %.1f km\n', lenC, numel(
 Pn = Pc + [1000 / kx, 1000 / ky];  [An, Bn] = measures(Pn, Pw, D);
 fprintf('A: computed within %d m of an OSM waterway: %.1f %%   (null, moved 1 km: %.1f %%)\n', D, A, An);
 fprintf('B: OSM waterway within %d m of a computed line: %.1f %%   (null, moved 1 km: %.1f %%)\n', D, B, Bn);
+outDir = fullfile(root, 'numbers');  if ~isfolder(outDir), mkdir(outDir); end
+writetable(table(["A: computed within D of an OSM waterway"; "B: OSM waterway within D of a computed line"], [A; B], [An; Bn], repmat(D, 2, 1), [lenC; lenC], [lenW; lenW], [numel(C); numel(C)], [numel(W); numel(W)], ...
+    'VariableNames', {'measure', 'percent', 'percent_null_one_shift_1km_east_1km_north', 'tolerance_m', 'computed_km', 'osm_km', 'computed_lines', 'osm_ways'}), fullfile(outDir, 'streams_vs_osm.csv'));
 fg = figure('Visible', 'off', 'Position', [50 50 1300 1000], 'Color', 'w');  ax = axes(fg);  hold(ax, 'on');
 im = site.imagery;  ib = im.bbox;  image(ax, [ib(2) ib(4)], [ib(3) ib(1)], im.rgb);  set(ax, 'YDir', 'normal');
 for k = 1:numel(C), plot(ax, C{k}(:,1), C{k}(:,2), '-', 'Color', [0.2 0.6 1], 'LineWidth', 1.2); end
