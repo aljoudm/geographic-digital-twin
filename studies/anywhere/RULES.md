@@ -4,7 +4,7 @@
 
 ## The places (70)
 
-60 places on the inhabited continents, 10 difficult places chosen on purpose. Total 70.
+60 places (55 were found, see the note at the end) on the inhabited continents, 10 difficult places chosen on purpose. Total 70.
 
 ### 60 drawn places: 10 of each of 6 kinds
 
@@ -77,3 +77,12 @@ If a failure is an error of the toolbox: it is written in `RESULTS.md` with the 
 ## Not claimed
 
 The places are not a sample of the world: they are a sample of the places and kinds above. A success means that the checks pass, not that the terrain, the roads or the visibility are true.
+
+## Note added after the selection (the list below was fixed before any place was built)
+
+The selection script was stopped and resumed twice (a speed change, then a bug in how a resumed run counts draws). The file `places.csv` is the final list and is what the first run uses. What happened, as it happened:
+
+- The slots that stayed empty after 80 counted draws are not filled by hand (as written above): mountain slot 2 (Africa), desert slots 3, 5 and 10 (North America, Europe, South America), and city slot 5 (Europe; its record was lost in the first interrupted run, so the reason, probably the military test, is not logged). The study therefore has 55 drawn places and 10 difficult places, 65 in total, not 70.
+- A resumed run drew coast slot 1 a second time (a place at 23.4 N, 116.6 E). That second draw was removed; the first draw of the slot is kept. Draws after the resume come from a random stream that replays the earlier draws, so the exact sequence is not the one of an uninterrupted run. The list in `places.csv` is the reference, not the seed.
+- Before drawing, a free test was added: a point whose distance to the coast does not fit the kind of the slot is not counted as a draw. Before measuring, the land cover of a point is read first (without the terrain), and the terrain is only built for mountain, desert, plain and forest points that pass. These changes do not change which points qualify.
+- Replaced for military or security tags: the column `replaced_military` is a running total. The total is 57 candidates (almost all of them city candidates, where OSM has many `military` objects within 3 km).

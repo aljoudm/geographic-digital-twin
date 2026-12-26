@@ -1,0 +1,4 @@
+mountain slot 2 (Africa) empty after 80 counted draws
+desert slot 3 (North America) empty after 80 counted draws
+desert slot 5 (Europe) empty after 80 counted draws
+desert slot 10 (South America) empty after 80 counted draws
