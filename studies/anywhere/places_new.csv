@@ -1,0 +1,21 @@
+id,kind,continent,lat,lon,draws,replaced_military
+hl01,land above 50 degrees,Asia,52.9097,68.765,1,0
+hl02,land above 50 degrees,Europe,53.6962,22.8361,1,0
+hl03,land above 50 degrees,North America,58.0045,-97.5473,1,0
+hl04,land above 50 degrees,Asia,50.8914,100.1881,1,0
+hl05,land above 50 degrees,Europe,54.5492,110.0437,1,0
+hl06,land above 50 degrees,North America,56.7821,-99.2588,1,0
+hl07,land above 50 degrees,South America,-52.1092,-70.7014,1,0
+hl08,land above 50 degrees,Asia,52.1032,73.1884,1,0
+hl09,land above 50 degrees,Europe,50.324,132.7904,1,0
+hl10,land above 50 degrees,North America,50.6348,-71.686,1,0
+sea01,small island,,39.6933,-31.0802,1,0
+sea02,small island,,11.3691,-63.0605,1,0
+sea03,small island,,11.0609,-15.9814,1,0
+sea04,small island,,54.0658,-165.5213,1,0
+sea05,small island,,27.7759,-175.9484,2,1
+sea06,coast,,50.658,142.0628,1,1
+sea07,coast,,45.0303,37.0684,1,1
+sea08,coast,,52.0417,-174.5713,1,1
+sea09,coast,,-7.9871,147.9673,1,1
+sea10,coast,,49.0679,-62.2482,1,1

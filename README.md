@@ -39,6 +39,7 @@ The first build downloads terrain tiles and can take a few minutes. After that i
 - 30 m terrain smooths cliffs; trees and buildings are inside the heights.
 - Streams are computed, not observed. OpenStreetMap is not complete.
 - Building heights are often assumed and marked so.
+- Terrain is supported from 86 degrees south to 86 degrees north; above 50 degrees the source is coarser east-west and is resampled (no added detail). Sea tiles are filled with 0 m and marked; a place at sea needs `AllowOpenSea`. The 180th meridian is not supported.
 
 ## Cite and licence
 

@@ -1,0 +1,87 @@
+group,id,kind,lat,lon,outcome,error_id,checks_passed,z_min_m,z_max_m,slope_median_deg,slope_max_deg,map_length_m,ground_length_m,viewshed_pct,road_ways,filled_pct,roads_note
+second run of the 65 (+1 extra),city01,city,25.0924,104.8881,success,,10,1145.0,1504.0,8.68,52.2,12562.38,12885.71,7.04,757.0,0.0,
+second run of the 65 (+1 extra),city02,city,-26.6477,27.958,success,,10,1418.2,1462.5,1.58,14.4,12562.38,12570.95,9.06,1023.0,0.0,
+second run of the 65 (+1 extra),city03,city,25.7896,-80.2261,success,,10,-5.5,26.6,1.79,23.0,12562.38,12573.93,2.86,14815.0,0.0,
+second run of the 65 (+1 extra),city04,city,-34.6107,-58.4325,success,,10,8.5,60.1,3.85,25.4,12562.38,12596.53,3.02,12698.0,0.0,
+second run of the 65 (+1 extra),city06,city,-31.9531,115.8381,success,,10,-1.8,77.0,3.19,38.2,12562.38,12585.7,1.77,15281.0,0.0,
+second run of the 65 (+1 extra),city07,city,16.33,80.45,success,,10,21.3,71.2,0.77,23.8,12562.38,12564.74,16.5,796.0,0.0,
+second run of the 65 (+1 extra),city08,city,0.52,25.22,success,,10,393.8,427.7,1.68,14.3,12562.38,12569.4,12.85,236.0,0.0,
+second run of the 65 (+1 extra),city09,city,20.672,-103.332,success,,10,1525.2,1573.8,1.89,14.7,12562.38,12579.86,6.09,7571.0,0.0,
+second run of the 65 (+1 extra),city10,city,-34.9233,-57.9544,success,,10,5.9,37.6,2.12,18.7,12562.38,12576.81,4.05,2432.0,0.0,
+second run of the 65 (+1 extra),coast01,coast,1.7776,101.7024,success,,10,3.1,30.2,2.04,19.4,12562.38,12581.54,6.21,22.0,0.0,
+second run of the 65 (+1 extra),coast02,coast,5.1678,-5.0312,success,,10,0.0,46.8,2.48,30.0,12562.38,12585.07,8.43,15.0,0.0,
+second run of the 65 (+1 extra),coast03,coast,72.1117,-89.7964,success,,10,0.0,116.9,1.87,35.6,12562.38,12577.06,8.07,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),coast04,coast,-54.7401,-70.2268,success,,10,0.0,1068.1,19.5,56.3,12562.38,13196.3,1.66,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),coast05,coast,59.4999,24.9287,success,,10,-3.0,35.3,0.43,28.2,12562.38,12581.79,29.2,1838.0,0.0,
+second run of the 65 (+1 extra),coast06,coast,-11.4808,132.6499,success,,10,-0.4,15.5,0.0,6.9,12562.38,12563.67,53.84,1.0,0.0,
+second run of the 65 (+1 extra),coast07,coast,17.2722,96.8851,success,,10,0.0,12.7,0.15,9.6,12562.38,12564.21,16.84,15.0,0.0,
+second run of the 65 (+1 extra),coast08,coast,-12.8217,48.9607,success,,10,0.0,21.2,0.77,12.4,12562.38,12568.77,8.04,5.0,0.0,
+second run of the 65 (+1 extra),coast09,coast,56.0188,-158.7367,success,,10,0.0,733.1,23.49,56.3,12562.38,13280.81,24.28,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),coast10,coast,-48.4672,-74.8138,success,,10,135.4,978.3,28.3,67.8,12562.38,13418.59,12.48,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),mountain01,mountain,40.6552,79.0149,success,,10,1387.2,2194.1,24.98,65.4,12562.38,13423.22,9.93,4.0,0.0,
+second run of the 65 (+1 extra),mountain03,mountain,16.9325,-97.6838,success,,10,2015.4,2860.7,17.31,53.4,12562.38,12966.19,8.05,102.0,0.0,
+second run of the 65 (+1 extra),mountain04,mountain,4.5811,-63.8159,success,,10,394.6,989.3,13.76,59.1,12562.38,12885.34,15.16,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),mountain05,mountain,47.4448,10.5709,success,,10,908.1,2249.8,31.65,61.6,12562.38,13718.99,12.2,372.0,0.0,
+second run of the 65 (+1 extra),mountain06,mountain,-42.2456,172.2545,success,,10,373.5,1224.1,21.57,59.1,12562.38,13087.17,3.1,20.0,0.0,
+second run of the 65 (+1 extra),mountain07,mountain,32.5231,97.4856,success,,10,4027.2,5085.2,31.84,50.0,12562.38,13689.39,18.63,14.0,0.0,
+second run of the 65 (+1 extra),mountain08,mountain,28.5199,34.1641,success,,10,1043.5,1757.1,23.16,58.5,12562.38,13294.7,11.77,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),mountain09,mountain,22.5667,-104.0928,success,,10,968.0,1487.6,17.12,57.7,12562.38,12997.45,5.02,12.0,0.0,
+second run of the 65 (+1 extra),mountain10,mountain,-13.6263,-72.2212,success,,10,2901.7,3880.5,18.28,57.4,12562.38,13051.27,8.64,68.0,0.0,
+second run of the 65 (+1 extra),desert01,desert,26.1385,46.9615,success,,10,518.1,546.7,1.27,11.3,12562.38,12567.13,12.26,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),desert02,desert,27.8249,1.1476,success,,10,384.6,392.0,0.37,3.0,12562.38,12562.73,21.12,2.0,0.0,
+second run of the 65 (+1 extra),desert04,desert,-20.2932,-68.6308,success,,10,3966.1,4292.9,5.12,31.6,12562.38,12693.61,20.41,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),desert06,desert,-26.7564,137.5575,success,,10,6.3,47.7,1.11,15.0,12562.38,12569.72,6.06,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),desert07,desert,33.8441,54.4023,success,,10,1044.3,1347.6,1.99,46.5,12562.38,12709.67,41.13,6.0,0.0,
+second run of the 65 (+1 extra),desert08,desert,25.3349,26.389,success,,10,451.1,520.1,2.48,18.8,12562.38,12583.3,25.19,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),desert09,desert,34.011,-114.9247,success,,10,304.8,642.6,2.99,50.9,12562.38,12670.58,4.77,7.0,0.0,
+second run of the 65 (+1 extra),plain01,plain,26.6312,113.4804,success,,10,128.7,213.5,7.64,24.2,12562.38,12668.46,1.56,160.0,0.0,
+second run of the 65 (+1 extra),plain02,plain,-17.6552,36.7828,success,,10,3.3,13.4,0.71,8.3,12562.38,12564.91,15.61,19.0,0.0,
+second run of the 65 (+1 extra),plain03,plain,34.5781,-103.068,success,,10,1302.4,1337.7,0.65,12.6,12562.38,12563.87,14.44,12.0,0.0,
+second run of the 65 (+1 extra),plain04,plain,-30.1838,-52.4786,success,,10,19.7,80.5,1.18,12.4,12562.38,12568.16,13.88,48.0,0.0,
+second run of the 65 (+1 extra),plain05,plain,46.0084,42.3043,success,,10,58.8,69.8,0.41,3.7,12562.38,12563.21,18.09,5.0,0.0,
+second run of the 65 (+1 extra),plain06,plain,-35.2369,140.2928,success,,10,83.1,102.5,1.44,6.9,12562.38,12567.24,5.47,1.0,0.0,
+second run of the 65 (+1 extra),plain07,plain,33.1208,47.6988,success,,10,665.1,806.7,1.01,33.4,12562.38,12612.35,25.84,103.0,0.0,
+second run of the 65 (+1 extra),plain08,plain,7.3781,-1.3438,success,,10,181.7,264.3,1.87,12.5,12562.38,12571.83,15.88,14.0,0.0,
+second run of the 65 (+1 extra),plain09,plain,42.7065,-82.343,success,,10,183.0,198.2,0.42,12.3,12562.38,12564.69,12.98,103.0,0.0,
+second run of the 65 (+1 extra),plain10,plain,-26.508,-64.5737,success,,10,375.2,406.8,0.49,5.0,12562.38,12563.78,25.36,8.0,0.0,
+second run of the 65 (+1 extra),forest01,forest,-2.8529,122.0801,success,,10,79.1,482.5,14.43,44.9,12562.38,12976.64,6.53,32.0,0.0,
+second run of the 65 (+1 extra),forest02,forest,7.0942,20.0686,success,,10,426.0,475.4,3.26,20.1,12562.38,12591.23,6.79,1.0,0.0,
+second run of the 65 (+1 extra),forest03,forest,35.1813,-87.7632,success,,10,227.8,340.4,9.34,40.0,12562.38,12710.54,6.57,53.0,0.0,
+second run of the 65 (+1 extra),forest04,forest,-1.1975,-64.0898,success,,10,45.5,71.0,2.24,11.9,12562.38,12576.01,13.69,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),forest05,forest,44.032,40.8997,success,,10,680.5,883.9,7.58,35.2,12562.38,12665.06,13.37,88.0,0.0,
+second run of the 65 (+1 extra),forest06,forest,-17.2461,133.8024,success,,10,223.2,239.3,0.93,6.5,12562.38,12564.93,4.0,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),forest07,forest,44.0106,130.9134,success,,10,144.5,554.0,12.6,65.5,12562.38,12952.77,13.62,7.0,0.0,
+second run of the 65 (+1 extra),forest08,forest,7.2541,-4.1723,success,,10,148.3,218.7,3.46,19.5,12562.38,12586.09,14.47,8.0,0.0,
+second run of the 65 (+1 extra),forest09,forest,28.2906,-81.532,success,,10,19.2,43.1,2.2,19.5,12562.38,12591.84,8.41,3431.0,0.0,
+second run of the 65 (+1 extra),forest10,forest,-4.256,-50.3667,success,,10,88.5,163.1,5.14,32.3,12562.38,12616.94,9.45,8.0,0.0,
+second run of the 65 (+1 extra),d01_antimeridian,difficult,71.25,-179.99,"no data, clear message",sitetwin:boundary:badCoordinates,,,,,,,,,,,
+second run of the 65 (+1 extra),d02_above60N,difficult,78.22,15.63,success,,10,-0.7,476.5,5.89,58.5,12562.38,13021.1,19.76,37.0,0.0,
+second run of the 65 (+1 extra),d03_below40S,difficult,-43.59,170.14,success,,10,2127.1,3658.1,34.46,71.5,12562.38,14284.94,6.68,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),d04_small_island,difficult,-19.05,-169.87,success,,10,32.4,68.4,3.21,20.2,12562.38,12595.52,4.26,62.0,0.0,
+second run of the 65 (+1 extra),d05_below_sea_level,difficult,31.5,35.45,success,,10,-427.0,-427.0,0.0,0.0,12562.38,12562.38,56.28,78.0,0.0,
+second run of the 65 (+1 extra),d06_very_steep,difficult,46.577,8.005,success,,10,1749.8,3973.3,36.92,76.9,12562.38,14552.46,6.21,136.0,0.0,
+second run of the 65 (+1 extra),d07_tile_border,difficult,39,-117,success,,10,1694.4,1897.4,2.73,17.8,12562.38,12573.52,31.96,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),d08_no_roads,difficult,25,13,success,,10,615.0,759.5,6.94,28.1,12562.38,12652.95,7.47,0.0,0.0,no roads reported
+second run of the 65 (+1 extra),d09_dense_city,difficult,22.32,114.17,success,,10,0.0,106.8,5.85,41.4,12562.38,12660.18,4.87,21267.0,0.0,
+second run of the 65 (+1 extra),d10_open_sea,difficult,0,-30,"no data, clear message",sitetwin:terrain:allSea,,,,,,,,,,,
+second run of the 65 (+1 extra),d10_open_sea_allowed,difficult,0,-30,success,,10,0.0,0.0,0.0,0.0,12562.38,12562.38,56.37,0.0,100.0,no roads reported
+20 new places,hl01,land above 50 degrees,52.9097,68.765,success,,10,325.6,444.8,3.89,24.8,12562.38,12602.22,26.39,8.0,0.0,
+20 new places,hl02,land above 50 degrees,53.6962,22.8361,success,,10,112.4,145.2,1.46,28.2,12562.38,12583.58,6.45,131.0,0.0,
+20 new places,hl03,land above 50 degrees,58.0045,-97.5473,success,,10,307.7,325.4,0.72,5.4,12562.38,12563.28,15.12,0.0,0.0,no roads reported
+20 new places,hl04,land above 50 degrees,50.8914,100.1881,success,,10,1746.2,2612.8,31.82,52.9,12562.38,13503.69,7.92,0.0,0.0,no roads reported
+20 new places,hl05,land above 50 degrees,54.5492,110.0437,success,,10,663.4,1775.6,22.05,65.7,12562.38,13357.11,11.63,0.0,0.0,no roads reported
+20 new places,hl06,land above 50 degrees,56.7821,-99.2588,success,,10,257.5,284.5,0.0,22.7,12562.38,12567.99,42.96,0.0,0.0,no roads reported
+20 new places,hl07,land above 50 degrees,-52.1092,-70.7014,success,,10,190.3,240.8,1.09,17.0,12562.38,12573.32,19.68,3.0,0.0,
+20 new places,hl08,land above 50 degrees,52.1032,73.1884,success,,10,238.6,303.4,1.41,13.9,12562.38,12570.82,26.78,0.0,0.0,no roads reported
+20 new places,hl09,land above 50 degrees,50.324,132.7904,success,,10,635.9,1058.1,11.95,41.2,12562.38,12720.13,1.75,0.0,0.0,no roads reported
+20 new places,hl10,land above 50 degrees,50.6348,-71.686,success,,10,508.0,545.2,1.46,13.9,12562.38,12570.73,10.11,0.0,0.0,no roads reported
+20 new places,sea01,small island,39.6933,-31.0802,success,,10,0.0,577.8,0.0,75.7,12562.38,12866.19,42.69,56.0,0.0,
+20 new places,sea02,small island,11.3691,-63.0605,success,,10,0.0,43.9,0.0,29.6,12562.38,12562.38,41.79,0.0,5.9,no roads reported
+20 new places,sea03,small island,11.0609,-15.9814,success,,10,0.0,17.3,0.0,17.8,12562.38,12565.13,9.8,0.0,1.9,no roads reported
+20 new places,sea04,small island,54.0658,-165.5213,success,,10,0.0,223.0,0.0,61.9,12562.38,12663.63,25.4,0.0,1.6,no roads reported
+20 new places,sea05,small island,27.7759,-175.9484,success,,10,0.0,0.0,0.0,0.0,12562.38,12562.38,56.37,0.0,13.2,no roads reported
+20 new places,sea06,coast,50.658,142.0628,success,,10,0.0,434.2,0.0,45.7,12562.38,12975.33,41.54,0.0,9.9,no roads reported
+20 new places,sea07,coast,45.0303,37.0684,success,,10,0.0,0.0,0.0,0.0,12562.38,12562.38,56.31,23.0,1.3,
+20 new places,sea08,coast,52.0417,-174.5713,success,,10,-0.5,342.4,0.0,52.1,12562.38,12675.57,35.1,0.0,19.4,no roads reported
+20 new places,sea09,coast,-7.9871,147.9673,success,,10,0.0,3.0,0.0,8.1,12562.38,12562.64,56.34,0.0,15.5,no roads reported
+20 new places,sea10,coast,49.0679,-62.2482,success,,10,0.0,37.4,0.44,13.6,12562.38,12570.12,13.62,0.0,0.2,no roads reported

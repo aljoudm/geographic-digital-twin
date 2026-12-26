@@ -30,7 +30,7 @@ for k = 1:height(P)
     lastwarn('');
     log = "";
     terrOpts = {};
-    if ismember('allowSea', P.Properties.VariableNames) && P.allowSea(k), terrOpts = {'AllowOpenSea', true}; end
+    if ismember('allowSea', P.Properties.VariableNames) && string(P.allowSea(k)) == "true", terrOpts = {'AllowOpenSea', true}; end
     try
         log = evalc("site = sitetwin.build(Center=[P.lat(k) P.lon(k)], Radius=2000, CacheDir=cacheDir, Verbose=true, RoadsOptions={'Endpoints', endpoints}, TerrainOptions=terrOpts);");
     catch err

@@ -90,6 +90,8 @@ Study: `studies/anywhere/` (rules, scripts, [RESULTS.md](studies/anywhere/RESULT
 | stopped with a clear message | 7 (5 above 50 degrees latitude, 1 across the 180th meridian, 1 open sea) |
 | failed | 0 |
 
+Second run, after terrain above 50 degrees and sea tiles were added: **63 of 65 (96.9 %, interval 89 to 99 %)**, 2 stopped by design (180th meridian; open sea without `AllowOpenSea`), 0 failed; the 58 that worked before give the same numbers. 20 new places (10 on land above 50 degrees, 10 whose margin touches a missing sea tile): 20 of 20. Files: `numbers/anywhere_run2.csv`.
+
 Among the 58 places that were built, every check passed (0 missing cells, map length within 1.6e-8 of the circle, exported coordinates within 5e-8 degrees). The places are not a random sample of the Earth.
 
 ## 6. Error of the free 30 m terrain against 1 m lidar (five places in the USA)
@@ -109,7 +111,7 @@ The median offset between the two terrains (up to 6.5 m) was removed before the 
 ## Limits to quote with the numbers
 
 - Terrain is 30 m (Copernicus DEM): cliffs are smoothed, fences and small relief are not seen; lengths over the ground are lower bounds (too short by up to 18.6 % in a canyon, section 6).
-- Above 50 degrees north or south the build stops (section 5).
+- Terrain above 50 degrees is resampled from 1.5 to 10 arc-second columns; it adds no detail (`numbers/high_latitude.csv`: largest height difference to rasterio 1.2e-4 m). Sea tiles are filled with 0 m and marked; nothing there is measured.
 - Building heights, where used, are assumed (a warm colour marks them) unless OpenStreetMap has a height tag.
 - Satellite and aerial pictures are stretched on steep walls by 1/cos(slope): 1.4 times at 45 degrees, 3.9 at 75, 11.5 at 85.
 - Streams are computed, not observed; OSM waterways and roads are incomplete.

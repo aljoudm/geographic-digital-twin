@@ -16,9 +16,14 @@ rows = table('Size', [0 7], 'VariableTypes', ["string" "string" "string" "double
 nRepl = 0;
 
 %% A. 10 places on land above 50 degrees (north 50..75, south -56..-50), seed 20261227
+partial = fullfile(here, 'places_new_partial.csv');
+if isfile(partial)
+    rows = readtable(partial, 'TextType', 'string');  rows = rows(startsWith(rows.id, "hl"), :);   % part A is kept if it was done (its seed is separate from part B)
+    nRepl = max([0; rows.replaced_military]);
+end
 rng(20261227, 'twister');
 conts = ["Asia" "Europe" "North America" "Asia" "Europe" "North America" "South America" "Asia" "Europe" "North America"];
-for i = 1:10
+for i = height(rows) + 1:10
     ok = false;  draws = 0;
     while ~ok && draws < 3000
         draws = draws + 1;
@@ -85,25 +90,29 @@ function [vLat, vLon, isIsland] = candidates(land, t30, t90)
 vLat = [];  vLon = [];  isIsland = false(0, 1);
 margin = 2000 / 111195 + 0.05;
 for k = 1:numel(land)
-    la = land(k).Lat(:);  lo = land(k).Lon(:);
-    ok = isfinite(la) & isfinite(lo) & la >= -56 & la <= 75 & abs(lo) < 179;
-    la = la(ok);  lo = lo(ok);
-    if isempty(la), continue, end
-    area = polyarea((lo - mean(lo)) * cosd(mean(la)) * 111.195, (la - mean(la)) * 111.195);
-    for q = 1:numel(la)
-        dlon = margin / cosd(la(q));
-        T = floor(la(q) - margin) : floor(la(q) + margin);
-        L = floor(lo(q) - dlon) : floor(lo(q) + dlon);
-        if isscalar(T) && isscalar(L), continue, end
-        miss = false;
-        for a = T
-            for b = L
-                key = tileKey(a, b);
-                if ~any(t30 == key) && ~any(t90 == key), miss = true; end
+    LA = land(k).Lat(:);  LO = land(k).Lon(:);
+    brk = [0; find(isnan(LA) | isnan(LO)); numel(LA) + 1];
+    for part = 1:numel(brk) - 1
+        la = LA(brk(part) + 1:brk(part + 1) - 1);  lo = LO(brk(part) + 1:brk(part + 1) - 1);        % one polygon of the record
+        ok = la >= -56 & la <= 75 & abs(lo) < 179;
+        if numel(la) < 4 || ~any(ok), continue, end
+        area = abs(polyarea((lo - mean(lo)) * cosd(mean(la)) * 111.195, (la - mean(la)) * 111.195));
+        la = la(ok);  lo = lo(ok);
+        for q = 1:numel(la)
+            dlon = margin / cosd(la(q));
+            T = floor(la(q) - margin) : floor(la(q) + margin);
+            L = floor(lo(q) - dlon) : floor(lo(q) + dlon);
+            if isscalar(T) && isscalar(L), continue, end
+            miss = false;
+            for a = T
+                for b = L
+                    key = tileKey(a, b);
+                    if ~any(t30 == key) && ~any(t90 == key), miss = true; end
+                end
             end
-        end
-        if miss && any(t30 == tileKey(floor(la(q)), floor(lo(q))))
-            vLat(end+1, 1) = la(q);  vLon(end+1, 1) = lo(q);  isIsland(end+1, 1) = area < 1000; %#ok<AGROW>
+            if miss && any(t30 == tileKey(floor(la(q)), floor(lo(q))))
+                vLat(end+1, 1) = la(q);  vLon(end+1, 1) = lo(q);  isIsland(end+1, 1) = area < 1000; %#ok<AGROW>
+            end
         end
     end
 end

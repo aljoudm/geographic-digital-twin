@@ -6,7 +6,13 @@ Versions and release dates are added by the owners when a release is made.
 
 ## Unreleased
 
+### Changed
+- `sitetwin.terrain` works from 86 degrees south to 86 degrees north. Tiles above 50 degrees have fewer columns (1.5 to 10 arc-seconds east-west); they are resampled linearly onto the 1 arc-second grid, `terrain.native_dlon_deg` keeps the real spacing, and the help says that no detail is added. Results below 50 degrees are exactly the same as before.
+- A terrain tile that does not exist because it is entirely sea (checked against the official GLO-30 and GLO-90 tile lists) is filled with 0 m with the warning `sitetwin:terrain:seaFilled`; `terrain.filled`, `terrain.filled_tiles` and the layer `sea_filled` mark the filled cells. An area that is entirely sea stops with `sitetwin:terrain:allSea` unless `AllowOpenSea=true` is given (in `build`: `TerrainOptions={'AllowOpenSea',true}`). A missing tile that is land, or cannot be shown to be sea, still stops with `sitetwin:terrain:noTile`. `sitetwin.viewshed` and `sitetwin.addStreams` warn on filled cells. Sites with no filled cell are unchanged. Old messages replaced: `sitetwin:terrain:highLatitude` now only beyond 86 degrees; `sitetwin:terrain:noTile` for open sea is now `sitetwin:terrain:allSea`.
+- Tests: `check_terrain_offline` no longer tests the 50 degree refusals (now in `check_terrain_highlat`, which refuses beyond 86 degrees); `net_terrain` expects `allSea` for the open-sea area.
+
 ### Studies
+- `studies/high_latitude`, and the second run of `studies/anywhere` (63 of 65 correct, 20 of 20 new places).
 - `studies/anywhere` (65 places) and `studies/terrain_error` (five places against 1 m lidar), with results in `NUMBERS.md` and `docs/RELIABILITY.md`. No code changed; the limits of `build`, `length3d` and `viewshed` in their help now carry the numbers of the two studies.
 
 ### Added

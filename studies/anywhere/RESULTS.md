@@ -1,5 +1,7 @@
 # Study 1: does it work anywhere? Results
 
+This is the first run. A second run, after terrain above 50 degrees and sea tiles were added to the toolbox, is in [RESULTS_run2.md](RESULTS_run2.md); this page is not changed by it.
+
 Rules: [RULES.md](RULES.md) (written before the first run; a note at its end says what happened to the selection). Scripts: `select_places.m`, `run_places.m`, `make_map.m`. Places: `places.csv`. One row per place: [numbers/anywhere.csv](../../numbers/anywhere.csv); raw rows with all checks: `results_run1.csv`. Run time was not measured.
 
 ## Answer
