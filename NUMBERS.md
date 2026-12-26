@@ -80,9 +80,36 @@ Needs the Mapping Toolbox.
 
 "About 99 %" is these values; the required minimum is 95 %. It is a synthetic terrain, not a real site.
 
+## 5. Does it work anywhere? (65 places, 2 km circle)
+
+Study: `studies/anywhere/` (rules, scripts, [RESULTS.md](studies/anywhere/RESULTS.md)). Result file: `numbers/anywhere.csv`. Needs the internet.
+
+| Result | Places |
+|---|---|
+| correct site, all 10 checks passed | **58 of 65 (89 %, 95 % interval 79 to 95 %)** |
+| stopped with a clear message | 7 (5 above 50 degrees latitude, 1 across the 180th meridian, 1 open sea) |
+| failed | 0 |
+
+Among the 58 places that were built, every check passed (0 missing cells, map length within 1.6e-8 of the circle, exported coordinates within 5e-8 degrees). The places are not a random sample of the Earth.
+
+## 6. Error of the free 30 m terrain against 1 m lidar (five places in the USA)
+
+Study: `studies/terrain_error/` ([RESULTS.md](studies/terrain_error/RESULTS.md)). Result file: `numbers/terrain_error.csv`. Circle of 1 km radius, USGS 3DEP 1 m terrain.
+
+| Place | Height error median / 95th (m) | Ground length of the 30 m terrain | Visible area, cells that agree |
+|---|---|---|---|
+| Iowa farmland | 0.15 / 0.6 | 0.06 % too short | 90 % |
+| Hatteras (coast) | 1.2 / 7.8 | 0.05 % too long | 79 % |
+| Mitchell (mountain) | 1.7 / 6.8 | 1.8 % too short | 96 % |
+| Arches (desert) | 1.0 / 9.6 | 2.8 % too short | 93 % |
+| Zion (canyon) | 15 / 119 | 18.6 % too short | 89 % |
+
+The median offset between the two terrains (up to 6.5 m) was removed before the height errors. The visible share itself differed by a factor of 2.3 to 2.8 in two of the five places.
+
 ## Limits to quote with the numbers
 
-- Terrain is 30 m (Copernicus DEM): cliffs are smoothed, fences and small relief are not seen; lengths over the ground are lower bounds.
+- Terrain is 30 m (Copernicus DEM): cliffs are smoothed, fences and small relief are not seen; lengths over the ground are lower bounds (too short by up to 18.6 % in a canyon, section 6).
+- Above 50 degrees north or south the build stops (section 5).
 - Building heights, where used, are assumed (a warm colour marks them) unless OpenStreetMap has a height tag.
 - Satellite and aerial pictures are stretched on steep walls by 1/cos(slope): 1.4 times at 45 degrees, 3.9 at 75, 11.5 at 85.
 - Streams are computed, not observed; OSM waterways and roads are incomplete.

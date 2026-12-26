@@ -19,7 +19,7 @@ done = strings(0, 1);
 if isfile(outFile), done = readtable(outFile, 'TextType', 'string').id; end
 endpoints = ["https://overpass.private.coffee/api/interpreter" "https://overpass-api.de/api/interpreter"];
 refusals = 0;
-noData = ["sitetwin:terrain:noTile" "sitetwin:terrain:antimeridian"];
+noData = ["sitetwin:terrain:noTile" "sitetwin:terrain:antimeridian" "sitetwin:terrain:highLatitude"];
 for k = 1:height(P)
     id = P.id(k);
     if any(done == id), continue, end

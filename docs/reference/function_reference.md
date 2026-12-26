@@ -582,7 +582,7 @@ BUILD  Build the geographic model of a place from its location.
        f = sitetwin.view3d(site);
 
    Limits:
-     Needs the internet the first time (terrain tiles, roads) unless you give TerrainOptions with a file and RoadsFile. The first build can take minutes. Terrain between 50 degrees north and south only for the Copernicus tiles.
+     Needs the internet the first time (terrain tiles, roads) unless you give TerrainOptions with a file and RoadsFile. The first build can take minutes. Terrain between 50 degrees north and south only for the Copernicus tiles: above that the build stops with sitetwin:terrain:highLatitude (5 of 65 places tried in studies/anywhere). It also stops, with a clear message, over open sea (no tile) and where the circle crosses the 180th meridian. Roads may be missing where OpenStreetMap has none (12 of 65 places); the build says so.
 
    See also: sitetwin.addRoads, sitetwin.boundary, sitetwin.terrain, sitetwin.save, sitetwin.view3d
 ```
@@ -820,7 +820,7 @@ LENGTH3D  True length along the ground of any line: the map length and the lengt
        fprintf("map %.1f m, over the ground %.1f m\n", r.map_length_m, r.length3d_m);
 
    Limits:
-     The 30 m surface smooths relief: the true length over the ground is at least length3d_m. A line entirely outside the site is refused; points partly outside count as flat and are counted.
+     The 30 m surface smooths relief: the true length over the ground is at least length3d_m. In five places compared with 1 m lidar the 30 m result was too short by 0.06 % (flat farmland), 1.8 %, 2.8 % and 18.6 % (canyon); see studies/terrain_error. The step (1 to 30 m) changes the length by less than 0.02 %. A line entirely outside the site is refused; points partly outside count as flat and are counted.
 
    See also: sitetwin.route, sitetwin.boundary, sitetwin.viewshed
 ```
@@ -1201,7 +1201,7 @@ VIEWSHED  What is visible from one or several points, blocked by the terrain and
        disp(v)
 
    Limits:
-     The terrain is a 30 m surface model: walls, fences, poles and small relief are not in it. Cells without height are unknown, never visible.
+     The terrain is a 30 m surface model: walls, fences, poles and small relief are not in it. Cells without height are unknown, never visible. Against 1 m lidar terrain the visible area from five points agreed on 79 to 96 % of the cells, but the visible share itself differed by a factor of 2.3 to 2.8 in two of five places (studies/terrain_error): treat it as a first estimate.
 
    See also: sitetwin.view3d, sitetwin.addBuildings, sitetwin.length3d
 ```

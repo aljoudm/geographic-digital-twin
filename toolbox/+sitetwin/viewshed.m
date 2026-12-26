@@ -54,7 +54,7 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %       disp(v)
 %
 %   Limits:
-%     The terrain is a 30 m surface model: walls, fences, poles and small relief are not in it. Cells without height are unknown, never visible.
+%     The terrain is a 30 m surface model: walls, fences, poles and small relief are not in it. Cells without height are unknown, never visible. Against 1 m lidar terrain the visible area from five points agreed on 79 to 96 % of the cells, but the visible share itself differed by a factor of 2.3 to 2.8 in two of five places (studies/terrain_error): treat it as a first estimate.
 %
 %   See also: sitetwin.view3d, sitetwin.addBuildings, sitetwin.length3d
 arguments

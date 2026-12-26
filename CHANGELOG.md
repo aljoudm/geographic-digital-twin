@@ -6,6 +6,9 @@ Versions and release dates are added by the owners when a release is made.
 
 ## Unreleased
 
+### Studies
+- `studies/anywhere` (65 places) and `studies/terrain_error` (five places against 1 m lidar), with results in `NUMBERS.md` and `docs/RELIABILITY.md`. No code changed; the limits of `build`, `length3d` and `viewshed` in their help now carry the numbers of the two studies.
+
 ### Added
 - `Contrast="strong"` and `ContrastLimits=[lo hi]` for `sitetwin.addImagery` and `sitetwin.imagery`: a display step that stretches the
   luminance of the picture between its 1st and 99th percentile and keeps the colour ratios. The default `"natural"` gives the same picture as before.

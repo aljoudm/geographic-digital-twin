@@ -24,6 +24,8 @@ One row for every claim in the [README](../README.md) and in the help of the fun
 | The Statistics and Machine Learning Toolbox is needed by `addZones` only | `check_products.m`, `check_nostats.m` | `prctile`, `knnsearch`, `rangesearch` replaced: percentiles equal (difference 0), nearest distances equal (2.8e-14) | `addZones` uses k-means with random starts |
 | Every public function has an arguments block and the same help headings; wrong inputs are refused | `check_help.m`, `check_reliability.m` | 24 public functions | |
 | The data need no account or key | `check_reliability.m`; [data sources](reference/data_sources.md) | no key, password or secret in the code | Some servers limit how often they answer |
+| The toolbox gives a correct site in many different places | `studies/anywhere/` (not part of the test run: it downloads data) | 58 of 65 places built with all 10 checks passed, 7 stopped with a clear message, 0 failed | The places are not a random sample; above 50 degrees latitude, over open sea and across the 180th meridian the build stops |
+| The free 30 m terrain is good enough for lengths and slopes on flat ground, not in rugged terrain | `studies/terrain_error/` against USGS 3DEP 1 m lidar | ground length within 0.06 % on farmland, too short by 1.8 to 18.6 % in rugged places; height error 95th percentile 0.6 m to 119 m | Five places in the USA; the visible area is a first estimate only |
 | The tests pass on several MATLAB releases and systems | `.github/workflows/tests.yml` | Linux: R2022a, R2022b, R2024a, latest; Windows and macOS: latest; Python job | Tests that download data were run on one release (R2026a) and by hand |
 
 ## What is not claimed
