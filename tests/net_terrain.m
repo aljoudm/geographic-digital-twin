@@ -66,7 +66,7 @@ catch err
     id = err.identifier;  msg = err.message;
 end
 rows(end+1) = mkrow('terrain: open-sea area', 'error sitetwin:terrain:allSea naming the tile (shown to be sea by the official tile lists)', id, strcmp(id, 'sitetwin:terrain:allSea') && contains(msg, 'Copernicus_DSM_COG_10_N40_00_W041_00_DEM'));
-rows(end+1) = mkrow('terrain: message text (for reading)', 'plain-language explanation', strrep(msg, newline, ' '), contains(msg, 'entirely sea'));
+rows(end+1) = mkrow('terrain: message text (for reading)', 'plain-language explanation', strrep(msg, newline, ' '), contains(msg, 'whole area is sea'));
 rows(end+1) = mkrow('terrain: sea attempt leaves no file in the cache', 'no N40/N39 W04x file', sprintf('%d files', numel(dir(fullfile(cache, '*_W04*')))), isempty(dir(fullfile(cache, '*_W04*'))));
 
 %% 3b. Real sea cases (needs the internet; the open-sea case with a depth needs your own bathymetry file)
