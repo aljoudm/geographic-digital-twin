@@ -1,0 +1,45 @@
+mitchell candidate 1 (35.7649, -82.2652): file <data folder>/mitchell_1_3dep_1m.tif, 2890 x 3355, no-data share 0.000 %
+mitchell: height error done (offset 6.54 m)
+mitchell: slope done
+mitchell: length done
+mitchell: viewshed point 1 done
+mitchell: viewshed point 2 done
+mitchell: viewshed point 3 done
+mitchell: viewshed point 4 done
+mitchell: viewshed point 5 done
+arches candidate 1 (38.7436, -109.4993): file <data folder>/arches_1_3dep_1m.tif, 2890 x 3454, no-data share 0.000 %
+arches: height error done (offset -0.86 m)
+arches: slope done
+arches: length done
+arches: viewshed point 1 done
+arches: viewshed point 2 done
+arches: viewshed point 3 done
+arches: viewshed point 4 done
+arches: viewshed point 5 done
+iowa candidate 1 (41.9500, -93.7500): file <data folder>/iowa_1_3dep_1m.tif, 2890 x 3579, no-data share 0.000 %
+iowa: height error done (offset -0.82 m)
+iowa: slope done
+iowa: length done
+iowa: viewshed point 1 done
+iowa: viewshed point 2 done
+iowa: viewshed point 3 done
+iowa: viewshed point 4 done
+iowa: viewshed point 5 done
+hatteras candidate 1 (35.2508, -75.5288): file <data folder>/hatteras_1_3dep_1m.tif, 2890 x 3339, no-data share 0.000 %
+hatteras: height error done (offset 0.41 m)
+hatteras: slope done
+hatteras: length done
+hatteras: viewshed point 1 done
+hatteras: viewshed point 2 done
+hatteras: viewshed point 3 done
+hatteras: viewshed point 4 done
+hatteras: viewshed point 5 done
+zion candidate 1 (37.2692, -112.9475): file <data folder>/zion_1_3dep_1m.tif, 2890 x 3403, no-data share 0.000 %
+zion: height error done (offset 3.51 m)
+zion: slope done
+zion: length done
+zion: viewshed point 1 done
+zion: viewshed point 2 done
+zion: viewshed point 3 done
+zion: viewshed point 4 done
+zion: viewshed point 5 done

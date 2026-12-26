@@ -16,7 +16,7 @@ Each place is a circle of 1000 m radius. The first name in a row is used; the al
 
 ## Data
 
-- 1 m terrain: the USGS 3DEP elevation image service (`elevation.nationalmap.gov`, public, no key), asked for the box of the circle plus 0.004 degrees on each side, at 1 m north-south (the service keeps square pixels in degrees; east-west pixels are 15 to 25 % finer), as float32. Files go to `C:\data\terrain_error`, outside the repository. The total download of the study stays below 10 GB (it is expected to be below 0.3 GB). US Government data, public domain; credit "USGS 3D Elevation Program (3DEP)".
+- 1 m terrain: the USGS 3DEP elevation image service (`elevation.nationalmap.gov`, public, no key), asked for the box of the circle plus 0.004 degrees on each side, at 1 m north-south (the service keeps square pixels in degrees; east-west pixels are 15 to 25 % finer), as float32. Files go to a folder outside the repository. The total download of the study stays below 10 GB (it is expected to be below 0.3 GB). US Government data, public domain; credit "USGS 3D Elevation Program (3DEP)".
 - 30 m terrain: the toolbox default (Copernicus DEM GLO-30, 30 m, surface model).
 - Land cover: ESA WorldCover 2021 (10 m) through `sitetwin.addLandcover` on the 30 m site.
 
