@@ -54,7 +54,7 @@ function [v, site] = viewshed(site, observers, eyeH, range, opts)
 %       disp(v)
 %
 %   Limits:
-%     The terrain is a 30 m surface model: walls, fences, poles and small relief are not in it. Cells without height are unknown, never visible. Against 1 m lidar terrain the visible area from five points agreed on 79 to 96 % of the cells, but the visible share itself differed by a factor of 2.3 to 2.8 in two of five places (studies/terrain_error): treat it as a first estimate.
+%     The terrain is a 30 m surface model: walls, fences, poles and small relief are not in it. Cells without height are unknown, never visible. Cells filled with sea level (terrain.filled) are a flat sea surface: the result there is the geometry of a flat surface on a round Earth, not an observation (warning sitetwin:viewshed:seaFilled). Against 1 m lidar terrain the visible area from five points agreed on 79 to 96 % of the cells, but the visible share itself differed by a factor of 2.3 to 2.8 in two of five places (studies/terrain_error): treat it as a first estimate.
 %
 %   See also: sitetwin.view3d, sitetwin.addBuildings, sitetwin.length3d
 arguments
@@ -164,9 +164,15 @@ end
 v.observers = obsT;
 v.options = struct('height', eyeH, 'range_m', range, 'TargetHeight', opts.TargetHeight, 'Buildings', opts.Buildings, ...
     'Curvature', opts.Curvature, 'Refraction', opts.Refraction, 'Step_m', opts.Step, 'cells_in_boundary', nnz(inB));
+seaCells = isfield(site.terrain, 'filled') && any(site.terrain.filled(:));
+if seaCells
+    warning('sitetwin:viewshed:seaFilled', ['%.1f %% of the terrain cells are filled sea level (0 m, not measured). They are treated as a flat sea surface: no waves, tide, ships or islands smaller than a tile are in it, ' ...
+        'so the visible area over them is the geometry of a flat surface on a round Earth, not an observation.'], 100 * mean(site.terrain.filled(:)));
+end
 v.limits = "30 m Copernicus DEM (surface model): objects and relief narrower than about 30 m are not resolved; with Buildings=true the DEM may already contain the same buildings.";
 v.note = sprintf('Viewshed from %d point(s), eye %s m, range %g m: %.1f %% of the area and %.1f %% of the route are visible (30 m DEM limit).', ...
     n, strjoin(string(unique(eyeH')), "/"), range, v.area_pct, v.route_pct);
+if seaCells, v.note = v.note + " Includes cells filled with sea level (flat surface, nothing measured)."; end
 if nargout > 1
     site.layers.visible_count = struct('name', "visible_count", 'unit', "observers", 'values', double(count), 'origin', "derived", ...
         'description', sprintf('Number of the %d observer points that see the cell (see sitetwin.viewshed; eye %s m, range %g m, 30 m DEM).', n, strjoin(string(unique(eyeH')), "/"), range));

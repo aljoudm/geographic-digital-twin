@@ -65,9 +65,26 @@ try
 catch err
     id = err.identifier;  msg = err.message;
 end
-rows(end+1) = mkrow('terrain: open-sea area', 'error sitetwin:terrain:noTile naming the tile', id, strcmp(id, 'sitetwin:terrain:noTile') && contains(msg, 'Copernicus_DSM_COG_10_N40_00_W041_00_DEM'));
+rows(end+1) = mkrow('terrain: open-sea area', 'error sitetwin:terrain:allSea naming the tile (shown to be sea by the official tile lists)', id, strcmp(id, 'sitetwin:terrain:allSea') && contains(msg, 'Copernicus_DSM_COG_10_N40_00_W041_00_DEM'));
 rows(end+1) = mkrow('terrain: message text (for reading)', 'plain-language explanation', strrep(msg, newline, ' '), contains(msg, 'entirely sea'));
 rows(end+1) = mkrow('terrain: sea attempt leaves no file in the cache', 'no N40/N39 W04x file', sprintf('%d files', numel(dir(fullfile(cache, '*_W04*')))), isempty(dir(fullfile(cache, '*_W04*'))));
+
+%% 3b. Real sea cases (needs the internet; the open-sea case with a depth needs your own bathymetry file)
+lastwarn('');
+tc = sitetwin.terrain([-4.0 -81.04 -3.95 -80.98], CacheDir=cache, Verbose=false, MarginDeg=0.002, RoadSearchM=10);     % coast of Ecuador: the tile to the west (S04 W082) is sea
+[~, wid] = lastwarn;
+rows(end+1) = mkrow('terrain: real coast next to a missing sea tile', 'warning seaFilled, filled cells exactly the sea tile, land measured', sprintf('%s; %.1f %% filled', wid, 100 * mean(tc.filled(:))), ...
+    strcmp(wid, 'sitetwin:terrain:seaFilled') && any(tc.filled(:)) && ~all(tc.filled(:)) && all(tc.Z(tc.filled) == 0) && any(tc.Z(~tc.filled) > 5) && isequal(tc.filled_tiles, "Copernicus_DSM_COG_10_S04_00_W082_00_DEM"));
+bathy = getenv('SITETWIN_BATHYMETRY');      % e.g. ETOPO_2022_v1_15s_N30E030_surface.tif
+if isfile(bathy)
+    ss = sitetwin.build(Center=[20.5 38.5], Radius=2000, CacheDir=cache, Verbose=false, TerrainOptions={'AllowOpenSea', true});   % open Red Sea: tile N20 E038 does not exist
+    ss = sitetwin.addBathymetry(ss, File=bathy, Attribution="NOAA NCEI ETOPO 2022");
+    dpt = ss.layers.seabed_depth_m.values;
+    rows(end+1) = mkrow('sea: real open sea, whole site filled, depth from your file', 'all cells filled, depth 200..2500 m on every cell', sprintf('%.0f..%.0f m, %d NaN', min(dpt(:)), max(dpt(:)), nnz(isnan(dpt))), ...
+        all(ss.terrain.filled(:)) && min(dpt(:)) > 200 && max(dpt(:)) < 2500 && ~any(isnan(dpt(:))));
+else
+    rows(end+1) = mkrow('sea: real open sea with a bathymetry file', 'file named in SITETWIN_BATHYMETRY', 'not set: skipped. Download ETOPO_2022_v1_15s_N30E030_surface.tif (surface model, 15 arc-second, tile N30E030) from https://www.ncei.noaa.gov/products/etopo-global-relief-model and set SITETWIN_BATHYMETRY to its path', false, true);
+end
 
 %% 4. Southern / eastern and northern / western tiles, for real
 rows = [rows, peakCheck(cache, 'terrain: southern-hemisphere tile', [-36.47 148.25 -36.44 148.28], [-36.4559 148.2636], 2228, 'S37_00_E148')];

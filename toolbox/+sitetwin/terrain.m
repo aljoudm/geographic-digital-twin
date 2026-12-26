@@ -17,18 +17,27 @@ function t = terrain(region, opts)
 %   survey or lidar grid can be much finer. Give its attribution with TerrainAttribution. Very fine grids are big:
 %   17 km x 17 km at 1 m is 290 million cells.
 %
+%   Sea: Copernicus GLO-30 has no tile where a 1 x 1 degree square is entirely sea. A missing tile is not always sea, though: a few land tiles are not
+%   released in GLO-30 Public. The toolbox therefore checks the official tile lists of the public Copernicus DEM copy (GLO-30 and the worldwide GLO-90): a tile
+%   missing in both is sea. Such a tile is filled with 0 m (sea level), with a warning (sitetwin:terrain:seaFilled), and the filled cells are marked in
+%   t.filled and in the layer sea_filled of sitetwin.layers. A tile that is land, or that cannot be shown to be sea (the lists cannot be read), is never filled: the
+%   function stops with sitetwin:terrain:noTile. If the whole area is sea the function stops with sitetwin:terrain:allSea unless you give AllowOpenSea=true;
+%   the result is then a flat model at 0 m with no measured value in it. Tides and waves are not modelled.
+%
 %   MarginDeg [deg] is the context kept around the box. It is never smaller than RoadSearchM metres
 %   (default 3000), so that a distance-to-road layer has terrain cells up to that distance from the box.
 %
 %   Output: Z (single, rows north to south), lat (column, descending), lon (row, ascending),
 %   bbox of the grid [S W N E], aoi (requested area), margin [dLat dLon], tiles (names),
-%   nDownloaded, spacing_deg, native_dlon_deg, cacheDir, attribution.
+%   nDownloaded, spacing_deg, native_dlon_deg, cacheDir, attribution;
+%   only if tiles were filled with sea: filled (logical, same size as Z) and filled_tiles (names).
 %
 %   Inputs:
 %     region  boundary structure or [S W N E] in degrees.
 %     MarginDeg  degrees, default 0.05.
 %     RoadSearchM  metres, default 3000: the margin is at least this wide.
 %     CacheDir, BaseUrl, Timeout, Verbose: download settings.
+%     AllowOpenSea  logical, default false: accept an area that is entirely sea (flat 0 m, nothing measured).
 %     TerrainFile  text, default "": your own height grid (GeoTIFF, geographic coordinates, north up).
 %     TerrainAttribution  text: credit of your own file.
 %
@@ -54,6 +63,7 @@ arguments
     opts.MaxAttempts (1,1) double = 3
     opts.RetryPause (1,1) double = 5
     opts.Verbose (1,1) logical = true
+    opts.AllowOpenSea (1,1) logical = false
     opts.TerrainFile (1,1) string = ""
     opts.TerrainAttribution (1,1) string = "Terrain: local file supplied by the user (add its own attribution)"
 end
@@ -78,9 +88,9 @@ if opts.Verbose
     fprintf('sitetwin.terrain: %d terrain tile(s) needed (about 25 MB each; tiles that are in %s are not downloaded again).\n', numel(latT) * numel(lonT), opts.CacheDir);
 end
 
-Z = [];  lat = [];  lonAll = [];  tiles = strings(0, 1);  nDown = 0;  nativeStep = [];
+Z = [];  lat = [];  lonAll = [];  tiles = strings(0, 1);  nDown = 0;  nativeStep = [];  seaNames = strings(0, 1);  F = logical([]);
 for i = 1:numel(latT)
-    Zrow = [];  lonRow = [];  latRow = [];
+    Zrow = [];  lonRow = [];  latRow = [];  Frow = false(0, 0);
     nCol = sitetwin.internal.tileColumns(latT(i));
     lonSrc = lonT;
     if nCol ~= 3600
@@ -89,37 +99,59 @@ for i = 1:numel(latT)
         lonTarget = sitetwin.internal.targetLon(lonT, aoi);
         if max(lonTarget) <= lonT(end) + 1 - 1 / nCol + 1e-12, lonSrc = lonT; end
     end
-    Zsrc = [];  lonPost = [];
+    Zsrc = [];  lonPost = [];  Fsrc = [];
     for j = 1:numel(lonSrc)
         name = sitetwin.internal.tileName(latT(i), lonSrc(j));
         f = fullfile(opts.CacheDir, name + ".tif");
         url = opts.BaseUrl + "/" + name + "/" + name + ".tif";
-        try
-            [~, got] = sitetwin.internal.fetchFile(url, f, Timeout=opts.Timeout, MaxAttempts=opts.MaxAttempts, ...
-                RetryPause=opts.RetryPause, Verbose=opts.Verbose);
-        catch err
-            if err.identifier == "sitetwin:fetchFile:notFound"
-                error('sitetwin:terrain:noTile', ...
-                    ['No terrain tile %s exists. Copernicus GLO-30 has no tile where the land is entirely sea, so this area ' ...
-                     '(or part of it) is outside coverage: lat %.3f..%.3f, lon %.3f..%.3f.'], name, aoi(1), aoi(3), aoi(2), aoi(4));
+        isSea = false;  got = false;
+        if ~(isfile(f) && dir(f).bytes > 0)
+            % a fresh cached list that does not contain the tile says "missing" without a request
+            known = sitetwin.internal.tileListed(name, opts.CacheDir);
+            try
+                if known == "missing", error('sitetwin:fetchFile:notFound', 'not in the tile list'); end
+                [~, got] = sitetwin.internal.fetchFile(url, f, Timeout=opts.Timeout, MaxAttempts=opts.MaxAttempts, ...
+                    RetryPause=opts.RetryPause, Verbose=opts.Verbose);
+            catch err
+                if err.identifier ~= "sitetwin:fetchFile:notFound", rethrow(err); end
+                kind = sitetwin.internal.missingTileKind(name, opts.CacheDir, opts.BaseUrl);
+                if kind == "sea"
+                    isSea = true;
+                else
+                    if kind == "unreleased"
+                        why = 'The tile is land that Copernicus GLO-30 Public does not release (it exists in the worldwide GLO-90 data), so it cannot be filled; use TerrainFile with your own height grid.';
+                    else
+                        why = 'It could not be shown that the tile is sea (the official tile lists could not be read), so it is not filled with 0 m.';
+                    end
+                    error('sitetwin:terrain:noTile', 'No terrain tile %s is available (lat %.3f..%.3f, lon %.3f..%.3f). %s', name, aoi(1), aoi(3), aoi(2), aoi(4), why);
+                end
             end
-            rethrow(err);
         end
         nDown = nDown + got;
-        tiles(end+1, 1) = name; %#ok<AGROW>
+        if isSea
+            seaNames(end+1, 1) = name; %#ok<AGROW>
+        else
+            tiles(end+1, 1) = name; %#ok<AGROW>
+        end
         if nCol == 3600
-            [Zc, latc, lonc] = readTile(f, name, latT(i), lonSrc(j), aoi);
+            if isSea, [Zc, latc, lonc] = seaTile(latT(i), lonSrc(j), 3600, aoi, true);
+            else, [Zc, latc, lonc] = readTile(f, name, latT(i), lonSrc(j), aoi); end
+            Fc = repmat(isSea, size(Zc));
             if j == 1, latRow = latc; elseif ~isequal(latRow, latc)
                 error('sitetwin:terrain:grid', 'Tile %s has different latitude rows than its neighbour in the same row.', name);
             end
             Zrow = [Zrow, Zc]; %#ok<AGROW>
+            Frow = [Frow, Fc]; %#ok<AGROW>
             lonRow = [lonRow, lonc]; %#ok<AGROW>
         else
-            [Zc, latc, lonc] = readTileNarrow(f, name, latT(i), lonSrc(j), nCol, aoi);
+            if isSea, [Zc, latc, lonc] = seaTile(latT(i), lonSrc(j), nCol, aoi, false);
+            else, [Zc, latc, lonc] = readTileNarrow(f, name, latT(i), lonSrc(j), nCol, aoi); end
+            Fc = repmat(double(isSea), size(Zc));
             if j == 1, latRow = latc; elseif ~isequal(latRow, latc)
                 error('sitetwin:terrain:grid', 'Tile %s has different latitude rows than its neighbour in the same row.', name);
             end
             Zsrc = [Zsrc, Zc]; %#ok<AGROW>
+            Fsrc = [Fsrc, Fc]; %#ok<AGROW>
             lonPost = [lonPost, lonc]; %#ok<AGROW>
         end
     end
@@ -128,15 +160,27 @@ for i = 1:numel(latT)
         lonRow = sitetwin.internal.targetLon(lonT, aoi);
         Zrow = interp1(lonPost(:), Zsrc.', lonRow(:), 'linear').';
         if any(isnan(Zrow(:))), error('sitetwin:terrain:grid', 'Resampling left cells without a value (tile selection error).'); end
+        Frow = interp1(lonPost(:), Fsrc.', lonRow(:), 'linear').' > 0;      % a cell touching a filled sample counts as filled
     end
     if i == 1, lonAll = lonRow; elseif max(abs(lonAll - lonRow)) > 1e-9 || numel(lonAll) ~= numel(lonRow)
         error('sitetwin:terrain:grid', 'Tile rows have different longitude columns.');
     end
     Z = [Z; Zrow]; %#ok<AGROW>
+    F = [F; logical(Frow)]; %#ok<AGROW>
     lat = [lat; latRow]; %#ok<AGROW>
     nativeStep = [nativeStep; repmat(1 / nCol, numel(latRow), 1)]; %#ok<AGROW>
 end
 lon = lonAll;
+if ~isempty(seaNames)
+    if isempty(tiles) && ~opts.AllowOpenSea
+        error('sitetwin:terrain:allSea', ['The whole area is sea: Copernicus GLO-30 has no tile for it (checked against the official tile lists: %s). ' ...
+            'Nothing is measured there. To get a flat model at sea level (0 m) on purpose, give AllowOpenSea=true; add the sea floor afterwards with sitetwin.addBathymetry.'], strjoin(seaNames', ', '));
+    end
+    if ~isempty(tiles)
+        warning('sitetwin:terrain:seaFilled', ['%d tile(s) of the area do not exist in Copernicus GLO-30 because they are entirely sea (checked against the official tile lists): %s. ' ...
+            'Their cells are set to 0 m (sea level), not measured; they are marked in terrain.filled and in the layer sea_filled.'], numel(seaNames), strjoin(seaNames', ', '));
+    end
+end
 
 % the mosaic must be one regular grid: no duplicated rows/columns, none missing
 if numel(lat) > 1 && any(abs(diff(lat) + d) > 1e-7)
@@ -159,6 +203,10 @@ t.margin = [mLat mLon];
 t.tiles = tiles;
 t.nDownloaded = nDown;
 t.spacing_deg = d;
+if ~isempty(seaNames)
+    t.filled = F;                  % true where the height is not measured but set to 0 m (sea): the tile is entirely sea
+    t.filled_tiles = seaNames;
+end
 t.native_dlon_deg = nativeStep;     % east-west spacing of the downloaded samples, one value per grid row; larger than spacing_deg above 50 degrees, where the grid is resampled
 t.cacheDir = opts.CacheDir;
 t.attribution = sitetwin.internal.attribution("dem");
@@ -256,4 +304,22 @@ if ~any(ri)
     error('sitetwin:terrain:grid', 'Tile %s has no samples inside the requested area (tile selection error).', name);
 end
 Zc = A(ri, ci);  latc = lat(ri);  lonc = lon(ci);
+end
+
+function [Zc, latc, lonc] = seaTile(latT, lonT, nCol, aoi, legacy)
+% A tile that is entirely sea: zeros on the sample positions of a real tile, cut like readTile (legacy 3600 columns) or readTileNarrow.
+d = 1/3600;  st = 1 / nCol;
+lat = linspace(latT + 1, latT + d, 3600)';
+if legacy
+    lon = linspace(lonT, lonT + 1 - d, 3600);
+    ci = lon >= aoi(2) & lon <= aoi(4);
+else
+    lon = lonT + (0:nCol-1) * st;
+    ci = lon >= aoi(2) - st & lon <= aoi(4) + st;
+end
+ri = lat >= aoi(1) & lat <= aoi(3);
+if ~any(ri) || ~any(ci)
+    error('sitetwin:terrain:grid', 'Tile %s has no samples inside the requested area (tile selection error).', sitetwin.internal.tileName(latT, lonT));
+end
+Zc = zeros(nnz(ri), nnz(ci));  latc = lat(ri);  lonc = lon(ci);
 end

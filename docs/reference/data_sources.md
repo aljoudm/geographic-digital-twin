@@ -55,6 +55,10 @@ Source: the data description of the public AWS copy of the Copernicus DEM (`read
 
 Every tile is 1 by 1 degree, with samples at the tile's west edge and north edge and one sample step short of the east and south sides. The zone of a tile is the zone of its edge nearest to the equator. The toolbox reads each tile's real size and checks it against this table. Rows of a site that lie in a zone with wider columns are interpolated linearly along the row onto the 1 arc-second grid (linear: a tilted plane is returned exactly, and a cliff gets no overshoot, which a spline would give). Resampling does not add detail. The tested range is 86 degrees south to 86 degrees north; tiles exist only where there is land.
 
+### Tiles that do not exist: sea, and land that is not released
+
+Source: the same data description. Ocean areas have no tile in GLO-30 and GLO-90 ("one can assume height values equal to zero"). GLO-30 Public also lacks a small subset of land tiles that the programme has not released; GLO-90 has worldwide coverage. So the toolbox reads `tileList.txt` of both public buckets (kept in the cache folder, fetched again after 30 days): a tile missing in both lists is sea and is filled with 0 m (marked in `terrain.filled` and the layer `sea_filled`); a tile missing in GLO-30 but listed in GLO-90 is land and is never filled. In the lists of one day, 25 tiles were in GLO-90 only (all around 38 to 41 degrees north, 43 to 49 degrees east). If the lists cannot be read, the tile is not filled. See [Build a place at sea](../howto/place_at_sea.md).
+
 ## Other limits
 
 (The limits of terrain, images, buildings, streams and roads are in the table above, "What it cannot do".)

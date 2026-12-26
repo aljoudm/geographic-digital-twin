@@ -8,7 +8,8 @@ function L = layers(terrain, roads, opts)
 %   Description:
 %   L is a struct; each field is one layer with the fields
 %     name, unit, values (same size as terrain.Z), origin ("derived"), description.
-%   Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only if there are roads).
+%   Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only if there are roads), sea_filled [1] (only if terrain tiles were filled with sea level: 1 where the
+%   height is not measured but set to 0 m).
 %   These are facts about the place: no weights, no scaling, no smoothing.
 %
 %   slope_deg    atand(hypot(dz/dx, dz/dy)) from central differences. The grid spacing in metres is
@@ -31,7 +32,7 @@ function L = layers(terrain, roads, opts)
 %     Step  default 5.
 %
 %   Outputs:
-%     L  structure with one field per layer: name, unit, values (same size as terrain.Z), origin, description. Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only with roads).
+%     L  structure with one field per layer: name, unit, values (same size as terrain.Z), origin, description. Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only with roads), sea_filled [1] (only with filled sea tiles).
 %
 %   Example:
 %       L = sitetwin.layers(site.terrain, site.roads);
@@ -65,6 +66,11 @@ L.elevation_m = mkLayer('elevation_m', 'm', terrain.Z, ...
 L.slope_deg = mkLayer('slope_deg', 'deg', atand(hypot(gx, gy)), ...
     sprintf(['Slope from central differences on the %.0f m x %.0f m grid (flat local frame: %d m per degree of latitude, ' ...
              'x cos(lat0) per degree of longitude, lat0 = %.4f).'], dxM, dyM, ky, lat0));
+
+if isfield(terrain, 'filled')
+    L.sea_filled = mkLayer('sea_filled', '1', double(terrain.filled), ...
+        'Cells whose height is not measured: the tile is entirely sea and the height was set to 0 m (sea level). 1 = filled, 0 = measured. Slope and visible area there describe a flat sea surface, not terrain.');
+end
 
 hasRoadsArg = ~isempty(roads);
 if hasRoadsArg && isstruct(roads) && isfield(roads, 'ways') && ~isempty(roads.ways)

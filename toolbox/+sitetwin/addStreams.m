@@ -40,7 +40,7 @@ function site = addStreams(site, opts)
 %       disp(site.streams.nChannelCells)
 %
 %   Limits:
-%     Streams are computed from the 30 m terrain, not observed. Small and man-made channels can be missing or wrong. The threshold is not tuned to any place.
+%     Cells filled with sea level (terrain tiles that are entirely sea) are left out: upstream_area_km2 is NaN there and a warning is given. Streams are computed from the 30 m terrain, not observed. Small and man-made channels can be missing or wrong. The threshold is not tuned to any place.
 %
 %   See also: sitetwin.addLandcover, sitetwin.view3d, sitetwin.layers
 arguments
@@ -60,6 +60,11 @@ cellKm2 = dx * dy / 1e6;
 acc = sitetwin.internal.flowAccumulation(tgt);          % cells
 upKm2 = reshape(acc, ny, nx) * cellKm2;
 
+seaCells = isfield(t, 'filled') && any(t.filled(:));
+if seaCells
+    upKm2(t.filled) = NaN;          % cells filled with sea level are a flat surface: flow there means nothing
+    warning('sitetwin:addStreams:seaFilled', '%.1f %% of the cells are filled sea level (not measured). Flow on them is meaningless: upstream_area_km2 is NaN there and no stream is drawn on them.', 100 * mean(t.filled(:)));
+end
 ch = upKm2 >= opts.Threshold;
 lines = traceLines(tgt, ch, upKm2, lat, lon, ny, nx);
 L = 0;
@@ -74,6 +79,7 @@ S.length_km = L / 1e3;
 S.computed = true;
 S.method = "D8 steepest descent on the DEM after filling depressions (imfill); upstream area = drained cells x cell area";
 S.note = "Streams: COMPUTED from the 30 m DEM (not observed); unreliable on flat ground and near the grid edge.";
+if seaCells, S.note = S.note + " Cells filled with sea level are left out."; end
 site.streams = S;
 site.layers.upstream_area_km2 = struct('name', "upstream_area_km2", 'unit', "km2", 'values', upKm2, 'origin', "computed", ...
     'description', "Upstream area of every cell from D8 flow directions on the DEM (computed, not observed). Catchments cut by the grid edge are too small near the edge.");

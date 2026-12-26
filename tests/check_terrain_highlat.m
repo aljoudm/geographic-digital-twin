@@ -22,7 +22,7 @@ zones = {"zone 50-60 N", 55, 10; "zone 60-70 N", 65, 20; "zone 70-80 N", 78, 15;
 for k = 1:size(zones, 1)
     latT = zones{k,2};  lonT = zones{k,3};
     plane = @(lat, lon) A * (lon - lonT) + B * (lat - latT);
-    writeTile(cache, latT, lonT, plane);  writeTile(cache, latT, lonT + 1, plane);
+    mkTile(cache, latT, lonT, plane);  mkTile(cache, latT, lonT + 1, plane);
     box = [latT + 0.30, lonT + 0.9985, latT + 0.31, lonT + 1.0015];    % the box crosses the east edge of the first tile
     t = sitetwin.terrain(box, BaseUrl=bad, CacheDir=cache, Verbose=false, MarginDeg=0.0005, RoadSearchM=1);
     [LO, LA] = meshgrid(t.lon, t.lat);
@@ -39,7 +39,7 @@ end
 
 plane = @(lat, lon) A * (lon - 10) + B * (lat - 49);
 % a join between two zones: tiles N49 (3600 columns) and N50 (2400 columns), the box crosses 50 N and a tile edge
-for L = [10 11], writeTile(cache, 49, L, plane);  writeTile(cache, 50, L, plane); end
+for L = [10 11], mkTile(cache, 49, L, plane);  mkTile(cache, 50, L, plane); end
 t = sitetwin.terrain([49.99 10.99 50.01 11.01], BaseUrl=bad, CacheDir=cache, Verbose=false, MarginDeg=0.0005, RoadSearchM=1);
 [LO, LA] = meshgrid(t.lon, t.lat);
 err = max(abs(double(t.Z(:)) - plane(LA(:), LO(:))));
@@ -55,12 +55,12 @@ rows(end+1) = expectError('terrain: area beyond 86 S', @() sitetwin.terrain([-87
 rows(end+1) = expectError('terrain: box at 85.98 N whose margin crosses 86 N', @() sitetwin.terrain([85.95 10 85.98 10.1], BaseUrl=bad, Verbose=false, MarginDeg=0.05), 'sitetwin:terrain:highLatitude');
 
 % a tile with a wrong number of columns for its zone is refused
-writeTile(cache, 66, 30, @(lat, lon) lat * 0, 1200);
+mkTile(cache, 66, 30, @(lat, lon) lat * 0, 1200);
 rows(end+1) = expectError('terrain: tile with the wrong number of columns for its zone', @() sitetwin.terrain([66.30 30.30 66.31 30.31], BaseUrl=bad, CacheDir=cache, Verbose=false, MarginDeg=0.0005, RoadSearchM=1), 'sitetwin:terrain:badTile');
 
 % results below 50 degrees are unchanged: made-up 3600-column tiles; the grid equals the tile samples, and a fingerprint made with the code before this change
 fun = @(lat, lon) 500 + 300 * sin(lon * 50) + 200 * cos(lat * 40);
-writeTile(cache, 25, 45, fun);  writeTile(cache, 25, 46, fun);
+mkTile(cache, 25, 45, fun);  mkTile(cache, 25, 46, fun);
 t = lowFcn([25.5 45.995 25.51 46.005], BaseUrl=bad, CacheDir=cache, Verbose=false, MarginDeg=0.0005, RoadSearchM=1);
 [LO, LA] = meshgrid(t.lon, t.lat);
 direct = single(fun(LA, LO));
@@ -78,20 +78,6 @@ for k = 1:numel(varargin)
     md.update(typecast(varargin{k}(:), 'uint8'));
 end
 h = string(lower(reshape(dec2hex(typecast(md.digest(), 'uint8'))', 1, [])));
-end
-
-function writeTile(folder, latT, lonT, fun, nCol)
-% A made-up tile with the geometry of a Copernicus GLO-30 tile (postings). Height = fun(lat, lon) in metres.
-if nargin < 5, nCol = sitetwin.internal.tileColumns(latT); end
-f = fullfile(folder, sitetwin.internal.tileName(latT, lonT) + ".tif");
-if isfile(f), return, end
-d = 1/3600;  st = 1 / nCol;
-lat = linspace(latT + 1, latT + d, 3600)';  lon = lonT + (0:nCol-1) * st;
-[LO, LA] = meshgrid(lon, lat);
-Z = single(fun(LA, LO));
-R = georefpostings([latT + d, latT + 1], [lonT, lonT + 1 - st], size(Z), 'ColumnsStartFrom', 'north', 'RowsStartFrom', 'west');   % MATLAB's names: first row at the north
-R.GeographicCRS = geocrs(4326);
-geotiffwrite(f, Z, R);
 end
 
 function cleanup(d)

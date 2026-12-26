@@ -19,24 +19,27 @@ done = strings(0, 1);
 if isfile(outFile), done = readtable(outFile, 'TextType', 'string').id; end
 endpoints = ["https://overpass.private.coffee/api/interpreter" "https://overpass-api.de/api/interpreter"];
 refusals = 0;
-noData = ["sitetwin:terrain:noTile" "sitetwin:terrain:antimeridian" "sitetwin:terrain:highLatitude"];
+noData = ["sitetwin:terrain:noTile" "sitetwin:terrain:antimeridian" "sitetwin:terrain:highLatitude" "sitetwin:terrain:allSea"];
 for k = 1:height(P)
     id = P.id(k);
     if any(done == id), continue, end
     R = struct('id', id, 'kind', P.kind(k), 'lat', P.lat(k), 'lon', P.lon(k), 'outcome', "", 'errorId', "", 'errorMessage', "", ...
         'c1', NaN, 'c2', NaN, 'c3', NaN, 'c4', NaN, 'c5', NaN, 'c6', NaN, 'c7', NaN, 'c8', NaN, 'c9', NaN, 'c10', NaN, ...
         'nNaN', NaN, 'zmin', NaN, 'zmax', NaN, 'slopeMedian', NaN, 'slopeMax', NaN, 'mapLen', NaN, 'theoryLen', NaN, 'groundLen', NaN, 'routeLen', NaN, ...
-        'viewPct', NaN, 'nWays', NaN, 'roadsAvailable', NaN, 'geojsonDiff', NaN, 'csvDiff', NaN, 'tifDiff', NaN, 'warnings', "", 'detail', "");
+        'viewPct', NaN, 'nWays', NaN, 'roadsAvailable', NaN, 'geojsonDiff', NaN, 'csvDiff', NaN, 'tifDiff', NaN, 'warnings', "", 'detail', "", 'filledPct', NaN);
     lastwarn('');
     log = "";
+    terrOpts = {};
+    if ismember('allowSea', P.Properties.VariableNames) && P.allowSea(k), terrOpts = {'AllowOpenSea', true}; end
     try
-        log = evalc("site = sitetwin.build(Center=[P.lat(k) P.lon(k)], Radius=2000, CacheDir=cacheDir, Verbose=true, RoadsOptions={'Endpoints', endpoints});");
+        log = evalc("site = sitetwin.build(Center=[P.lat(k) P.lon(k)], Radius=2000, CacheDir=cacheDir, Verbose=true, RoadsOptions={'Endpoints', endpoints}, TerrainOptions=terrOpts);");
     catch err
         R.errorId = string(err.identifier);  R.errorMessage = string(strrep(err.message, newline, ' '));
         if any(R.errorId == noData) || (R.errorId == "sitetwin:boundary:badCoordinates" && contains(R.errorMessage, "antimeridian")), R.outcome = "no data, clear message"; else, R.outcome = "failure"; end
         appendRow(outFile, R);  fprintf('%s: %s (%s)\n', id, R.outcome, R.errorId);  pause(10);  continue
     end
     [~, wid] = lastwarn;  R.warnings = string(wid);
+    R.filledPct = 0;  if isfield(site.terrain, 'filled'), R.filledPct = 100 * mean(site.terrain.filled(:)); end
     % refusals by a server
     lines = splitlines(string(log));
     cur = "";  ref = false;

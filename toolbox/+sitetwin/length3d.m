@@ -31,7 +31,7 @@ function r = length3d(site, line, opts)
 %       fprintf("map %.1f m, over the ground %.1f m\n", r.map_length_m, r.length3d_m);
 %
 %   Limits:
-%     The 30 m surface smooths relief: the true length over the ground is at least length3d_m. In five places compared with 1 m lidar the 30 m result was too short by 0.06 % (flat farmland), 1.8 %, 2.8 % and 18.6 % (canyon); see studies/terrain_error. The step (1 to 30 m) changes the length by less than 0.02 %. A line entirely outside the site is refused; points partly outside count as flat and are counted.
+%     The 30 m surface smooths relief: the true length over the ground is at least length3d_m. In five places compared with 1 m lidar the 30 m result was too short by 0.06 % (flat farmland), 1.8 %, 2.8 % and 18.6 % (canyon); see studies/terrain_error. The step (1 to 30 m) changes the length by less than 0.02 %. On sea cells filled with 0 m (terrain.filled) the length follows the sea surface; for the length along the sea floor use a copy of the site with site.terrain.Z = single(site.layers.elevation_with_sea_m.values) after sitetwin.addBathymetry. A line entirely outside the site is refused; points partly outside count as flat and are counted.
 %
 %   See also: sitetwin.route, sitetwin.boundary, sitetwin.viewshed
 arguments

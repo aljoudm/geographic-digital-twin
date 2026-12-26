@@ -104,7 +104,7 @@ ADDBATHYMETRY  Optional: sea-floor depth from a bathymetry file YOU provide (GEB
        site = sitetwin.addBathymetry(site, File="gebco_tile.nc", Attribution="GEBCO Compilation Group (2023) GEBCO 2023 Grid");   % needs: your own bathymetry file
 
    Limits:
-     The library ships no bathymetry. Coarse files (about 400 m or 15 arc seconds) give a coarse coast. The join of terrain and bathymetry is marked approximate within CoastBand.
+     Works on a site with no land: terrain tiles that are entirely sea are filled with 0 m (sitetwin.terrain, option AllowOpenSea), and the depth comes from your file; nothing in those cells is measured by the terrain. Tides and waves are not modelled, and the depth is only as fine as your file (hundreds of metres). The library ships no bathymetry. Coarse files (about 400 m or 15 arc seconds) give a coarse coast. The join of terrain and bathymetry is marked approximate within CoastBand.
 
    See also: sitetwin.view3d, sitetwin.addImagery, sitetwin.build
 ```
@@ -430,7 +430,7 @@ ADDSTREAMS  Drainage lines COMPUTED from the terrain grid (not observed): where 
        disp(site.streams.nChannelCells)
 
    Limits:
-     Streams are computed from the 30 m terrain, not observed. Small and man-made channels can be missing or wrong. The threshold is not tuned to any place.
+     Cells filled with sea level (terrain tiles that are entirely sea) are left out: upstream_area_km2 is NaN there and a warning is given. Streams are computed from the 30 m terrain, not observed. Small and man-made channels can be missing or wrong. The threshold is not tuned to any place.
 
    See also: sitetwin.addLandcover, sitetwin.view3d, sitetwin.layers
 ```
@@ -582,7 +582,7 @@ BUILD  Build the geographic model of a place from its location.
        f = sitetwin.view3d(site);
 
    Limits:
-     Needs the internet the first time (terrain tiles, roads) unless you give TerrainOptions with a file and RoadsFile. The first build can take minutes. Terrain between 50 degrees north and south only for the Copernicus tiles: above that the build stops with sitetwin:terrain:highLatitude (5 of 65 places tried in studies/anywhere). It also stops, with a clear message, over open sea (no tile) and where the circle crosses the 180th meridian. Roads may be missing where OpenStreetMap has none (12 of 65 places); the build says so.
+     Needs the internet the first time (terrain tiles, roads) unless you give TerrainOptions with a file and RoadsFile. The first build can take minutes. Terrain from 86 degrees south to 86 degrees north for the Copernicus tiles; above 50 degrees the east-west spacing of the source is coarser and is resampled (no added detail, see sitetwin.terrain); beyond 86 degrees the build stops with sitetwin:terrain:highLatitude. It also stops, with a clear message, over open sea (no tile) and where the circle crosses the 180th meridian. Roads may be missing where OpenStreetMap has none (12 of 65 places); the build says so. Sea: a terrain tile that is entirely sea (shown by the official tile lists) is filled with 0 m with a warning; an area that is entirely sea needs TerrainOptions={'AllowOpenSea',true} (see sitetwin.terrain, docs/howto/place_at_sea.md).
 
    See also: sitetwin.addRoads, sitetwin.boundary, sitetwin.terrain, sitetwin.save, sitetwin.view3d
 ```
@@ -750,7 +750,8 @@ LAYERS  Built-in layers on the terrain grid: elevation, slope and distance to th
    Description:
    L is a struct; each field is one layer with the fields
      name, unit, values (same size as terrain.Z), origin ("derived"), description.
-   Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only if there are roads).
+   Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only if there are roads), sea_filled [1] (only if terrain tiles were filled with sea level: 1 where the
+   height is not measured but set to 0 m).
    These are facts about the place: no weights, no scaling, no smoothing.
 
    slope_deg    atand(hypot(dz/dx, dz/dy)) from central differences. The grid spacing in metres is
@@ -773,7 +774,7 @@ LAYERS  Built-in layers on the terrain grid: elevation, slope and distance to th
      Step  default 5.
 
    Outputs:
-     L  structure with one field per layer: name, unit, values (same size as terrain.Z), origin, description. Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only with roads).
+     L  structure with one field per layer: name, unit, values (same size as terrain.Z), origin, description. Layers: elevation_m [m], slope_deg [deg], road_dist_m [m] (only with roads), sea_filled [1] (only with filled sea tiles).
 
    Example:
        L = sitetwin.layers(site.terrain, site.roads);
@@ -820,7 +821,7 @@ LENGTH3D  True length along the ground of any line: the map length and the lengt
        fprintf("map %.1f m, over the ground %.1f m\n", r.map_length_m, r.length3d_m);
 
    Limits:
-     The 30 m surface smooths relief: the true length over the ground is at least length3d_m. In five places compared with 1 m lidar the 30 m result was too short by 0.06 % (flat farmland), 1.8 %, 2.8 % and 18.6 % (canyon); see studies/terrain_error. The step (1 to 30 m) changes the length by less than 0.02 %. A line entirely outside the site is refused; points partly outside count as flat and are counted.
+     The 30 m surface smooths relief: the true length over the ground is at least length3d_m. In five places compared with 1 m lidar the 30 m result was too short by 0.06 % (flat farmland), 1.8 %, 2.8 % and 18.6 % (canyon); see studies/terrain_error. The step (1 to 30 m) changes the length by less than 0.02 %. On sea cells filled with 0 m (terrain.filled) the length follows the sea surface; for the length along the sea floor use a copy of the site with site.terrain.Z = single(site.layers.elevation_with_sea_m.values) after sitetwin.addBathymetry. A line entirely outside the site is refused; points partly outside count as flat and are counted.
 
    See also: sitetwin.route, sitetwin.boundary, sitetwin.viewshed
 ```
@@ -983,31 +984,42 @@ TERRAIN  Height grid from Copernicus DEM GLO-30 tiles for a bounding box plus ma
 
    Description:
    Any number of 1x1 degree tiles is downloaded (once; cached) and joined into one grid.
-   N/S and E/W tile names are handled. Between 50 N and 50 S only, because beyond that the
-   tiles have fewer columns; the function stops with a message there.
+   N/S and E/W tile names are handled. Above 50 degrees north or south the tiles have fewer columns (1.5 to 10 arc-seconds
+   between samples east-west, 1 arc-second north-south). They are resampled linearly along each row onto the same 1 arc-second grid that the
+   rest of the toolbox uses; this does not add detail, and t.native_dlon_deg keeps the real east-west spacing of each row. Supported: 86 degrees
+   south to 86 degrees north; beyond that the function stops with sitetwin:terrain:highLatitude.
 
    TerrainFile="finer.tif" uses your own finer height grid (GeoTIFF, geographic coordinates, north up, no
    no-data cells inside the area) instead of the download. 30 m is the limit of the free global data; a local
    survey or lidar grid can be much finer. Give its attribution with TerrainAttribution. Very fine grids are big:
    17 km x 17 km at 1 m is 290 million cells.
 
+   Sea: Copernicus GLO-30 has no tile where a 1 x 1 degree square is entirely sea. A missing tile is not always sea, though: a few land tiles are not
+   released in GLO-30 Public. The toolbox therefore checks the official tile lists of the public Copernicus DEM copy (GLO-30 and the worldwide GLO-90): a tile
+   missing in both is sea. Such a tile is filled with 0 m (sea level), with a warning (sitetwin:terrain:seaFilled), and the filled cells are marked in
+   t.filled and in the layer sea_filled of sitetwin.layers. A tile that is land, or that cannot be shown to be sea (the lists cannot be read), is never filled: the
+   function stops with sitetwin:terrain:noTile. If the whole area is sea the function stops with sitetwin:terrain:allSea unless you give AllowOpenSea=true;
+   the result is then a flat model at 0 m with no measured value in it. Tides and waves are not modelled.
+
    MarginDeg [deg] is the context kept around the box. It is never smaller than RoadSearchM metres
    (default 3000), so that a distance-to-road layer has terrain cells up to that distance from the box.
 
    Output: Z (single, rows north to south), lat (column, descending), lon (row, ascending),
    bbox of the grid [S W N E], aoi (requested area), margin [dLat dLon], tiles (names),
-   nDownloaded, spacing_deg, cacheDir, attribution.
+   nDownloaded, spacing_deg, native_dlon_deg, cacheDir, attribution;
+   only if tiles were filled with sea: filled (logical, same size as Z) and filled_tiles (names).
 
    Inputs:
      region  boundary structure or [S W N E] in degrees.
      MarginDeg  degrees, default 0.05.
      RoadSearchM  metres, default 3000: the margin is at least this wide.
      CacheDir, BaseUrl, Timeout, Verbose: download settings.
+     AllowOpenSea  logical, default false: accept an area that is entirely sea (flat 0 m, nothing measured).
      TerrainFile  text, default "": your own height grid (GeoTIFF, geographic coordinates, north up).
      TerrainAttribution  text: credit of your own file.
 
    Outputs:
-     t  structure: Z (single, metres, rows north to south), lat (column, descending), lon (row, ascending), bbox [S W N E], aoi, margin, tiles, nDownloaded, spacing_deg, cacheDir, attribution.
+     t  structure: Z (single, metres, rows north to south), lat (column, descending), lon (row, ascending), bbox [S W N E], aoi, margin, tiles, nDownloaded, spacing_deg, native_dlon_deg, cacheDir, attribution.
 
    Example:
        b = sitetwin.boundary(Center=[24.94 45.99], Radius=3000);
@@ -1015,7 +1027,7 @@ TERRAIN  Height grid from Copernicus DEM GLO-30 tiles for a bounding box plus ma
        surf(t.lon, t.lat, double(t.Z), EdgeColor="none")
 
    Limits:
-     Copernicus DEM GLO-30 is a surface model with 30 m cells and covers 50 degrees north to 50 degrees south here. Your own file must cover the area.
+     Copernicus DEM GLO-30 is a surface model with 30 m cells and is used from 86 degrees south to 86 degrees north. Above 50 degrees the east-west spacing of the source is 1.5 to 10 arc-seconds: the grid is interpolated, so it is smoother than 30 m cells suggest and has no more detail. Your own file must cover the area.
 
    See also: sitetwin.boundary, sitetwin.layers, sitetwin.build
 ```
@@ -1201,7 +1213,7 @@ VIEWSHED  What is visible from one or several points, blocked by the terrain and
        disp(v)
 
    Limits:
-     The terrain is a 30 m surface model: walls, fences, poles and small relief are not in it. Cells without height are unknown, never visible. Against 1 m lidar terrain the visible area from five points agreed on 79 to 96 % of the cells, but the visible share itself differed by a factor of 2.3 to 2.8 in two of five places (studies/terrain_error): treat it as a first estimate.
+     The terrain is a 30 m surface model: walls, fences, poles and small relief are not in it. Cells without height are unknown, never visible. Cells filled with sea level (terrain.filled) are a flat sea surface: the result there is the geometry of a flat surface on a round Earth, not an observation (warning sitetwin:viewshed:seaFilled). Against 1 m lidar terrain the visible area from five points agreed on 79 to 96 % of the cells, but the visible share itself differed by a factor of 2.3 to 2.8 in two of five places (studies/terrain_error): treat it as a first estimate.
 
    See also: sitetwin.view3d, sitetwin.addBuildings, sitetwin.length3d
 ```

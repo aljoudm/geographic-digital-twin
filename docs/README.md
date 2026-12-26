@@ -22,6 +22,7 @@ Each tutorial has two exercises with solutions. The same questions as short Live
 - [Compute streams](howto/streams.md)
 - [Find what is visible from a point](howto/visibility.md)
 - [Add the sea floor](howto/sea_floor.md)
+- [Build a place at sea](howto/place_at_sea.md)
 - [Export to other programs](howto/export.md)
 
 ## Explanations

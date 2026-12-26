@@ -22,6 +22,7 @@ end
 function testBoundary(tc),            runCheck(tc, @check_boundary); end
 function testTerrainOffline(tc),      runCheck(tc, @check_terrain_offline); end
 function testTerrainHighlat(tc),      runCheck(tc, @check_terrain_highlat); end
+function testTerrainSea(tc),          runCheck(tc, @check_terrain_sea); end
 function testRoadsOffline(tc),        runCheck(tc, @check_roads_offline); end
 function testLayersOffline(tc),       runCheck(tc, @check_layers_offline); end
 function testViewOffline(tc),         runCheck(tc, @check_view_offline); end

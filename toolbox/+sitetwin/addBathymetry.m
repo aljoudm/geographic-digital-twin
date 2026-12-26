@@ -46,7 +46,7 @@ function site = addBathymetry(site, opts)
 %       site = sitetwin.addBathymetry(site, File="gebco_tile.nc", Attribution="GEBCO Compilation Group (2023) GEBCO 2023 Grid");   % needs: your own bathymetry file
 %
 %   Limits:
-%     The library ships no bathymetry. Coarse files (about 400 m or 15 arc seconds) give a coarse coast. The join of terrain and bathymetry is marked approximate within CoastBand.
+%     Works on a site with no land: terrain tiles that are entirely sea are filled with 0 m (sitetwin.terrain, option AllowOpenSea), and the depth comes from your file; nothing in those cells is measured by the terrain. Tides and waves are not modelled, and the depth is only as fine as your file (hundreds of metres). The library ships no bathymetry. Coarse files (about 400 m or 15 arc seconds) give a coarse coast. The join of terrain and bathymetry is marked approximate within CoastBand.
 %
 %   See also: sitetwin.view3d, sitetwin.addImagery, sitetwin.build
 arguments
