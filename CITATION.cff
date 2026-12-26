@@ -9,7 +9,7 @@ authors:
   - family-names: Almalki
     given-names: Yomna
 license: MIT
-repository-code: "https://github.com/aljoudm/geographic-digital-twin"
+repository-code: "https://github.com/aljoudm/geographicDigitalTwin"
 keywords:
   - MATLAB
   - terrain

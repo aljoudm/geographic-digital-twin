@@ -1,6 +1,6 @@
 # Geographic Digital Twin Toolbox
 
-[![tests](https://github.com/aljoudm/geographic-digital-twin/actions/workflows/tests.yml/badge.svg)](https://github.com/aljoudm/geographic-digital-twin/actions/workflows/tests.yml)
+[![tests](https://github.com/aljoudm/geographicDigitalTwin/actions/workflows/tests.yml/badge.svg)](https://github.com/aljoudm/geographicDigitalTwin/actions/workflows/tests.yml)
 
 ![The Tuwaiq escarpment in Saudi Arabia: Sentinel-2 picture on Copernicus DEM terrain, credit printed on the picture](images/tuwaiq_cliff.jpg)
 
