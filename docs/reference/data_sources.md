@@ -40,6 +40,21 @@ What it cannot do:
 
 The same text is in the viewer under the button "About the data" (it is read from `resources/about_data.md`).
 
+## Copernicus DEM tile layout and latitude
+
+Source: the data description of the public AWS copy of the Copernicus DEM (`readme.html` in the bucket `copernicus-dem-30m`), the Copernicus DEM Product Handbook (GEO1988-CopDEM-SPE-002) and the headers of real tiles read with rasterio and MATLAB.
+
+| Latitude zone (degrees) | Longitude spacing | Columns | Rows |
+|---|---|---|---|
+| 0 to 50 | 1 arc-second | 3600 | 3600 |
+| 50 to 60 | 1.5 arc-seconds | 2400 | 3600 |
+| 60 to 70 | 2 arc-seconds | 1800 | 3600 |
+| 70 to 80 | 3 arc-seconds | 1200 | 3600 |
+| 80 to 85 | 5 arc-seconds | 720 | 3600 |
+| 85 to 90 | 10 arc-seconds | 360 | 3600 |
+
+Every tile is 1 by 1 degree, with samples at the tile's west edge and north edge and one sample step short of the east and south sides. The zone of a tile is the zone of its edge nearest to the equator. The toolbox reads each tile's real size and checks it against this table. Rows of a site that lie in a zone with wider columns are interpolated linearly along the row onto the 1 arc-second grid (linear: a tilted plane is returned exactly, and a cliff gets no overshoot, which a spline would give). Resampling does not add detail. The tested range is 86 degrees south to 86 degrees north; tiles exist only where there is land.
+
 ## Other limits
 
 (The limits of terrain, images, buildings, streams and roads are in the table above, "What it cannot do".)
@@ -48,7 +63,7 @@ The same text is in the viewer under the button "About the data" (it is read fro
   such cells are flagged as upper bounds (`upper_bound`).
 - Buildings and trees are part of the surface model. For finer terrain pass your own GeoTIFF (geographic CRS, north-up, no gaps):
   `sitetwin.terrain(..., TerrainFile="file.tif", TerrainAttribution="...")`.
-- DEM tiles are only supported between 50 degrees south and north, and not across the antimeridian.
+- DEM tiles are supported from 86 degrees south to 86 degrees north, and not across the antimeridian (180th meridian). Above 50 degrees the east-west spacing of the source is 1.5 to 10 arc-seconds and the toolbox resamples it linearly onto the 1 arc-second grid: this does not add detail (`terrain.native_dlon_deg` keeps the real spacing). See [Copernicus tiles](data_sources.md#copernicus-dem-tile-layout-and-latitude).
 - OpenStreetMap servers (Overpass) are sometimes busy; the toolbox retries, then builds the site without roads and
   warns. `RoadsFile` loads a saved Overpass answer for offline use.
 

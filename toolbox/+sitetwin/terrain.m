@@ -7,8 +7,10 @@ function t = terrain(region, opts)
 %
 %   Description:
 %   Any number of 1x1 degree tiles is downloaded (once; cached) and joined into one grid.
-%   N/S and E/W tile names are handled. Between 50 N and 50 S only, because beyond that the
-%   tiles have fewer columns; the function stops with a message there.
+%   N/S and E/W tile names are handled. Above 50 degrees north or south the tiles have fewer columns (1.5 to 10 arc-seconds
+%   between samples east-west, 1 arc-second north-south). They are resampled linearly along each row onto the same 1 arc-second grid that the
+%   rest of the toolbox uses; this does not add detail, and t.native_dlon_deg keeps the real east-west spacing of each row. Supported: 86 degrees
+%   south to 86 degrees north; beyond that the function stops with sitetwin:terrain:highLatitude.
 %
 %   TerrainFile="finer.tif" uses your own finer height grid (GeoTIFF, geographic coordinates, north up, no
 %   no-data cells inside the area) instead of the download. 30 m is the limit of the free global data; a local
@@ -20,7 +22,7 @@ function t = terrain(region, opts)
 %
 %   Output: Z (single, rows north to south), lat (column, descending), lon (row, ascending),
 %   bbox of the grid [S W N E], aoi (requested area), margin [dLat dLon], tiles (names),
-%   nDownloaded, spacing_deg, cacheDir, attribution.
+%   nDownloaded, spacing_deg, native_dlon_deg, cacheDir, attribution.
 %
 %   Inputs:
 %     region  boundary structure or [S W N E] in degrees.
@@ -31,7 +33,7 @@ function t = terrain(region, opts)
 %     TerrainAttribution  text: credit of your own file.
 %
 %   Outputs:
-%     t  structure: Z (single, metres, rows north to south), lat (column, descending), lon (row, ascending), bbox [S W N E], aoi, margin, tiles, nDownloaded, spacing_deg, cacheDir, attribution.
+%     t  structure: Z (single, metres, rows north to south), lat (column, descending), lon (row, ascending), bbox [S W N E], aoi, margin, tiles, nDownloaded, spacing_deg, native_dlon_deg, cacheDir, attribution.
 %
 %   Example:
 %       b = sitetwin.boundary(Center=[24.94 45.99], Radius=3000);
@@ -39,7 +41,7 @@ function t = terrain(region, opts)
 %       surf(t.lon, t.lat, double(t.Z), EdgeColor="none")
 %
 %   Limits:
-%     Copernicus DEM GLO-30 is a surface model with 30 m cells and covers 50 degrees north to 50 degrees south here. Your own file must cover the area.
+%     Copernicus DEM GLO-30 is a surface model with 30 m cells and is used from 86 degrees south to 86 degrees north. Above 50 degrees the east-west spacing of the source is 1.5 to 10 arc-seconds: the grid is interpolated, so it is smoother than 30 m cells suggest and has no more detail. Your own file must cover the area.
 %
 %   See also: sitetwin.boundary, sitetwin.layers, sitetwin.build
 arguments
@@ -62,10 +64,10 @@ if opts.TerrainFile ~= ""
     t = fromFile(opts.TerrainFile, aoi, mLat, mLon, opts.TerrainAttribution);
     return
 end
-if aoi(1) < -50 || aoi(3) > 50
+if aoi(1) < -86 || aoi(3) > 86
     error('sitetwin:terrain:highLatitude', ...
-        ['The area (lat %.3f..%.3f including margin) goes beyond 50 degrees latitude. Copernicus GLO-30 tiles have fewer columns there ' ...
-         '(the tile width changes), which this version does not handle.'], aoi(1), aoi(3));
+        ['The area (lat %.3f..%.3f including margin) goes beyond 86 degrees latitude. The terrain is supported from 86 degrees south to 86 degrees north ' ...
+         '(tiles above 50 degrees have fewer columns and are resampled; the range was tested with real tiles up to that latitude).'], aoi(1), aoi(3));
 end
 if aoi(2) < -180 || aoi(4) > 180
     error('sitetwin:terrain:antimeridian', 'The area (lon %.3f..%.3f including margin) crosses the antimeridian, which is not supported.', aoi(2), aoi(4));
@@ -76,11 +78,20 @@ if opts.Verbose
     fprintf('sitetwin.terrain: %d terrain tile(s) needed (about 25 MB each; tiles that are in %s are not downloaded again).\n', numel(latT) * numel(lonT), opts.CacheDir);
 end
 
-Z = [];  lat = [];  lonAll = [];  tiles = strings(0, 1);  nDown = 0;
+Z = [];  lat = [];  lonAll = [];  tiles = strings(0, 1);  nDown = 0;  nativeStep = [];
 for i = 1:numel(latT)
     Zrow = [];  lonRow = [];  latRow = [];
-    for j = 1:numel(lonT)
-        name = sitetwin.internal.tileName(latT(i), lonT(j));
+    nCol = sitetwin.internal.tileColumns(latT(i));
+    lonSrc = lonT;
+    if nCol ~= 3600
+        % samples to the east of the last tile edge may be needed to interpolate the last columns: the first column of the next tile
+        lonSrc = [lonT, lonT(end) + 1];
+        lonTarget = sitetwin.internal.targetLon(lonT, aoi);
+        if max(lonTarget) <= lonT(end) + 1 - 1 / nCol + 1e-12, lonSrc = lonT; end
+    end
+    Zsrc = [];  lonPost = [];
+    for j = 1:numel(lonSrc)
+        name = sitetwin.internal.tileName(latT(i), lonSrc(j));
         f = fullfile(opts.CacheDir, name + ".tif");
         url = opts.BaseUrl + "/" + name + "/" + name + ".tif";
         try
@@ -96,18 +107,34 @@ for i = 1:numel(latT)
         end
         nDown = nDown + got;
         tiles(end+1, 1) = name; %#ok<AGROW>
-        [Zc, latc, lonc] = readTile(f, name, latT(i), lonT(j), aoi);
-        if j == 1, latRow = latc; elseif ~isequal(latRow, latc)
-            error('sitetwin:terrain:grid', 'Tile %s has different latitude rows than its neighbour in the same row.', name);
+        if nCol == 3600
+            [Zc, latc, lonc] = readTile(f, name, latT(i), lonSrc(j), aoi);
+            if j == 1, latRow = latc; elseif ~isequal(latRow, latc)
+                error('sitetwin:terrain:grid', 'Tile %s has different latitude rows than its neighbour in the same row.', name);
+            end
+            Zrow = [Zrow, Zc]; %#ok<AGROW>
+            lonRow = [lonRow, lonc]; %#ok<AGROW>
+        else
+            [Zc, latc, lonc] = readTileNarrow(f, name, latT(i), lonSrc(j), nCol, aoi);
+            if j == 1, latRow = latc; elseif ~isequal(latRow, latc)
+                error('sitetwin:terrain:grid', 'Tile %s has different latitude rows than its neighbour in the same row.', name);
+            end
+            Zsrc = [Zsrc, Zc]; %#ok<AGROW>
+            lonPost = [lonPost, lonc]; %#ok<AGROW>
         end
-        Zrow = [Zrow, Zc]; %#ok<AGROW>
-        lonRow = [lonRow, lonc]; %#ok<AGROW>
     end
-    if i == 1, lonAll = lonRow; elseif ~isequal(lonAll, lonRow)
+    if nCol ~= 3600
+        % resample along the rows onto the 1 arc-second longitude grid (linear: exact for a tilted plane, no overshoot at cliffs)
+        lonRow = sitetwin.internal.targetLon(lonT, aoi);
+        Zrow = interp1(lonPost(:), Zsrc.', lonRow(:), 'linear').';
+        if any(isnan(Zrow(:))), error('sitetwin:terrain:grid', 'Resampling left cells without a value (tile selection error).'); end
+    end
+    if i == 1, lonAll = lonRow; elseif max(abs(lonAll - lonRow)) > 1e-9 || numel(lonAll) ~= numel(lonRow)
         error('sitetwin:terrain:grid', 'Tile rows have different longitude columns.');
     end
     Z = [Z; Zrow]; %#ok<AGROW>
     lat = [lat; latRow]; %#ok<AGROW>
+    nativeStep = [nativeStep; repmat(1 / nCol, numel(latRow), 1)]; %#ok<AGROW>
 end
 lon = lonAll;
 
@@ -132,6 +159,7 @@ t.margin = [mLat mLon];
 t.tiles = tiles;
 t.nDownloaded = nDown;
 t.spacing_deg = d;
+t.native_dlon_deg = nativeStep;     % east-west spacing of the downloaded samples, one value per grid row; larger than spacing_deg above 50 degrees, where the grid is resampled
 t.cacheDir = opts.CacheDir;
 t.attribution = sitetwin.internal.attribution("dem");
 end
@@ -172,6 +200,7 @@ t.bbox = [lat(end) lon(1) lat(1) lon(end)];
 t.aoi = aoi;  t.margin = [mLat mLon];
 t.tiles = string(nm + ex);  t.nDownloaded = 0;
 t.spacing_deg = [dlat dlon];
+t.native_dlon_deg = repmat(dlon, numel(lat), 1);
 t.cacheDir = "";
 t.attribution = att;
 end
@@ -197,6 +226,33 @@ lon = linspace(R.LongitudeLimits(1), R.LongitudeLimits(2), size(A, 2));
 ri = lat >= aoi(1) & lat <= aoi(3);
 ci = lon >= aoi(2) & lon <= aoi(4);
 if ~any(ri) || ~any(ci)
+    error('sitetwin:terrain:grid', 'Tile %s has no samples inside the requested area (tile selection error).', name);
+end
+Zc = A(ri, ci);  latc = lat(ri);  lonc = lon(ci);
+end
+
+function [Zc, latc, lonc] = readTileNarrow(f, name, latT, lonT, nCol, aoi)
+% A tile above 50 degrees: 3600 rows of 1 arc-second, nCol columns of 3600/nCol arc-seconds. Returns the rows inside aoi and the columns that
+% bracket aoi (the interpolation needs one sample on each side).
+d = 1/3600;  st = 1 / nCol;
+try
+    [A, R] = readgeoraster(f, 'OutputType', 'double');
+catch err
+    delete(f);
+    error('sitetwin:terrain:badTile', 'Tile file %s could not be read (%s). It was deleted; run again to download it anew.', name, err.message);
+end
+ok = isequal(size(A), [3600 nCol]) && R.RasterInterpretation == "postings" ...
+    && all(abs(R.LatitudeLimits - sort([latT + d, latT + 1])) < 1e-6) && all(abs(R.LongitudeLimits - [lonT, lonT + 1 - st]) < 1e-6);
+if ~ok
+    error('sitetwin:terrain:badTile', ['Tile %s has an unexpected geometry (size %s, %s, lat limits %s, lon limits %s). ' ...
+        'Expected 3600x%d postings with lat [%.6f %.6f], lon [%.6f %.6f].'], name, mat2str(size(A)), string(R.RasterInterpretation), ...
+        mat2str(R.LatitudeLimits, 8), mat2str(R.LongitudeLimits, 8), nCol, latT + d, latT + 1, lonT, lonT + 1 - st);
+end
+lat = linspace(latT + 1, latT + d, 3600)';
+lon = lonT + (0:nCol-1) * st;
+ri = lat >= aoi(1) & lat <= aoi(3);
+ci = lon >= aoi(2) - st & lon <= aoi(4) + st;
+if ~any(ri)
     error('sitetwin:terrain:grid', 'Tile %s has no samples inside the requested area (tile selection error).', name);
 end
 Zc = A(ri, ci);  latc = lat(ri);  lonc = lon(ci);

@@ -32,10 +32,8 @@ rows(end+1) = mkrow('terrain: margin 0.001 is raised to RoadSearchM (3 km)', 'la
 [~, mLat, ~] = sitetwin.internal.aoiFor(bb, 0.05, 10000);
 rows(end+1) = mkrow('terrain: RoadSearchM = 10 km widens the margin', '10000/111195 = 0.08993 deg', sprintf('%.5f', mLat), abs(mLat - 10000/111195) < 1e-12);
 
-% beyond 50 degrees: clear message, no download attempted (bad URL proves it)
-rows(end+1) = expectError('terrain: area beyond 50 N', @() sitetwin.terrain([51 10 51.1 10.1], BaseUrl="https://invalid.invalid", Verbose=false), 'sitetwin:terrain:highLatitude');
-rows(end+1) = expectError('terrain: area beyond 50 S', @() sitetwin.terrain([-52 10 -51.9 10.1], BaseUrl="https://invalid.invalid", Verbose=false), 'sitetwin:terrain:highLatitude');
-rows(end+1) = expectError('terrain: box at 49.98 N whose margin crosses 50 N', @() sitetwin.terrain([49.95 10 49.98 10.1], BaseUrl="https://invalid.invalid", Verbose=false, MaxAttempts=1, RetryPause=0), 'sitetwin:terrain:highLatitude');
+% errors that are raised before any download (bad URL proves it)
+% beyond the supported latitude (86 degrees): see check_terrain_highlat.m
 rows(end+1) = expectError('terrain: antimeridian', @() sitetwin.terrain([10 179.99 10.1 180], BaseUrl="https://invalid.invalid", Verbose=false), 'sitetwin:terrain:antimeridian');
 rows(end+1) = expectError('terrain: bad region (south > north)', @() sitetwin.terrain([10 20 9 21]), 'sitetwin:toBBox:region');
 rows(end+1) = expectError('terrain: bad region (lat/lon swapped, lat 120)', @() sitetwin.terrain([120 10 121 11]), 'sitetwin:toBBox:region');

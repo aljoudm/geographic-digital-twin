@@ -208,7 +208,7 @@ The same text is in the viewer under the button "About the data" (it is read fro
   such cells are flagged as upper bounds (`upper_bound`).
 - Buildings and trees are part of the surface model. For finer terrain pass your own GeoTIFF (geographic CRS, north-up, no gaps):
   `sitetwin.terrain(..., TerrainFile="file.tif", TerrainAttribution="...")`.
-- DEM tiles are only supported between 50 degrees south and north, and not across the antimeridian.
+- DEM tiles are supported from 86 degrees south to 86 degrees north, and not across the antimeridian (180th meridian). Above 50 degrees the east-west spacing of the source is 1.5 to 10 arc-seconds and the toolbox resamples it linearly onto the 1 arc-second grid: this does not add detail (`terrain.native_dlon_deg` keeps the real spacing). See [Copernicus tiles](../reference/data_sources.md#copernicus-dem-tile-layout-and-latitude).
 - OpenStreetMap servers (Overpass) are sometimes busy; the toolbox retries, then builds the site without roads and
   warns. `RoadsFile` loads a saved Overpass answer for offline use.
 

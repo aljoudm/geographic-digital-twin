@@ -48,7 +48,7 @@ function site = build(opts)
 %       f = sitetwin.view3d(site);
 %
 %   Limits:
-%     Needs the internet the first time (terrain tiles, roads) unless you give TerrainOptions with a file and RoadsFile. The first build can take minutes. Terrain between 50 degrees north and south only for the Copernicus tiles: above that the build stops with sitetwin:terrain:highLatitude (5 of 65 places tried in studies/anywhere). It also stops, with a clear message, over open sea (no tile) and where the circle crosses the 180th meridian. Roads may be missing where OpenStreetMap has none (12 of 65 places); the build says so.
+%     Needs the internet the first time (terrain tiles, roads) unless you give TerrainOptions with a file and RoadsFile. The first build can take minutes. Terrain from 86 degrees south to 86 degrees north for the Copernicus tiles; above 50 degrees the east-west spacing of the source is coarser and is resampled (no added detail, see sitetwin.terrain); beyond 86 degrees the build stops with sitetwin:terrain:highLatitude. It also stops, with a clear message, over open sea (no tile) and where the circle crosses the 180th meridian. Roads may be missing where OpenStreetMap has none (12 of 65 places); the build says so.
 %
 %   See also: sitetwin.addRoads, sitetwin.boundary, sitetwin.terrain, sitetwin.save, sitetwin.view3d
 arguments

@@ -1,0 +1,6 @@
+place,zone_deg,source_columns,east_west_step_arcsec,grid_cells,largest_difference_to_rasterio_m
+band50_60,55 N,2400,1.5,15129,3.8e-06
+band70_80,78 N,1200,3,15129,1.5e-05
+band80_85_south,80 S,720,5,15129,9.8e-05
+band85_90_south,85 S,360,10,15129,1.2e-04
+join_49_50,50 N (join of 3600 and 2400 columns),3600 and 2400,1 and 1.5,25281,1.0e-05
